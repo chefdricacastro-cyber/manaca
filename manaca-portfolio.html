@@ -294,6 +294,18 @@
   .aba.ativa{ background: var(--oliva); color: var(--creme); border-color: var(--oliva); }
   .aba small{ opacity:.55; margin-left:6px; font-weight:500; }
 
+  /* 04/12/2026: por tipo de comida (Sobremesas, Entradas e salgados, Mesa de frios), ideia da Adriana */
+  .secao-comidas{ padding-top: 70px; }
+  .comidas{ display:grid; gap:18px; grid-template-columns: repeat(3, 1fr); }
+  .comidas .cat-card{ grid-column: span 1; aspect-ratio: 1 / 1; }
+  @media (max-width: 960px){ .comidas .cat-card{ aspect-ratio: 4 / 3; } }
+  @media (max-width: 600px){
+    .secao-comidas{ padding-top: 56px; }
+    .comidas{ grid-template-columns: 1fr 1fr; gap:10px; }
+    .comidas .cat-card{ aspect-ratio: 1 / 1; }
+    .comidas .cat-card:first-child{ aspect-ratio: 16 / 9; }
+  }
+
   /* Categorias dentro do evento (Welcome, Jantar...) */
   .subabas{
     max-width:1500px; margin:0 auto; padding: 26px 5vw 0; display:flex; gap:26px; overflow-x:auto; scrollbar-width:none;
@@ -536,6 +548,18 @@
       </div>
     </section>
 
+    <!-- Por tipo de comida (04/12/2026): a mesma foto aparece no evento e aqui. Só aparece quando houver fotos marcadas. -->
+    <section class="secao secao-comidas" id="comidas-secao" style="display:none">
+      <div class="secao-topo revelar">
+        <div>
+          <div class="rotulo">Cardápio</div>
+          <h2 class="serif">Ou veja por<br><em>tipo de comida</em></h2>
+        </div>
+        <p>Vai fazer um aniversário e quer ver só as sobremesas? Aqui estão as fotos de todos os nossos eventos, separadas pelo que vai à mesa.</p>
+      </div>
+      <div class="comidas" id="comidas"></div>
+    </section>
+
     <!-- A chef: montagem com a foto da Drica e uma foto do buffet -->
     <section class="chef" id="chef">
       <div class="chef-montagem revelar">
@@ -691,6 +715,33 @@
     ilhagastronomica:'Ilha Gastronômica', estacao:'Carrinho de Salgadinhos'
   };
 
+  // ---- Tipo de comida (04/12/2026, ideia da Adriana) ----
+  // Mesma lista e mesma regra do admin de fotos: a marcação fica na foto (campo "comida").
+  // Sem marcação, vale o automático: fotos do evento Mesa de Frios e das categorias dentro do evento com nome parecido.
+  const COMIDAS = [
+    { id:'sobremesas', nome:'Sobremesas',          desc:'Doces, bolos e mesas de sobremesa de todos os nossos eventos.', auto:/sobremesa|doce|confeitaria|bolo/i },
+    { id:'entradas',   nome:'Entradas e salgados', desc:'O que os garçons servem e o que vai às mesas antes do prato principal.', auto:/entrada|salgad|finger|volante/i },
+    { id:'frios',      nome:'Mesa de frios',       desc:'Queijos, antepastos e composições frias para complementar o evento.', auto:/frios|antepasto/i },
+  ];
+  const fotosPorComida = {};   // { sobremesas: [ {...foto, _catId, _evento} ], ... }
+  let comidaAberta = null;
+  function comidaDaFoto(catId, f){
+    if(f.comida === 'nenhum') return '';
+    if(f.comida && COMIDAS.some(c => c.id === f.comida)) return f.comida;
+    if(catId === 'mesadefrios') return 'frios';
+    const sub = f.sub && (subsPorCategoria[catId] || []).find(s => s.id === f.sub);
+    const c = sub && COMIDAS.find(c => c.auto.test(sub.nome || ''));
+    return c ? c.id : '';
+  }
+  function montarComidas(){
+    COMIDAS.forEach(c => fotosPorComida[c.id] = []);
+    categorias.forEach(cat => (fotosPorCategoria[cat.id] || []).forEach(f => {
+      const cid = comidaDaFoto(cat.id, f);
+      if(cid) fotosPorComida[cid].push({ ...f, _catId: cat.id, _evento: cat.nome });
+    }));
+  }
+  const comidasComFotos = () => COMIDAS.filter(c => fotosPorComida[c.id] && fotosPorComida[c.id].length);
+
   const fotosPorCategoria = {};
   const subsPorCategoria = {};  // categorias dentro do evento (Welcome, Jantar...), criadas no admin de fotos
   let subAberta = null;         // categoria dentro do evento aberta ({id, nome}) ou null = todas
@@ -741,7 +792,7 @@
   }, 150); });
   function linkWhats(texto){ return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto || MSG_PADRAO)}`; }
   function atualizarLinksWhats(){
-    const texto = catAberta ? `Olá, Drica! Vi as fotos de ${catAberta.nome}${subAberta ? ` (${subAberta.nome})` : ''} no site do Buffet Manacá e quero um orçamento.` : MSG_PADRAO;
+    const texto = catAberta ? `Olá, Drica! Vi as fotos de ${comidaAberta ? catAberta.nome.toLowerCase() : catAberta.nome}${subAberta ? ` (${subAberta.nome})` : ''} no site do Buffet Manacá e quero um orçamento.` : MSG_PADRAO;
     document.querySelectorAll('.js-wa').forEach(a => a.href = linkWhats(texto));
   }
   function capaDe(lista){ return lista.find(f => f.capa) || lista[0]; }
@@ -812,6 +863,7 @@
         subsPorCategoria[cat.id] = [];
       }
     })]);
+    montarComidas();
     // Primeiro as que têm fotos; depois as "em breve" que já têm foto de capa
     comFotos = [
       ...categorias.filter(c => fotosPorCategoria[c.id].length > 0),
@@ -867,6 +919,100 @@
     observar(grid);
   }
 
+  // ---- Quadradinhos por tipo de comida ----
+  function renderComidasHome(){
+    const lista = comidasComFotos();
+    $('comidas-secao').style.display = lista.length ? '' : 'none';
+    if(!lista.length) return;
+    $('comidas').innerHTML = lista.map((c, i) => {
+      const fotosC = fotosPorComida[c.id];
+      const capa = fotosC.find(f => f.capaComida) || fotosC.find(f => f.capa) || fotosC[0];
+      return `<button class="cat-card revelar" style="transition-delay:${i * 80}ms" onclick="irPara('comida-${c.id}')">
+        <img src="${esc(opt(capa.url, 900))}" alt="${esc(c.nome)}" loading="lazy" onload="this.classList.add('ok')">
+        <div class="cat-info">
+          <div>
+            <span class="cat-qtd">${fotosC.length} foto${fotosC.length === 1 ? '' : 's'}</span>
+            <h3>${esc(c.nome)}</h3>
+            <p>${esc(c.desc)}</p>
+          </div>
+          <span class="cat-seta">${setas()}</span>
+        </div>
+      </button>`;
+    }).join('');
+    observar($('comidas-secao'));
+  }
+
+  // ---- PÁGINA DE UM TIPO DE COMIDA (#comida-sobremesas, ou #comida-sobremesas/casamento para um evento só) ----
+  function renderComida(cid, eventoId){
+    const c = COMIDAS.find(x => x.id === cid);
+    if(!c){ irPara(''); return; }
+    const todas = fotosPorComida[cid] || [];
+    const eventos = categorias.filter(cat => todas.some(f => f._catId === cat.id));
+    const evento = eventos.find(e => e.id === eventoId) || null;
+    comidaAberta = c;
+    catAberta = { id: 'comida-' + cid, nome: c.nome };
+    subAberta = evento ? { id: evento.id, nome: evento.nome } : null;
+    fotos = (evento ? todas.filter(f => f._catId === evento.id) : todas).map(f => ({ ...f, _grupo: f._evento }));
+    document.title = `${c.nome} · Buffet Manacá`;
+    $('cat-titulo').textContent = c.nome;
+    $('cat-desc').textContent = c.desc;
+    $('cat-qtd').textContent = todas.length ? `${todas.length} foto${todas.length === 1 ? '' : 's'}` : 'Em breve';
+
+    const bg = $('cat-hero-bg');
+    bg.classList.remove('ok'); bg.style.backgroundImage = '';
+    const capa = todas.find(f => f.capa) || todas[0];
+    if(capa){
+      const url = opt(capa.url, Math.min(2400, Math.round(window.innerWidth * (window.devicePixelRatio || 1))));
+      const pre = new Image();
+      pre.onload = () => { if(comidaAberta === c){ bg.style.backgroundImage = `url("${url}")`; bg.classList.add('ok'); } };
+      pre.src = url;
+    }
+    // Abas: os tipos de comida
+    const abas = comidasComFotos();
+    $('abas').innerHTML = abas.map(x =>
+      `<button class="aba ${x.id === cid ? 'ativa' : ''}" onclick="irPara('comida-${x.id}')">${esc(x.nome)}<small>${fotosPorComida[x.id].length}</small></button>`).join('');
+    // Abaixo: filtrar por evento
+    $('subabas').innerHTML = eventos.length > 1 ? (
+      `<button class="subaba ${evento ? '' : 'ativa'}" onclick="irPara('comida-${cid}')">Todos os eventos<small>${todas.length}</small></button>` +
+      eventos.map(e => `<button class="subaba ${evento && evento.id === e.id ? 'ativa' : ''}" onclick="irPara('comida-${cid}/${e.id}')">${esc(e.nome)}<small>${todas.filter(f => f._catId === e.id).length}</small></button>`).join('')
+    ) : '';
+    const subAtiva = $('subabas').querySelector('.ativa');
+    if(subAtiva) subAtiva.scrollIntoView({ inline:'center', block:'nearest' });
+
+    const grade = $('grade');
+    grade.className = 'grade';
+    if(!fotos.length){
+      grade.innerHTML = `<div class="grade-vazia">
+          <p class="serif" style="font-size:30px;margin:0 0 8px;color:var(--tinta)">Fotos <em>em breve</em></p>
+          <p style="margin:0 0 22px">Estamos organizando estas fotos. Peça exemplos pelo WhatsApp.</p>
+          <a class="btn btn-oliva js-wa" href="#" target="_blank" rel="noopener">Pedir fotos e orçamento</a>
+        </div>`;
+    }else{
+      grade.innerHTML = fotos.map((f, i) => `
+        <figure class="revelar" style="transition-delay:${(i % 4) * 60}ms" onclick="abrirLightbox(${i})">
+          <img src="${esc(opt(f.url, 800))}"
+               srcset="${esc(opt(f.url, 500))} 500w, ${esc(opt(f.url, 800))} 800w, ${esc(opt(f.url, 1200))} 1200w"
+               sizes="(max-width:680px) 50vw, (max-width:1100px) 33vw, 25vw"
+               alt="${f.prato ? esc(f.prato) + ' — ' : ''}${esc(c.nome)} — ${esc(f._evento)} — Buffet Manacá" loading="${i < 8 ? 'eager' : 'lazy'}" decoding="async"
+               onload="this.classList.add('ok')" onerror="this.closest('figure').remove()">
+          ${f.prato ? `<figcaption class="prato-nome">${esc(f.prato)}</figcaption>` : ''}
+          <span class="zoom-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+        </figure>`).join('');
+      observar(grade);
+    }
+    $('aviso-ilustrativo').style.display = fotos.length ? 'flex' : 'none';
+
+    // Próximo tipo de comida
+    const pos = abas.findIndex(x => x.id === cid);
+    const prox = abas[(pos + 1) % abas.length];
+    $('proxima').innerHTML = (prox && prox.id !== cid) ? `
+      <button class="proxima-card" onclick="irPara('comida-${prox.id}')">
+        <span><span class="rotulo">Próximo tipo de comida</span><span class="serif">${esc(prox.nome)}</span></span>
+        <span class="cat-seta">${setas()}</span>
+      </button>` : '';
+    atualizarLinksWhats();
+  }
+
   // ---- Slideshow do topo com as capas ----
   let slideTimer = null;
   function capasDoSite(){
@@ -908,7 +1054,7 @@
   function renderCategoria(id, sid){
     const cat = categorias.find(c => c.id === id);
     if(!cat){ irPara(''); return; }
-    catAberta = cat;
+    catAberta = cat; comidaAberta = null;
     const todas = fotosPorCategoria[id] || [];
     // Categorias dentro do evento: só aparecem as que têm foto
     const subs = (subsPorCategoria[id] || []).filter(s => todas.some(f => f.sub === s.id));
@@ -1011,7 +1157,17 @@
   function rota(){
     const [id, sid] = decodeURIComponent(location.hash.replace('#', '')).split('/');
     fecharLightbox(true);
-    if(id && categorias.some(c => c.id === id)){
+    const cidComida = id && id.startsWith('comida-') ? id.slice(7) : '';
+    if(cidComida && COMIDAS.some(c => c.id === cidComida)){
+      const mesma = comidaAberta && comidaAberta.id === cidComida && $('categoria-view').style.display === 'block';
+      $('home-view').style.display = 'none';
+      $('categoria-view').style.display = 'block';
+      renderComida(cidComida, sid);
+      if(mesma){
+        const y = $('subabas').getBoundingClientRect().top + window.scrollY - 150;
+        if(window.scrollY > y) window.scrollTo(0, y);
+      }else window.scrollTo(0, 0);
+    }else if(id && categorias.some(c => c.id === id)){
       const mesmoEvento = catAberta && catAberta.id === id && $('categoria-view').style.display === 'block';
       $('home-view').style.display = 'none';
       $('categoria-view').style.display = 'block';
@@ -1022,7 +1178,7 @@
         if(window.scrollY > y) window.scrollTo(0, y);
       }else window.scrollTo(0, 0);
     }else{
-      catAberta = null; subAberta = null;
+      catAberta = null; subAberta = null; comidaAberta = null;
       document.title = 'Buffet Manacá · Nosso trabalho';
       $('categoria-view').style.display = 'none';
       $('home-view').style.display = 'block';
@@ -1042,7 +1198,7 @@
     const largura = Math.min(2000, Math.round(Math.max(window.innerWidth, window.innerHeight) * (window.devicePixelRatio || 1)));
     const url = opt(f.url, largura);
     $('lb-contador').textContent = `${indiceAtual + 1} / ${fotos.length}`;
-    $('lb-cat').textContent = catAberta ? catAberta.nome + (f._grupo && f._grupo !== 'Mais fotos' ? ' · ' + f._grupo : '') : '';
+    $('lb-cat').textContent = catAberta ? catAberta.nome + (f._grupo && f._grupo !== 'Mais fotos' ? ' · ' + f._grupo : '') : '';   // na comida: "Sobremesas · Casamento"
     $('lb-legenda').innerHTML = `${f.prato ? `<div class="lb-prato">${esc(f.prato)}</div>` : ''}<div class="lb-ilustrativa">Foto ilustrativa</div>`;
     lbImg.classList.add('saindo');
     const carregando = setTimeout(() => $('lb-carregando').classList.add('on'), 250);
@@ -1110,6 +1266,7 @@
   // ---- Início ----
   await carregarTudo();
   renderHome();
+  renderComidasHome();
   montarHero();
   montarChef();
   rota();

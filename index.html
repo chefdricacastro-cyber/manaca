@@ -539,6 +539,11 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .pvc-alerta .t{font-size:7.6px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#B71C1C;margin-bottom:5px}
 .pvc-alerta p{font-size:8.6px;font-weight:600;color:#601E1C;margin:0 0 6px;line-height:1.45}
 .pvc-alerta p:last-child{margin-bottom:0}
+/* 04/12/2026: validade da proposta (48 horas) em destaque, logo abaixo do total */
+.pvc-validade{background:#E9ECDE;border-radius:8px;padding:9px 12px 9px 14px;margin:8px 0 4px;position:relative}
+.pvc-validade::before{content:'';position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:2px;background:#282B1C}
+.pvc-validade .t{font-size:7.6px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#282B1C;margin-bottom:4px}
+.pvc-validade p{font-size:8.6px;color:#37392E;margin:0;line-height:1.45}
 .pvc-rod{border-top:1px solid var(--ln);margin-top:14px;padding-top:7px;font-size:8px;color:var(--mu);line-height:1.6}
 /* capa da Casinha (foto dissolvendo no marrom) */
 .pvc-capa-foto{position:absolute;left:0;width:100%;height:auto;top:-22.4%;display:block}
@@ -2152,7 +2157,7 @@ div.cx-kpi{cursor:default}
           </div>
           <div class="row2">
             <div class="field"><label class="fl">Nº do orçamento</label><input type="text" spellcheck="true" id="num_orc" placeholder="ex: 001/2026" oninput="atualizar()"></div>
-            <div class="field"><label class="fl">Validade</label><input type="date" id="validade" oninput="atualizar()"></div>
+            <div class="field"><label class="fl">Validade <span style="font-weight:400;opacity:.7">(vazio = 48 horas)</span></label><input type="date" id="validade" oninput="atualizar()" title="Se ficar vazio, ao gerar o PDF ou o Word a validade é preenchida sozinha: 48 horas a partir de hoje."></div>
           </div>
         </div>
       </div>
@@ -6668,7 +6673,7 @@ function atualizar(){
   h+=`<div class="pv-tot"><span>TOTAL GERAL</span><span>${total}</span></div>`;
   h+=`<div class="pv-h">Condições</div>`;
   if(cond)h+=`<div class="pv-it">· ${cond}</div>`;
-  if(val!=='—')h+=`<div class="pv-it">· Validade: ${val}</div>`;
+  h+=`<div class="pv-it">· ${validadeProposta(false).texto}</div>`;
   h+=`<div class="pv-it">· Reserva confirmada com sinal de ${getTipo()==='Casinha da Deca'?'30':'10'}% + assinatura do contrato</div>`;
   if(obsFinal){h+=`<div class="pv-h">Observações</div><div class="pv-it" style="font-style:italic">${obsFinal}</div>`;}
   if(getTipo()!=='Casinha da Deca'){
@@ -6803,11 +6808,13 @@ function previewOrcModerna(){
   const subTot=!ehCas&&pp>0&&a>0?`<div class="st">R$ ${fmtN(ppE)} por adulto</div>`:'';
   h+=`<div class="pvc-tot"><div><div class="rt">Total do investimento</div>${subTot}</div><span class="vl">${document.getElementById('total_geral').textContent}</span></div>`;
 
+  const valid=validadeProposta(false);
+  h+=`<div class="pvc-validade"><div class="t">${valid.de48h?'Validade: 48 horas':'Validade da proposta'}</div><p>${pvcEsc(valid.destaque)}</p></div>`;
   h+=sec('Condições');
-  const cond=gv('cond_pgto'), val=fmtD(gv('validade'));
+  const cond=gv('cond_pgto');
   if(cond) cond.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{ h+=li(x); });
   h+=li(`Reserva confirmada com sinal de ${ehCas?'30':'10'}% + assinatura do contrato`);
-  if(val!=='—') h+=li('Proposta válida até '+val);
+  h+=li(valid.texto);
   const obs=gv('obs_final');
   if(obs) h+=sec('Observações')+`<div>${pvcEsc(obs).replace(/\n/g,'<br>')}</div>`;
   if(!ehCas){
@@ -7246,6 +7253,21 @@ const PDFM={
     PDFM.f(doc,'sb',7.6,[183,28,28]); PDFM.esp(doc,titulo.toUpperCase(),M+7,y+8.5,0.8);
     PDFM.f(doc,'sb',7.4,[96,30,28]); let yy=y+15;
     linhas.forEach(l=>{ if(l) doc.text(l,M+7,yy); yy+=3.9; });
+    return y+h;
+  },
+  // Validade da proposta em destaque (04/12/2026): fundo claro da marca com barra na cor principal
+  validadeMedir(doc,texto){
+    const CW=PDFM.W-2*PDFM.M; PDFM.f(doc,'r',8.4);
+    const linhas=doc.splitTextToSize(texto,CW-14);
+    return {linhas,h:13+linhas.length*4.1+3};
+  },
+  validade(doc,y,titulo,texto){
+    const {M,W}=PDFM, CW=W-2*M; const {linhas,h}=PDFM.validadeMedir(doc,texto);
+    doc.setFillColor(...PDFM.AC); doc.roundedRect(M,y,CW,h,3,3,'F');
+    doc.setFillColor(...PDFM.V); doc.rect(M,y+3,1.4,h-6,'F');
+    PDFM.f(doc,'sb',7.6,PDFM.V); PDFM.esp(doc,titulo.toUpperCase(),M+7,y+8.3,0.8);
+    PDFM.f(doc,'r',8.4,PDFM.TX); let yy=y+13.6;
+    linhas.forEach(l=>{ doc.text(l,M+7,yy); yy+=4.1; });
     return y+h;
   },
   // Rodapé de todas as páginas + cabeçalho curto a partir da 2ª página
@@ -7756,6 +7778,26 @@ function montarCapaCasinha(fotoDataURL, C = CAPA_CASINHA){
 // ===== PDF DO ORÇAMENTO — layout moderno (todos os tipos) =====
 // Desde 27/10/2026 a Casinha da Deca também usa este layout, com as cores dela (marrom e creme),
 // a logo da Casinha na faixa do topo. Títulos em Montserrat (a cursiva fica só na logo, 27/10/2026).
+// ===== VALIDADE DA PROPOSTA: 48 HORAS (04/12/2026, pedido da Adriana pela Laís) =====
+// Toda proposta vale 48 horas. Se o campo "Validade" estiver vazio (ou com data que já passou),
+// o PDF e o Word preenchem sozinhos: hoje + 2 dias. Uma data escolhida à mão, mais longa, é respeitada.
+var VALIDADE_PROPOSTA_DIAS = 2;
+function _isoLocal(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function _isoMaisDias(iso, n){ const d = iso ? new Date(iso+'T12:00:00') : new Date(); d.setDate(d.getDate()+n); return _isoLocal(d); }
+// gravar=true (PDF/Word): coloca a data no campo, para ela ficar salva com o orçamento.
+function validadeProposta(gravar){
+  const hoje = _isoLocal(new Date());
+  let v = gv('validade');
+  if(!v || v < hoje){ v = _isoMaisDias(null, VALIDADE_PROPOSTA_DIAS); if(gravar) sv('validade', v); }
+  const de48h = v <= _isoMaisDias(null, VALIDADE_PROPOSTA_DIAS);
+  return {
+    iso: v, data: fmtD(v), de48h,
+    texto: de48h ? `Proposta válida por 48 horas, até ${fmtD(v)}` : `Proposta válida até ${fmtD(v)}`,
+    destaque: de48h ? `Esta proposta é válida por 48 horas, até ${fmtD(v)}. Depois desse prazo, valores e disponibilidade da data precisam ser confirmados novamente.`
+                    : `Esta proposta é válida até ${fmtD(v)}. Depois desse prazo, valores e disponibilidade da data precisam ser confirmados novamente.`
+  };
+}
+
 async function gerarPDFOrcamentoModerno(opts){
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({unit:'mm',format:'a4',compress:true});
@@ -7909,15 +7951,20 @@ async function gerarPDFOrcamentoModerno(opts){
   }
   y=quebra(y,24);
   y=PDFM.total(doc,y,'Total do investimento',document.getElementById('total_geral').textContent,!ehCas&&pp>0&&a>0?`R$ ${fmtN(ppE)} por adulto`:'');
-  y+=11;
+  y+=4;
+  // Validade em destaque, logo abaixo do total (04/12/2026)
+  const valid=validadeProposta(true);
+  y=quebra(y,PDFM.validadeMedir(doc,valid.destaque).h+2);
+  y=PDFM.validade(doc,y,valid.de48h?'Validade: 48 horas':'Validade da proposta',valid.destaque);
+  y+=9;
 
   // Condições
   secao('Condições');
-  const cond=gv('cond_pgto'), val=fmtD(gv('validade'));
+  const cond=gv('cond_pgto');
   const condItens=[];
   if(cond) cond.split(/\n+/).map(s=>s.trim()).filter(Boolean).forEach(s=>condItens.push(s));
   condItens.push(`Reserva confirmada com sinal de ${ehCas?'30':'10'}% + assinatura do contrato`);
-  if(val!=='—') condItens.push('Proposta válida até '+val);
+  condItens.push(valid.texto);
   y=PDFM.lista(doc,y,condItens,{cols:1,quebra});
   y+=5;
 
@@ -8145,10 +8192,10 @@ async function gerarWordOrcamento(){
   children.push(K.total('Total do investimento',document.getElementById('total_geral').textContent||'',!ehCas&&pp>0&&a>0?`R$ ${fmtN(ppE)} por adulto`:''));
 
   secao('Condições');
-  const cond=gv('cond_pgto'), val=fmtD(gv('validade'));
+  const cond=gv('cond_pgto'), validW=validadeProposta(true);
   if(cond) cond.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(x=>children.push(K.li(x)));
   children.push(K.li(`Reserva confirmada com sinal de ${ehCas?'30':'10'}% + assinatura do contrato`));
-  if(val!=='—') children.push(K.li('Proposta válida até '+val));
+  children.push(K.li(validW.destaque));
   const obsF=gv('obs_final');
   if(obsF){ secao('Observações'); obsF.split(/\n/).forEach(l=>children.push(K.par(l))); }
   if(!ehCas){ children.push(K.espaco(240)); children.push(K.alerta('Não incluso nesta proposta',paragrafosNaoIncluso(getTipo(),'ORÇAMENTO'))); }
@@ -15435,7 +15482,8 @@ function aplicarFiltroCardapio(){
 // 4) Ficha do evento para a equipe (PDF interno)
 // =====================================================================
 
-var FOLLOWUP_DIAS = 5;          // avisa quando o orçamento enviado está há 5+ dias sem resposta
+var FOLLOWUP_DIAS = 5;          // depois do 1º contato, volta a avisar a cada 5 dias sem resposta
+var FOLLOWUP_PRIMEIRO_DIAS = 2; // 04/12/2026: 1º contato no 2º dia depois do envio, quando a validade de 48 horas termina
 var FOLLOWUP_POR_VEZ = 5;       // quantos aparecem de cada vez no Início (os mais recentes primeiro)
 var _followupMostrar = FOLLOWUP_POR_VEZ;
 var CONFIRMAR_CONV_DE = 5;      // pede confirmação do nº de convidados entre 10 e 5 dias antes
@@ -15457,11 +15505,38 @@ function orcsEsperandoResposta(){
     if(!ref) return false;
     o._diasSemResposta = _diasEntre(new Date(ref), new Date());
     o._jaCobrado = !!o.followupEm;
+    if(!o._jaCobrado){
+      // 1º contato: conta em dias do calendário (enviado na segunda → aparece na quarta)
+      const r0 = new Date(ref); r0.setHours(0,0,0,0);
+      o._diasCalendario = _diasEntre(r0, hoje);
+      o._validadeOrc = o.validade || _isoMaisDias(_isoLocal(new Date(ref)), FOLLOWUP_PRIMEIRO_DIAS);
+      return o._diasCalendario >= FOLLOWUP_PRIMEIRO_DIAS;
+    }
     return o._diasSemResposta >= FOLLOWUP_DIAS;
   }).sort((a,b)=>a._diasSemResposta - b._diasSemResposta);  // mais recentes primeiro
 }
 
+function _linkFotosOrc(o){ return new URL('manaca-portfolio.html'+(CATEGORIA_FOTOS_DO_TIPO[o.tipo]?'#'+CATEGORIA_FOTOS_DO_TIPO[o.tipo]:''), location.href).href; }
+// 1º contato (04/12/2026): avisa que a validade de 48 horas está terminando (ou terminou)
+function mensagemValidadeOrc(o){
+  const primeiroNome = (o.nome||'').split(' ')[0] || '';
+  const evento = o.tipo ? (tipoExibicao(o.tipo)||o.tipo).toLowerCase() : 'evento';
+  const hoje = _isoLocal(new Date());
+  const v = o._validadeOrc || o.validade || '';
+  let prazo;
+  if(!v || v===hoje) prazo = `Passando para lembrar que a proposta que enviamos para o seu ${evento}${o.data?' do dia '+fmtD(o.data):''} tem validade de 48 horas e vence hoje.`;
+  else if(v > hoje) prazo = `Passando para lembrar que a proposta que enviamos para o seu ${evento}${o.data?' do dia '+fmtD(o.data):''} vale até ${fmtD(v)}.`;
+  else prazo = `Passando para avisar que a validade de 48 horas da proposta que enviamos para o seu ${evento}${o.data?' do dia '+fmtD(o.data):''} terminou em ${fmtD(v)}.`;
+  return `Oi${primeiroNome?' '+primeiroNome:''}, tudo bem?\n\n`+
+    prazo+`\n\n`+
+    (v && v < hoje
+      ? `Se ainda tiver interesse, me avise que eu confiro a disponibilidade da data e atualizo a proposta para você.`
+      : `Se quiser seguir, é só me avisar para eu reservar a data. E se quiser ajustar alguma coisa no cardápio, no número de convidados ou nos valores, eu refaço.`)+
+    `\n\nSe quiser ver como fica, aqui estão fotos de eventos que já fizemos:\n${_linkFotosOrc(o)}\n\n`+
+    `Buffet Manacá`;
+}
 function mensagemFollowupOrc(o){
+  if(!o.followupEm && !(o.followupQtd>0)) return mensagemValidadeOrc(o);
   const primeiroNome = (o.nome||'').split(' ')[0] || '';
   const evento = o.tipo ? (tipoExibicao(o.tipo)||o.tipo).toLowerCase() : 'evento';
   return `Oi${primeiroNome?' '+primeiroNome:''}, tudo bem?\n\n`+
@@ -15518,7 +15593,7 @@ function renderFollowup(){
   el.innerHTML = `
     <div class="acao-bloco">
       <div class="acao-titulo">Orçamentos sem retorno <span>${lista.length}</span></div>
-      <div class="acao-sub">Enviados há ${FOLLOWUP_DIAS} dias ou mais, sem resposta do cliente. Os mais recentes aparecem primeiro; ao mandar a mensagem ou marcar como perdido, o próximo entra no lugar.</div>
+      <div class="acao-sub">Sem resposta do cliente: o 1º contato aparece ${FOLLOWUP_PRIMEIRO_DIAS} dias depois do envio (fim da validade de 48 horas), os seguintes a cada ${FOLLOWUP_DIAS} dias. Os mais recentes aparecem primeiro; ao mandar a mensagem ou marcar como perdido, o próximo entra no lugar.</div>
       <div class="acao-lista">
         ${visiveis.map(o=>`
           <div class="acao-item">
@@ -15549,7 +15624,7 @@ function renderVendasRetomar(){
   const lista = orcsEsperandoResposta();
   if(!lista.length){
     if(resumo) resumo.textContent = '';
-    el.innerHTML = '<div class="vnd-intro" style="margin:0">Nenhum orçamento esperando retorno agora. Quando um orçamento enviado ficar 5 dias sem resposta, ele aparece aqui.</div>';
+    el.innerHTML = '<div class="vnd-intro" style="margin:0">Nenhum orçamento esperando retorno agora. Dois dias depois do envio, quando a validade de 48 horas termina, o orçamento aparece aqui para o 1º contato.</div>';
     return;
   }
   const totalAberto = lista.reduce((s,o)=>s+(parseFloat(o.total)||0),0);
@@ -15560,11 +15635,12 @@ function renderVendasRetomar(){
   const ini = _vendasPagina * FOLLOWUP_POR_VEZ;
   const visiveis = lista.slice(ini, ini + FOLLOWUP_POR_VEZ);
   el.innerHTML = `
-    <div class="vnd-intro">Orçamentos enviados que ainda não viraram contrato. Mande uma mensagem e ele sai da lista; se o cliente não fechar, volta daqui a ${FOLLOWUP_DIAS} dias para um novo contato.</div>
+    <div class="vnd-intro">Orçamentos enviados que ainda não viraram contrato. O 1º contato aparece 2 dias depois do envio, com a mensagem de que a validade de 48 horas está terminando. Mande a mensagem e ele sai da lista; se o cliente não fechar, volta daqui a ${FOLLOWUP_DIAS} dias para um novo contato.</div>
     <div class="vnd-lista">${visiveis.map(o=>{
       const conv = (parseInt(o.adultos)||0)+(parseInt(o.c59)||0)+(parseInt(o.c04)||0);
       const qtd = o.followupQtd || (o.followupEm?1:0);
-      const tag = qtd===0 ? '<span class="vnd-tag nova">1º contato</span>'
+      const vHoje = _isoLocal(new Date());
+      const tag = qtd===0 ? `<span class="vnd-tag nova">1º contato · ${!o._validadeOrc || o._validadeOrc===vHoje ? 'validade vence hoje' : o._validadeOrc < vHoje ? 'validade vencida' : 'validade até '+fmtD(o._validadeOrc).slice(0,5)}</span>`
                 : qtd>=3 ? `<span class="vnd-tag fria">${qtd} contatos já feitos</span>`
                 : `<span class="vnd-tag">${qtd+1}º contato</span>`;
       return `<div class="vnd-item" onclick="abrirOrc('${o.id}');irForm()">
@@ -15572,7 +15648,7 @@ function renderVendasRetomar(){
         <div style="min-width:0">
           <div class="vnd-nome">${_esc(o.nome||'Sem nome')}${tag}</div>
           <div class="vnd-det">${_esc(tipoExibicao(o.tipo)||'Evento')}${conv?' · '+conv+' convidados':''}${o.total?' · <span class="vnd-valor">'+_iniMoeda(o.total)+'</span>':''}</div>
-          <div class="vnd-det">${o._jaCobrado?'Última mensagem':'Proposta enviada'} há ${o._diasSemResposta} dias${o.fone?'':' · <span class="ini-vermelho">sem WhatsApp cadastrado</span>'}</div>
+          <div class="vnd-det">${o._jaCobrado?'Última mensagem':'Proposta enviada'} há ${o._jaCobrado?o._diasSemResposta:o._diasCalendario} dias${o.fone?'':' · <span class="ini-vermelho">sem WhatsApp cadastrado</span>'}</div>
         </div>
         <div class="vnd-acoes">
           <button class="btn-sm ini-btn-acao" ${o.fone?'':'disabled'} onclick="event.stopPropagation();enviarFollowupOrc('${o.id}')">WhatsApp</button>

@@ -388,6 +388,20 @@
   }
   .foto .sub-tag.com-prato{ bottom:38px; }
   .foto:hover .prato-tag{ opacity:0; }
+  /* 04/12/2026: tipo de comida (Sobremesas, Entradas e salgados, Mesa de frios) */
+  .foto .comida-tag{
+    position:absolute; top:8px; right:8px; max-width: calc(100% - 60px); height:22px; padding:0 8px; border-radius:999px;
+    background: var(--creme); color: var(--menu); font-size:10.5px; font-weight:700;
+    display:flex; align-items:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  }
+  .foto .comida-tag.auto{ background: rgba(255,255,255,0.88); color: var(--tinta); font-weight:600; }
+  .selecionando .foto .comida-tag{ display:none; }
+  .rev-comida{ display:flex; flex-direction:column; gap:5px; color: rgba(244,235,216,0.75); font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+  .rev-comida .chips{ display:flex; gap:6px; flex-wrap:wrap; }
+  .rev-comida .chip{ height:42px; padding:0 13px; border-radius:10px; border:1px solid rgba(244,235,216,0.25); background: rgba(244,235,216,0.08); color: var(--creme); font-size:13.5px; font-weight:600; font-family:inherit; letter-spacing:0; text-transform:none; }
+  .rev-comida .chip:hover{ background: rgba(244,235,216,0.18); }
+  .rev-comida .chip.on{ background: var(--creme); color: var(--menu); border-color: var(--creme); }
+  .rev-comida small{ font-weight:400; text-transform:none; letter-spacing:0; opacity:.8; }
   @media (max-width: 680px){
     .rev-nav{ display:none; }
     .rev-palco img{ max-width:100%; }
@@ -559,6 +573,9 @@
     <button class="btn" onclick="abrirMover()">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h13l-3-3M21 17H8l3 3"/></svg>Mover
     </button>
+    <button class="btn" onclick="abrirComidaLote()">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Tipo de comida
+    </button>
     <button class="btn btn-perigo" onclick="excluirSelecionadas()">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Excluir
     </button>
@@ -650,11 +667,14 @@
         <label class="rev-campo">Nome do prato
           <input id="rev-prato" type="text" maxlength="80" placeholder="Ex.: Terrine de cogumelos" autocomplete="off">
         </label>
+        <div class="rev-comida">Tipo de comida <small id="rev-comida-dica"></small>
+          <div class="chips" id="rev-comida"></div>
+        </div>
         <button class="btn btn-perigo" onclick="revExcluir()">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Excluir esta foto
         </button>
       </div>
-      <div class="rev-dica">Use as setas (← →) ou deslize para passar. O nome do prato salva sozinho e aparece para o cliente.</div>
+      <div class="rev-dica">Use as setas (← →) ou deslize para passar. O nome do prato e o tipo de comida salvam sozinhos e aparecem para o cliente. Atalhos: 1 Sobremesas · 2 Entradas e salgados · 3 Mesa de frios · 0 Nenhum.</div>
     </div>
   </div>
 
@@ -733,6 +753,29 @@
   const subsDe = id => subsPorCategoria[id] || (subsPorCategoria[id] = []);
   const subValida = (id, f) => f.sub && subsDe(id).some(s => s.id === f.sub);
   const nomeSub = (id, sid) => sid === '_sem' ? 'Sem categoria' : ((subsDe(id).find(s => s.id === sid) || {}).nome || '');
+  // ---- Tipo de comida (04/12/2026, ideia da Adriana): a mesma foto aparece no evento e no quadradinho da comida ----
+  // Fica na foto, no campo "comida" ('sobremesas', 'entradas', 'frios' ou 'nenhum').
+  // Sem marcação, vale o automático: fotos do evento Mesa de Frios e das categorias dentro do evento com nome parecido.
+  // A mesma lista e a mesma regra estão em manaca-portfolio.html.
+  const COMIDAS = [
+    { id:'sobremesas', nome:'Sobremesas',          auto:/sobremesa|doce|confeitaria|bolo/i },
+    { id:'entradas',   nome:'Entradas e salgados', auto:/entrada|salgad|finger|volante/i },
+    { id:'frios',      nome:'Mesa de frios',       auto:/frios|antepasto/i },
+  ];
+  const nomeComida = cid => (COMIDAS.find(c => c.id === cid) || {}).nome || '';
+  function comidaAuto(id, f){
+    if(id === 'mesadefrios') return 'frios';
+    const nome = subValida(id, f) ? nomeSub(id, f.sub) : '';
+    const c = nome && COMIDAS.find(c => c.auto.test(nome));
+    return c ? c.id : '';
+  }
+  // Devolve { id, auto } ou null
+  function comidaDe(id, f){
+    if(f.comida === 'nenhum') return null;
+    if(f.comida && COMIDAS.some(c => c.id === f.comida)) return { id: f.comida, auto: false };
+    const a = comidaAuto(id, f);
+    return a ? { id: a, auto: true } : null;
+  }
   function combina(id, f, sid = subAtual){
     if(!sid) return true;
     if(sid === '_sem') return !subValida(id, f);
@@ -1127,6 +1170,7 @@
         ${f.capa ? `<div class="capa-tag">${IC.estrela}Capa</div>` : `<div class="ordem">${i + 1}</div>`}
         <div class="check">${IC.check}</div>
         ${f.prato ? `<div class="prato-tag" title="${esc(f.prato)}">${esc(f.prato)}</div>` : ''}
+        ${(() => { const c = comidaDe(categoriaAtual, f); return c ? `<div class="comida-tag${c.auto ? ' auto' : ''}" title="${c.auto ? 'Automático pela categoria' : 'Marcado'}: ${esc(nomeComida(c.id))}">${esc(nomeComida(c.id))}</div>` : ''; })()}
         ${!subAtual && comSubs && subValida(categoriaAtual, f) ? `<div class="sub-tag${f.prato ? ' com-prato' : ''}">${esc(nomeSub(categoriaAtual, f.sub))}</div>` : ''}
         <div class="acoes">
           <button class="acao ${f.capa ? 'ligado' : ''}" data-acao="capa" title="${f.capa ? 'Esta é a capa' : 'Usar como capa'}">${f.capa ? IC.estrela : IC.estrelaVazia}</button>
@@ -1190,6 +1234,7 @@
       <button class="opcao" data-m="ver"><span class="mini" style="display:flex;align-items:center;justify-content:center">${IC.ampliar}</span>Ver grande</button>
       ${f.capa ? '' : `<button class="opcao" data-m="capa"><span class="mini" style="display:flex;align-items:center;justify-content:center">${IC.estrelaVazia}</span>Usar como capa</button>`}
       <button class="opcao" data-m="mover"><span class="mini" style="display:flex;align-items:center;justify-content:center">${IC.mover}</span>Mover para…</button>
+      <button class="opcao" data-m="comida"><span class="mini letra">🍽</span>Tipo de comida…<span>${esc(nomeComida((comidaDe(categoriaAtual, f) || {}).id) || 'nenhum')}</span></button>
       <button class="opcao" data-m="excluir" style="color:var(--perigo)"><span class="mini" style="display:flex;align-items:center;justify-content:center">${IC.lixo}</span>Excluir</button>`;
     document.querySelector('#janela-mover h2').textContent = 'Foto ' + (i + 1);
     $('mover-texto').innerHTML = `<img src="${esc(opt(f.url, 400))}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px">`;
@@ -1200,6 +1245,7 @@
       if(m === 'ver') verFoto(i);
       if(m === 'capa') definirCapa(i);
       if(m === 'mover'){ selecionadas.clear(); selecionadas.add(chave(f)); abrirMover(); }
+      if(m === 'comida'){ selecionadas.clear(); selecionadas.add(chave(f)); abrirComidaLote(); }
       if(m === 'excluir') excluir([chave(f)]);
     };
     $('janela-mover').classList.add('on');
@@ -1277,6 +1323,32 @@
     $('janela-mover').classList.add('on');
   };
   window.fecharMover = () => $('janela-mover').classList.remove('on');
+
+  // ---- Tipo de comida em várias fotos de uma vez (usa a mesma janela do Mover) ----
+  window.abrirComidaLote = function(){
+    if(!selecionadas.size) return;
+    const id = categoriaAtual, lista = fotosPorCategoria[id] || [];
+    const marcadas = lista.filter(f => selecionadas.has(chave(f)));
+    document.querySelector('#janela-mover h2').textContent = 'Tipo de comida';
+    $('mover-texto').textContent = `${plural(marcadas.length, 'A foto aparece', 'As fotos aparecem')} também no quadradinho desta comida, no site do cliente (continuam no evento).`;
+    const conta = cid => marcadas.filter(f => (comidaDe(id, f) || {}).id === cid).length;
+    $('mover-opcoes').innerHTML =
+      COMIDAS.map(c => `<button class="opcao" data-comida="${c.id}"><span class="mini letra">${esc(c.nome.charAt(0))}</span>${esc(c.nome)}<span>${conta(c.id) ? conta(c.id) + ' já' : ''}</span></button>`).join('') +
+      `<button class="opcao" data-comida="nenhum"><span class="mini letra">–</span>Nenhum (não aparece nos quadradinhos)</button>` +
+      `<button class="opcao" data-comida="_auto"><span class="mini letra">A</span>Automático pela categoria<span>tira a marcação</span></button>`;
+    $('mover-opcoes').onclick = async e => {
+      const b = e.target.closest('[data-comida]'); if(!b) return;
+      const cid = b.dataset.comida;
+      fecharMover();
+      marcadas.forEach(f => { if(cid === '_auto') delete f.comida; else f.comida = cid; });
+      sairSelecao(true); renderFotos();
+      await salvarFotos(id);
+      aviso(cid === '_auto' ? `${plural(marcadas.length, 'foto voltou', 'fotos voltaram')} para o automático`
+        : cid === 'nenhum' ? `${plural(marcadas.length, 'foto fora', 'fotos fora')} dos quadradinhos de comida`
+        : `${plural(marcadas.length, 'foto marcada', 'fotos marcadas')} como ${nomeComida(cid)}`);
+    };
+    $('janela-mover').classList.add('on');
+  };
 
   async function moverPara(destino){
     fecharMover();
@@ -1435,6 +1507,7 @@
     if(!f){ fecharFoto(); return; }
     $('ver-foto-img').src = optInteira(f.url, 1800);
     $('rev-prato').value = f.prato || '';
+    desenharRevComida(f);
     $('rev-contador').textContent = `${nomeCat(categoriaAtual)} · foto ${revPos + 1} de ${revChaves.length}`;
     const prox = (fotosPorCategoria[categoriaAtual] || []).find(x => chave(x) === revChaves[(revPos + 1) % revChaves.length]);
     if(prox){ const im = new Image(); im.src = optInteira(prox.url, 1800); }   // adianta a próxima
@@ -1451,6 +1524,23 @@
     abrirRev(fotosVisiveis().map(chave).indexOf(chave(f)));
   }
   window.revisarFotos = () => abrirRev(0);
+  // Tipo de comida na revisão: um toque marca e já salva; tocar de novo no marcado volta para o automático
+  function desenharRevComida(f){
+    const c = comidaDe(categoriaAtual, f);
+    const atual = f.comida === 'nenhum' ? 'nenhum' : (c ? c.id : '');
+    $('rev-comida').innerHTML = [...COMIDAS, { id:'nenhum', nome:'Nenhum' }].map(x =>
+      `<button type="button" class="chip ${atual === x.id ? 'on' : ''}" onclick="revComida('${x.id}')">${esc(x.nome)}</button>`).join('');
+    $('rev-comida-dica').textContent = c && c.auto ? '(automático pela categoria)' : '';
+  }
+  window.revComida = async function(cid){
+    const f = fotoRev(); if(!f) return;
+    const c = comidaDe(categoriaAtual, f);
+    const atual = f.comida === 'nenhum' ? 'nenhum' : (c ? c.id : '');
+    if(atual === cid && f.comida) delete f.comida;   // desmarcar
+    else f.comida = cid;
+    desenharRevComida(f); renderFotos();
+    await salvarFotos(categoriaAtual);
+  };
   // Grava o nome do prato (só se mudou)
   async function salvarPratoAgora(){
     clearTimeout(revTimer); revTimer = null;
@@ -1504,6 +1594,7 @@
       if(e.key === 'Enter' && digitando){ e.preventDefault(); revNavegar(1); return; }
       if(!digitando && e.key === 'ArrowRight'){ revNavegar(1); return; }
       if(!digitando && e.key === 'ArrowLeft'){ revNavegar(-1); return; }
+      if(!digitando && ['1','2','3','0'].includes(e.key)){ revComida(e.key === '0' ? 'nenhum' : COMIDAS[+e.key - 1].id); return; }
     }
     if(e.key !== 'Escape') return;
     fecharFoto(); fecharMover(); fecharMensagem(); fecharSub(); fecharLogin(); if(selecionando) sairSelecao();
