@@ -14067,9 +14067,9 @@ async function criarEventoGcal(orc){
     end: { dateTime: dataFim, timeZone: 'America/Sao_Paulo' },
     colorId: {'Rascunho':'8','Aprovado':'2','Enviado ao Cliente':'9','Cancelado':'11'}[orc.status] || '7',
     // Alarmes no celular (18/11/2026, depois do evento esquecido da Angela Castro):
-    // 7 dias, 2 dias e 1 dia antes. Só para evento confirmado (contrato); pré-reserva fica com o padrão do calendário.
+    // 2 dias e 1 dia antes (07/12/2026: a Drica pediu para tirar o aviso de 7 dias). Só para evento confirmado (contrato); pré-reserva fica com o padrão do calendário.
     reminders: orc.status==='Aprovado' && !orc.pre_reservado
-      ? { useDefault:false, overrides:[ {method:'popup', minutes:7*24*60}, {method:'popup', minutes:2*24*60}, {method:'popup', minutes:24*60} ] }
+      ? { useDefault:false, overrides:[ {method:'popup', minutes:2*24*60}, {method:'popup', minutes:24*60} ] }
       : { useDefault:true }
   };
 
