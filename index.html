@@ -3049,7 +3049,7 @@ Chegamos com antecedência para montagem e preparação dos pratos</textarea>
 
       <div class="fin-toolbar" style="margin-top:16px">
       <details class="fin-manut"><summary>Manutenção e Google Agenda</summary><div class="fin-manut-botoes">
-      <button class="btn-sm" onclick="finRestaurarContasPadrao()" title="Recoloca qualquer conta fixa padrão que estiver faltando, sem duplicar nem apagar o que já existe">Restaurar contas padrão</button>
+      <!-- Botão "Restaurar contas padrão" removido em 07/12/2026: ele trazia de volta todas as contas padrão já apagadas (ex.: UNIFIL duplicada, contas da Bia). Para desfazer uma exclusão, use a Lixeira. -->
       <button class="btn-sm" onclick="finForcarSyncGcal()" title="Reenvia pro Google Agenda só as contas que você já tem — não adiciona nem restaura nada, só garante que o que existe hoje está sincronizado lá">Ressincronizar com Google Agenda</button>
       <button class="btn-sm" onclick="finLimparEventosOrfaosGcal()" title="Remove do Google Agenda lembretes de contas/lembretes que já foram excluídos do sistema, mas cujos eventos ficaram para trás">Limpar eventos órfãos do Google Agenda</button>
       <button class="btn-sm" onclick="finLimparEventosDuplicadosGcal()" title="Varre o Google Agenda procurando eventos com o mesmo título e a mesma data (ex: criados de mais de um computador/celular) e apaga as cópias extras, mantendo só uma">Limpar eventos duplicados do Google Agenda</button>
@@ -3760,8 +3760,43 @@ function _removeTombstone(tipo, id){
 // mesmo que a página feche ou dê erro no meio do caminho, a próxima
 // sincronização sabe que esse item não deve ser resgatado, e tenta excluir
 // de novo sozinha.
+// ===== LISTA "APAGADOS DE VEZ" (compartilhada no Firebase) =====
+// A lápide acima fica só NESTE navegador. Quando algo era apagado de vez
+// (botão "Excluir de vez" na Lixeira ou a limpeza automática de 30 dias),
+// outro computador/celular que ainda tinha o item guardado achava que era
+// "novo" e mandava de volta pro Firebase — e a conta reaparecia. Agora o id
+// também vai para uma lista guardada no Firebase (config "apagadosDeVez"),
+// que todos os aparelhos leem antes de mesclar: o que está nela nunca volta.
+function _getApagadosDeVez(){ try{ return JSON.parse(localStorage.getItem('manaca_apagados_de_vez')||'{}')||{}; }catch{ return {}; } }
+function _setApagadosDeVez(obj){ try{ localStorage.setItem('manaca_apagados_de_vez', JSON.stringify(obj)); }catch{} }
+function _unirApagadosDeVez(a, b){
+  const r = {};
+  [a||{}, b||{}].forEach(o=>Object.keys(o).forEach(t=>{ r[t] = [...new Set([...(r[t]||[]), ...((o[t])||[])])]; }));
+  return r;
+}
+function _idsApagadosDeVez(tipo){ return new Set(_getApagadosDeVez()[tipo]||[]); }
+async function _registrarApagadoDeVez(tipo, id){
+  const local = _getApagadosDeVez();
+  if(!local[tipo]) local[tipo] = [];
+  if(!local[tipo].includes(id)) local[tipo].push(id);
+  _setApagadosDeVez(local);
+  if(!window._fbReady || !window._fb?.getConfig) return;
+  try{
+    const remoto = await window._fb.getConfig('apagadosDeVez');
+    const unido = _unirApagadosDeVez(remoto, _getApagadosDeVez());
+    _setApagadosDeVez(unido);
+    await window._fb.saveConfig('apagadosDeVez', unido);
+  }catch(e){ console.warn('Erro ao gravar lista de apagados de vez (tenta de novo na próxima sincronização):', e); }
+}
+function _semApagadosDeVez(tipo, lista){
+  const ids = _idsApagadosDeVez(tipo);
+  if(!ids.size) return lista||[];
+  return (lista||[]).filter(item=>!ids.has(item.id));
+}
+
 async function _apagarComTombstone(tipo, id, deleteFn){
   _addTombstone(tipo, id);
+  await _registrarApagadoDeVez(tipo, id);
   if(!window._fbReady || !deleteFn) return;
   try{
     await deleteFn(id);
@@ -3774,6 +3809,17 @@ async function _apagarComTombstone(tipo, id, deleteFn){
 // item marcado como excluído (nunca resgata), e tenta excluir de novo no
 // Firebase os que ainda estiverem lá — a exclusão anterior pode ter falhado.
 function _aplicarTombstones(tipo, listaRemota, deleteFn){
+  // Itens da lista compartilhada "apagados de vez": nunca entram, e se algum
+  // aparelho antigo mandou de volta pro Firebase, apaga de novo lá.
+  const apagados = _idsApagadosDeVez(tipo);
+  if(apagados.size){
+    (listaRemota||[]).forEach(item=>{
+      if(apagados.has(item.id) && deleteFn){
+        deleteFn(item.id).catch(e=>console.warn(`Erro ao reapagar ${tipo} ${item.id}:`, e));
+      }
+    });
+    listaRemota = (listaRemota||[]).filter(item=>!apagados.has(item.id));
+  }
   const marcados = _getTombstones(tipo);
   if(!marcados.length) return listaRemota;
   marcados.forEach(id=>{
@@ -3858,7 +3904,11 @@ function getFinContasTodos(){
     const l = JSON.parse(localStorage.getItem('manaca_fin_contas')||'null');
     if(l){ _finContasCache = l; return l; }
   }catch{}
-  _finContasCache = DEFAULT_FIN_CONTAS.map(b=>({...b}));
+  // Navegador novo (ou com dados limpos): começa VAZIO e espera a
+  // sincronização com o Firebase. Antes ele começava com a lista padrão
+  // antiga (DEFAULT_FIN_CONTAS) e mandava essas contas de volta pro
+  // Firebase — era assim que contas já apagadas "ressuscitavam".
+  _finContasCache = [];
   return _finContasCache;
 }
 function getFinContas(){
@@ -3869,7 +3919,8 @@ function _persistFinContasLocal(l){
   localStorage.setItem('manaca_fin_contas', JSON.stringify(l));
 }
 async function finGravarConta(conta){
-  const contas = getFinContas();
+  conta.atualizadoEm = new Date().toISOString();
+  const contas = getFinContasTodos();
   const idx = contas.findIndex(c=>c.id===conta.id);
   if(idx>=0) contas[idx]=conta; else contas.push(conta);
   _persistFinContasLocal(contas);
@@ -3916,7 +3967,8 @@ function _persistFinContasParceladasLocal(l){
   localStorage.setItem('manaca_fin_contas_parceladas', JSON.stringify(l));
 }
 async function finGravarContaParcelada(conta){
-  const contas = getFinContasParceladas();
+  conta.atualizadoEm = new Date().toISOString();
+  const contas = getFinContasParceladasTodos();
   const idx = contas.findIndex(c=>c.id===conta.id);
   if(idx>=0) contas[idx]=conta; else contas.push(conta);
   _persistFinContasParceladasLocal(contas);
@@ -4147,6 +4199,16 @@ async function syncDoFirebase(){
     catch(e){ console.warn(`Erro ao sincronizar "${nome}" do Firebase (outros dados continuam normalmente):`, e); return fallback; }
   }
   try {
+    const apagadosRemoto = await _safe(window._fb?.getConfig('apagadosDeVez'), null, 'apagados de vez');
+    {
+      const unido = _unirApagadosDeVez(apagadosRemoto, _getApagadosDeVez());
+      _setApagadosDeVez(unido);
+      // Se este aparelho tinha algum id que o Firebase ainda não sabia, envia.
+      const qtd = o => Object.values(o||{}).reduce((n,a)=>n+(a||[]).length,0);
+      if(qtd(unido) > qtd(apagadosRemoto)){
+        window._fb?.saveConfig('apagadosDeVez', unido).catch(e=>console.warn('Erro ao enviar apagados de vez:', e));
+      }
+    }
     const itemDadosRemoto = await _safe(window._fb?.getConfig('itemDados'), null, 'custos do cardápio');
     if(itemDadosRemoto && typeof itemDadosRemoto==='object'){
       itemDados = {...itemDadosRemoto, ...itemDados};
@@ -4182,12 +4244,12 @@ async function syncDoFirebase(){
     // Sem mesclar, ela seria silenciosamente desfeita pela versão antiga que
     // vem do Firebase.
     if(orcs.length > 0){
-      const orcsMesclados = _mesclarPreservandoLocal(getOrcsTodos(), _aplicarTombstones('orcamentos', orcs, window._fb?.deleteOrc), window._fb?.saveOrc, 'atualizadoEm');
+      const orcsMesclados = _mesclarPreservandoLocal(_semApagadosDeVez('orcamentos', getOrcsTodos()), _aplicarTombstones('orcamentos', orcs, window._fb?.deleteOrc), window._fb?.saveOrc, 'atualizadoEm');
       _orcsCache = orcsMesclados;
       localStorage.setItem('manaca_v2', JSON.stringify(orcsMesclados));
     }
     if(contrs.length > 0){
-      const contrsMesclados = _mesclarPreservandoLocal(getContrsTodos(), _aplicarTombstones('contratos', contrs, window._fb?.deleteContr), window._fb?.saveContr, 'atualizadoEm');
+      const contrsMesclados = _mesclarPreservandoLocal(_semApagadosDeVez('contratos', getContrsTodos()), _aplicarTombstones('contratos', contrs, window._fb?.deleteContr), window._fb?.saveContr, 'atualizadoEm');
       _contrsCache = contrsMesclados;
       localStorage.setItem('manaca_contrs', JSON.stringify(contrsMesclados));
       migrarStatusContratosAntigos();
@@ -4212,7 +4274,7 @@ async function syncDoFirebase(){
     {
       const despesasLocaisFlat = Object.values(_despesasEventoCache).flat();
       const despesasRemotasSemExcluidas = _aplicarTombstones('despesas_evento', despesasEventoList||[], window._fb?.deleteDespesaEvento);
-      const despesasMescladas = _mesclarPreservandoLocal(despesasLocaisFlat, despesasRemotasSemExcluidas, window._fb?.saveDespesaEvento, 'atualizadoEm');
+      const despesasMescladas = _mesclarPreservandoLocal(_semApagadosDeVez('despesas_evento', despesasLocaisFlat), despesasRemotasSemExcluidas, window._fb?.saveDespesaEvento, 'atualizadoEm');
       const porContrato = {};
       despesasMescladas.forEach(d=>{
         if(!porContrato[d.contratoId]) porContrato[d.contratoId] = [];
@@ -4253,9 +4315,9 @@ async function syncDoFirebase(){
       });
       return resultado;
     }
-    _persistFinContasLocal(_mesclarPreservandoLocal(getFinContasTodos(), _aplicarTombstones('contas', finContasList, window._fb?.deleteFinConta), window._fb?.saveFinConta, 'atualizadoEm'));
-    _persistFinContasParceladasLocal(_mesclarPreservandoLocal(getFinContasParceladasTodos(), _aplicarTombstones('parceladas', finContasParceladasList, window._fb?.deleteFinContaParcelada), window._fb?.saveFinContaParcelada, 'atualizadoEm'));
-    _persistFinLembretesAdminLocal(_mesclarPreservandoLocal(getFinLembretesAdminTodos(), _aplicarTombstones('lembretes', finLembretesAdminList, window._fb?.deleteFinLembreteAdmin), window._fb?.saveFinLembreteAdmin, 'atualizadoEm'));
+    _persistFinContasLocal(_mesclarPreservandoLocal(_semApagadosDeVez('contas', getFinContasTodos()), _aplicarTombstones('contas', finContasList, window._fb?.deleteFinConta), window._fb?.saveFinConta, 'atualizadoEm'));
+    _persistFinContasParceladasLocal(_mesclarPreservandoLocal(_semApagadosDeVez('parceladas', getFinContasParceladasTodos()), _aplicarTombstones('parceladas', finContasParceladasList, window._fb?.deleteFinContaParcelada), window._fb?.saveFinContaParcelada, 'atualizadoEm'));
+    _persistFinLembretesAdminLocal(_mesclarPreservandoLocal(_semApagadosDeVez('lembretes', getFinLembretesAdminTodos()), _aplicarTombstones('lembretes', finLembretesAdminList, window._fb?.deleteFinLembreteAdmin), window._fb?.saveFinLembreteAdmin, 'atualizadoEm'));
     // Reconstrói o cache local por mês a partir dos documentos individuais de
     // pagamento e receita (cada um guarda seu próprio mesId).
     if((finPagamentosList && finPagamentosList.length) || (finReceitasList && finReceitasList.length) || (finNfFornecedorList && finNfFornecedorList.length)){
