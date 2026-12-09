@@ -9146,7 +9146,9 @@ function finRenderTotais(contas, mes){
         const v = lista.reduce((s,d)=>s+(Number(d.valor)||0),0);
         qtdEventos++;
         despEventos += v;
-        if(!lista.length && c.ev_data<=hojeISO) eventosSemDesp++;
+        // Casinha da Deca nem sempre tem despesa: não conta como "sem despesa" (pedido da Drica, 09/12/2026)
+        const ehCasinha = /casinha/i.test(c.tipo||'');
+        if(!lista.length && !ehCasinha && c.ev_data<=hojeISO) eventosSemDesp++;
       });
     }catch(e){ console.warn('Erro ao somar despesas dos eventos:', e); }
   }
