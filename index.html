@@ -4076,6 +4076,34 @@ function _persistFinMesLocal(mesId, dados){
   _finMesesCache[mesId] = dados;
   localStorage.setItem('manaca_fin_mes_'+mesId, JSON.stringify(dados));
 }
+// Valor de uma conta NUM mês (09/12/2026). Se o pagamento daquele mês guardou um valor,
+// vale ele; senão, o valor cadastrado da conta. Assim o valor de um mês já pago não muda
+// quando a conta fixa é alterada depois, e corrigir um mês não mexe nos outros.
+function finValorNoMes(id, valorPadrao, mes){
+  const p = mes && mes.pagamentos ? mes.pagamentos[id] : null;
+  if(p && typeof p==='object' && p.valor!==undefined && p.valor!==null && p.valor!=='') return Number(p.valor)||0;
+  return Number(valorPadrao)||0;
+}
+// Dados do pagamento, já com o valor da conta naquele mês (conta fixa ou parcela/avulsa)
+function finInfoPagamento(mesId, id){
+  const info = {por: getUsuarioAtual()||'—', em: new Date().toISOString()};
+  const cf = getFinContas().find(c=>c.id===id);
+  const cp = cf ? null : getParceladasDoMes(mesId).find(x=>x.id===id);
+  if(cf) info.valor = Number(cf.valor)||0;
+  else if(cp) info.valor = Number(cp.valor_parcela)||0;
+  return info;
+}
+// Altera o valor de uma conta já paga, só no mês que está aberto na tela
+async function finAtualizarValorMes(id, valor){
+  const mesId = finMesId(finDataAtual);
+  const mes = getFinMes(mesId);
+  const info = mes.pagamentos[id];
+  if(!info) return;
+  const novo = {...(typeof info==='object'?info:{}), valor: parseFloat(valor)||0, valorEditadoPor: getUsuarioAtual()||'—', valorEditadoEm: new Date().toISOString()};
+  await finGravarPagamento(mesId, id, novo);
+  renderFinanceiro();
+  if(typeof renderInicio==='function') renderInicio();
+}
 async function finGravarPagamento(mesId, contaId, info){
   const mes = getFinMes(mesId);
   mes.pagamentos[contaId] = info;
@@ -4324,7 +4352,10 @@ async function syncDoFirebase(){
       const porMes = {};
       (finPagamentosList||[]).forEach(p=>{
         if(!porMes[p.mesId]) porMes[p.mesId] = {pagamentos:{}, receitas:[], nf_fornecedor:{}};
-        porMes[p.mesId].pagamentos[p.contaId] = {por:p.por, em:p.em};
+        const pg = {por:p.por, em:p.em};
+        // valor do mês guardado no pagamento (09/12/2026)
+        if(p.valor!==undefined && p.valor!==null && p.valor!==''){ pg.valor = p.valor; if(p.valorEditadoPor) pg.valorEditadoPor = p.valorEditadoPor; if(p.valorEditadoEm) pg.valorEditadoEm = p.valorEditadoEm; }
+        porMes[p.mesId].pagamentos[p.contaId] = pg;
       });
       (finReceitasList||[]).forEach(r=>{
         if(!porMes[r.mesId]) porMes[r.mesId] = {pagamentos:{}, receitas:[], nf_fornecedor:{}};
@@ -9644,7 +9675,8 @@ function finContaUnifRowHtml(c, mes, situacao){
   const tagSit = situacao==='vencida' ? '<span class="cx-tag alerta">vencida</span>'
     : situacao==='hoje' ? '<span class="cx-tag alerta">vence hoje</span>'
     : situacao==='breve' ? `<span class="cx-tag falta">em ${c._dias} dia${c._dias>1?'s':''}</span>` : '';
-  const valorFn = ehParc ? `finAtualizarValorParcela('${c.id}', this.value)` : `finAtualizarValorConta('${c.id}', this.value)`;
+  // Conta já paga neste mês: alterar o valor muda SÓ este mês (09/12/2026). Não paga: muda o valor cadastrado (meses seguintes).
+  const valorFn = pago ? `finAtualizarValorMes('${c.id}', this.value)` : (ehParc ? `finAtualizarValorParcela('${c.id}', this.value)` : `finAtualizarValorConta('${c.id}', this.value)`);
   const renomear = ehParc ? `finRenomearContaParcelada('${c.id}')` : `finRenomearConta('${c.id}')`;
   const excluir = ehParc ? `finExcluirContaParcelada('${c.id}')` : `finExcluirConta('${c.id}')`;
   return `<div class="cx-linha ${situacao}${pago?' pago':''}">
@@ -9653,7 +9685,7 @@ function finContaUnifRowHtml(c, mes, situacao){
       <div class="cx-nome">${_esc(c._nomeBase||c.nome)} <span class="cx-tag setor ${c.setor}">${c.setor}</span>${tagTipo}${tagSit}${nfPend?'<span class="cx-tag nf">🧾 aguardando NF</span>':''}</div>
       ${(c.obs||por||c._detalhe)?`<div class="cx-det">${[c._detalhe, c.obs?_esc(c.obs):'', por?'pago por '+_esc(por):''].filter(Boolean).join(' · ')}</div>`:''}
     </div>
-    <label class="cx-valor" title="Clique para alterar o valor"><span>R$</span><input type="number" step="0.01" min="0" value="${Number(c.valor)||0}" onchange="${valorFn}"></label>
+    <label class="cx-valor" title="${pago?'Valor pago neste mês. Alterar aqui muda só este mês':'Clique para alterar o valor (vale para os próximos meses)'}"><span>R$</span><input type="number" step="0.01" min="0" value="${Number(c.valor)||0}" onchange="${valorFn}"></label>
     <div class="cx-botoes">
       ${c.setor==='PJ'?`<button class="btn-sm cx-b-nf${nfPend?' ativo':''}" onclick="finToggleNfFornecedor('${c.id}')" title="${nfPend?'A nota já chegou? Clique para tirar o aviso':'Marcar: aguardando nota fiscal do fornecedor'}">🧾</button>`:'<span class="cx-b-espaco"></span>'}
       <button class="btn-sm cx-b-pago${pago?' ativo':''}" onclick="finTogglePago('${c.id}')" title="${pago?'Desmarcar pagamento':'Marcar como paga'}">${pago?'✓ Paga':'Pagar'}</button>
@@ -9670,7 +9702,7 @@ function finListaContasHtml(contas, parceladas, mes, mesId){
   const diaHoje = hoje.getDate();
   let todas = [
     ...contas.map(c=>({...c, _tipo:'fixa'})),
-    ...parceladas.map(cp=>({id:cp.id, nome:cp.nome, _nomeBase:cp.nome, setor:cp.setor, dia:cp.dia, valor:cp.valor_parcela, obs:cp.obs,
+    ...parceladas.map(cp=>({id:cp.id, nome:cp.nome, _nomeBase:cp.nome, setor:cp.setor, dia:cp.dia, valor:finValorNoMes(cp.id, cp.valor_parcela, mes), obs:cp.obs,
       _tipo: cp.qtd_parcelas===1?'avulsa':'parcela', _parcAtual:cp.parcelaAtual, _parcQtd:cp.qtd_parcelas,
       _detalhe: cp.qtd_parcelas>1 ? `${cp.qtd_parcelas-cp.parcelaAtual>0?(cp.qtd_parcelas-cp.parcelaAtual)+' parcela(s) depois desta':'última parcela'} · total R$ ${finFmt(cp.valor_parcela*cp.qtd_parcelas)}` : ''}))
   ];
@@ -9710,9 +9742,9 @@ function finListaContasHtml(contas, parceladas, mes, mesId){
 
 async function renderFinanceiro(){
   if(!document.getElementById('tela-financeiro')) return;
-  const contas = getFinContas();
   const mesId = finMesId(finDataAtual);
   const mes = getFinMes(mesId);
+  const contas = getFinContas().map(c=>({...c, valor: finValorNoMes(c.id, c.valor, mes)}));
   const hoje = new Date();
   const isMesAtual = finMesId(hoje)===mesId;
   const parceladasDoMes = getParceladasDoMes(mesId);
@@ -9720,7 +9752,7 @@ async function renderFinanceiro(){
   // mais uma "conta" (mesmo id, então o pagamento é o mesmo registro de sempre).
   const contasComParceladas = [...contas, ...parceladasDoMes.map(cp=>({
     id: cp.id, nome: `${cp.nome} (Parcela ${cp.parcelaAtual}/${cp.qtd_parcelas})`,
-    setor: cp.setor, dia: cp.dia, valor: cp.valor_parcela, obs: cp.obs
+    setor: cp.setor, dia: cp.dia, valor: finValorNoMes(cp.id, cp.valor_parcela, mes), obs: cp.obs
   }))];
   document.getElementById('fin-mes-label').textContent = `${FIN_MESES_NOMES[finDataAtual.getMonth()]} de ${finDataAtual.getFullYear()}`;
   finRenderTotais(contasComParceladas, mes);
@@ -9823,12 +9855,12 @@ function prevSaidasPeriodo(iniISO, fimISO){
     // Conta do dia 31 num mês de 30 dias vence no último dia do mês
     const bate = dia => { const n=Number(dia)||0; return n>0 && Math.min(n,ultimo)===diaMes; };
     fixas.forEach(c=>{
-      if(bate(c.dia)) out.push({id:c.id, nome:c.nome, setor:c.setor||'PJ', valor:Number(c.valor)||0, obs:c.obs, data:iso, mesId, pago:!!mes.pagamentos[c.id], tipo:'Conta fixa'});
+      if(bate(c.dia)) out.push({id:c.id, nome:c.nome, setor:c.setor||'PJ', valor:finValorNoMes(c.id, c.valor, mes), obs:c.obs, data:iso, mesId, pago:!!mes.pagamentos[c.id], tipo:'Conta fixa'});
     });
     getParceladasDoMes(mesId).forEach(cp=>{
       if(!bate(cp.dia)) return;
       const parc = cp.qtd_parcelas>1;
-      out.push({id:cp.id, nome: parc?`${cp.nome} (parcela ${cp.parcelaAtual}/${cp.qtd_parcelas})`:cp.nome, setor:cp.setor||'PJ', valor:Number(cp.valor_parcela)||0, obs:cp.obs, data:iso, mesId, pago:!!mes.pagamentos[cp.id], tipo: parc?'Parcelada':'Avulsa'});
+      out.push({id:cp.id, nome: parc?`${cp.nome} (parcela ${cp.parcelaAtual}/${cp.qtd_parcelas})`:cp.nome, setor:cp.setor||'PJ', valor:finValorNoMes(cp.id, cp.valor_parcela, mes), obs:cp.obs, data:iso, mesId, pago:!!mes.pagamentos[cp.id], tipo: parc?'Parcelada':'Avulsa'});
     });
     d.setDate(d.getDate()+1);
   }
@@ -9859,7 +9891,7 @@ function prevAbrir(qual){ prevAberto = prevAberto===qual ? null : qual; renderPr
 async function prevTogglePago(id, mesId){
   const mes = getFinMes(mesId);
   if(mes.pagamentos[id]) await finApagarPagamento(mesId, id);
-  else await finGravarPagamento(mesId, id, {por: getUsuarioAtual()||'—', em: new Date().toISOString()});
+  else await finGravarPagamento(mesId, id, finInfoPagamento(mesId, id));
   renderFinanceiro();
   if(typeof renderInicio==='function') renderInicio();
 }
@@ -10150,9 +10182,9 @@ async function finExportarPDF(){
   const {W,M}=PDFM, CW=W-2*M; const VM=[183,28,28];
   const quebra=PDFM.quebra(doc);
 
-  const contas = getFinContas();
   const mesId = finMesId(finDataAtual);
   const mes = getFinMes(mesId);
+  const contas = getFinContas().map(c=>({...c, valor: finValorNoMes(c.id, c.valor, mes)}));
   const mesLabel = `${FIN_MESES_NOMES[finDataAtual.getMonth()]} de ${finDataAtual.getFullYear()}`;
   const mesCap = mesLabel.charAt(0).toUpperCase()+mesLabel.slice(1);
 
@@ -10217,9 +10249,9 @@ async function finExportarPDF(){
 
 // ===== EXPORTAR EXCEL do mês =====
 async function finExportarExcel(){
-  const contas = getFinContas();
   const mesId = finMesId(finDataAtual);
   const mes = getFinMes(mesId);
+  const contas = getFinContas().map(c=>({...c, valor: finValorNoMes(c.id, c.valor, mes)}));
 
   const despesasRows = [['Setor','Dia','Nome','Observação','Valor (R$)','Status','Pago por']];
   contas.slice().sort((a,b)=>a.setor.localeCompare(b.setor)||a.dia-b.dia).forEach(c=>{
@@ -10983,7 +11015,7 @@ async function finTogglePago(id){
   const mesId = finMesId(finDataAtual);
   const mes = getFinMes(mesId);
   if(mes.pagamentos[id]) await finApagarPagamento(mesId, id);
-  else await finGravarPagamento(mesId, id, {por: getUsuarioAtual()||'—', em: new Date().toISOString()});
+  else await finGravarPagamento(mesId, id, finInfoPagamento(mesId, id));
   renderFinanceiro();
   if(gcalToken){
     const conta = getFinContas().find(c=>c.id===id);
@@ -11066,7 +11098,7 @@ function inicioContaRowHtml(c, diasFalta){
 async function inicioMarcarPago(id){
   const hoje = new Date();
   const mesId = finMesId(hoje);
-  await finGravarPagamento(mesId, id, {por: getUsuarioAtual()||'—', em: new Date().toISOString()});
+  await finGravarPagamento(mesId, id, finInfoPagamento(mesId, id));
   renderInicio();
   if(gcalToken){
     const conta = getFinContas().find(c=>c.id===id);
