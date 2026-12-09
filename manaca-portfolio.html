@@ -568,6 +568,13 @@
   .depo blockquote{ margin:0; font-family:'Tinos',serif; font-style:italic; font-size:19px; line-height:1.45; flex:1; }
   .depo figcaption{ font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:rgba(245,239,221,.8); }
 
+  .depos{ columns:3; column-gap:20px; }
+  .depos .depo{ break-inside:avoid; margin:0 0 20px; }
+  .depos .depo figcaption{ margin-top:16px; }
+  .depos .depo, .depos .depo.visto{ display:block; }
+  @media (max-width:1000px){ .depos{ columns:2; } }
+  @media (max-width:640px){ .depos{ columns:1; } .depos .depo{ margin-bottom:14px; } }
+
   /* Convite final */
   .contato{ display:block; max-width:1224px; margin:60px auto 0; width:90vw; border-radius:28px; padding:64px 28px; text-align:center; background:var(--verde); }
   .contato::before{ display:none; }
@@ -743,13 +750,16 @@
     </section>
 
     <!-- Depoimentos REAIS, recebidos pelo WhatsApp (os prints ficam no Drive, em 06 · Depoimentos).
-         Trechos copiados como o cliente escreveu; "(...)" marca o que foi cortado. Nunca escrever depoimento inventado aqui. -->
+         Palavras do cliente; só acentos e erros de digitação foram corrigidos. "(...)" marca o que foi cortado. Nunca escrever depoimento inventado aqui. -->
     <section class="secao secao-curta" id="depoimentos">
-      <div class="secao-topo revelar"><div><div class="rotulo">Quem já viveu</div><h2 class="serif menor">O que dizem os nossos clientes</h2></div></div>
-      <div class="cartoes3">
-        <figure class="depo revelar"><blockquote>“Todos meus convidados elogiaram muito seu trabalho! (...) Ficou tudo delicioso!! Equipe bem profissional, elogiada por todos!”</blockquote><figcaption>Coquetel</figcaption></figure>
-        <figure class="depo revelar"><blockquote>“Pra mim e pra todo mundo que tava lá foi perfeito. Só elogios. (...) E valeu muitooo a pena.”</blockquote><figcaption>Aniversário</figcaption></figure>
-        <figure class="depo revelar"><blockquote>“A entrega foi impecável, desde a decoração, sempre muito bonita e caprichada, até a qualidade e organização dos dois serviços de coffee.”</blockquote><figcaption>Coffee Break</figcaption></figure>
+      <div class="secao-topo revelar"><div><div class="rotulo">Quem já viveu</div><h2 class="serif menor">O que dizem os nossos clientes</h2></div><p>Mensagens que recebemos no nosso WhatsApp depois dos eventos.</p></div>
+      <div class="depos">
+        <figure class="depo revelar"><blockquote>“Todos meus convidados elogiaram muito seu trabalho! (...) O trabalho de vocês é impecável!!! Ficou tudo delicioso!! Equipe bem profissional, elogiada por todos! Você é muito querida, competente e profissional!!! Sempre terá minha gratidão!!”</blockquote><figcaption>Edna · Coquetel</figcaption></figure>
+        <figure class="depo revelar"><blockquote>“Pra mim e pra todo mundo que tava lá foi perfeito. Só elogios. (...) Impecável. Eu queria fazer a festa só se fosse com vcs. E valeu muitooo a pena. Parabéns. Obrigada 💜”</blockquote><figcaption>Jamile · Aniversário</figcaption></figure>
+        <figure class="depo revelar"><blockquote>“Quero deixar meu agradecimento e parabenizar pelo excelente trabalho! A entrega foi impecável, desde a decoração, sempre muito bonita e caprichada, até a qualidade e organização dos dois serviços de coffee, pela manhã e à tarde. (...) Tudo foi feito com muito cuidado, carinho e profissionalismo. Ficamos muito satisfeitos com o resultado! Muito obrigada pela parceria e pelo atendimento maravilhoso!”</blockquote><figcaption>Hosana · Coffee Break</figcaption></figure>
+        <figure class="depo revelar"><blockquote>“Foi maravilhoso!!! Os itens do coffee estão muito bons, que delícia! Vocês são sensacionais”</blockquote><figcaption>Gabrielle · Coffee Break</figcaption></figure>
+        <figure class="depo revelar"><blockquote>“Ficou tudo uma delícia, a mesa ficou linda, as meninas eram umas queridas… (...) Recebemos vários elogios e muitas pessoas perguntando quem tinha feito! Obrigada por tanto capricho e carinho com a gente. Esse evento era muito especial pra nós, e saiu tudo melhor do que imaginamos.”</blockquote><figcaption>Cliente Manacá</figcaption></figure>
+        <figure class="depo revelar"><blockquote>“Sou muito agradecida pelo atendimento, pela atenção e pelo cardápio (...) Vou recomendar a quem puder. Foram momentos felizes que vocês contribuíram para isso. Desejo que continuem tendo sucesso e alegria nos seus trabalhos.”</blockquote><figcaption>Cliente Manacá</figcaption></figure>
       </div>
     </section>
 
