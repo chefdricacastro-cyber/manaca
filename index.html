@@ -9143,7 +9143,8 @@ function finRenderTotais(contas, mes){
       const hojeISO = new Date().toISOString().slice(0,10);
       getContrs().filter(c=>!c.excluido && c.status!=='Cancelado' && (c.ev_data||'').slice(0,7)===mesId).forEach(c=>{
         const lista = getDespesasEvento(c.id);
-        const v = lista.reduce((s,d)=>s+(Number(d.valor)||0),0);
+        // Impostos (DAS) aparecem no Lucro por evento, mas não somam aqui: o DAS já entra em "Contas do mês"
+        const v = lista.filter(d=>d.categoria!=='Impostos').reduce((s,d)=>s+(Number(d.valor)||0),0);
         qtdEventos++;
         despEventos += v;
         // Casinha da Deca nem sempre tem despesa: não conta como "sem despesa" (pedido da Drica, 09/12/2026)
