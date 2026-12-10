@@ -12087,6 +12087,23 @@ function _iniQuando(dias){
   return `em ${dias} dias`;
 }
 
+// Início (10/12/2026, pedido da Manu): total de pessoas do evento, com todas as crianças e o staff.
+// Ex.: "14 pessoas (12 adultos e 2 crianças)". Se o total escrito no contrato ("Nº de convidados")
+// for outro, vale o do contrato, sem a divisão.
+function _iniPessoas(ct, o){
+  const n = v => parseInt(v)||0, pl = (q,um,varios) => q+' '+(q===1?um:varios);
+  const usaCt = ct && (n(ct.t_adultos)||n(ct.t_c59));
+  const ad = n(usaCt?ct.t_adultos:o.adultos), cri = n(usaCt?ct.t_c59:o.c59)+n(o.c04), staff = n(usaCt?ct.t_staff:o.staff);
+  const soma = ad+cri+staff;
+  const escrito = String((ct&&ct.conv)||'').trim();
+  const so = escrito.match(/^(\d+)\s*(pessoas?|convidados?)?$/i);
+  if(so && n(so[1]) && n(so[1])!==soma) return pl(n(so[1]),'pessoa','pessoas');
+  if(!soma){ const m = escrito.match(/(\d+)\s*(pessoas?|convidados?)/i); return m ? pl(n(m[1]),'pessoa','pessoas') : ''; }
+  const partes = [ad?pl(ad,'adulto','adultos'):'', cri?pl(cri,'criança','crianças'):'', staff?staff+' staff':''].filter(Boolean);
+  const txt = partes.length>1 ? partes.slice(0,-1).join(', ')+' e '+partes[partes.length-1] : partes[0];
+  return partes.length===1 && !cri && !staff ? pl(ad,'adulto','adultos') : `${pl(soma,'pessoa','pessoas')} (${txt})`;
+}
+
 function renderInicioNovo(d){
   const {hoje, prox, ctPorOrcIdInicio, vencendo, lembretesAdminPendentes, nfPend, cobranca, semPagamento, saldoParcialLonge, lembretes, saldoMes} = d;
   const diasAte = iso => iso ? Math.round((new Date(iso+'T00:00:00') - hoje)/86400000) : null;
@@ -12272,7 +12289,7 @@ function renderInicioNovo(d){
         const dt = new Date(o._dataEfetiva+'T12:00:00');
         const x = diasAte(o._dataEfetiva);
         const ct = ctPorOrcIdInicio[o.id];
-        const conv = ct ? (_convidadosCt ? _convidadosCt(ct, {[o.id]:o}) : 0) : ((parseInt(o.adultos)||0)+(parseInt(o.c59)||0)+(parseInt(o.c04)||0));
+        const pessoas = _iniPessoas(ct, o);
         const chips = [];
         let faltam = 0, urg = 0;
         const conta = cls => { if(cls==='falta') faltam++; if(cls==='alerta'){ faltam++; urg++; } return cls; };
@@ -12300,7 +12317,7 @@ function renderInicioNovo(d){
           <div class="ini-ev-data"><span class="d">${String(dt.getDate()).padStart(2,'0')}</span><span class="m">${MES[dt.getMonth()]}</span></div>
           <div class="ini-ev-info">
             <div class="ini-ev-nome">${_esc(o.nome||'Sem nome')} <span class="ini-ev-tipo">· ${_esc(tipoExibicao(o.tipo)||'Evento')}</span></div>
-            <div class="ini-ev-det">${x===0?'<b>hoje</b>':x===1?'<b>amanhã</b>':'em '+x+' dias'}${(ct&&ct.inicio)||o.hora_inicio?' · '+_esc((ct&&ct.inicio)||o.hora_inicio):''}${(ct&&ct.local)||o.local?' · '+_esc((ct&&ct.local)||o.local):''}${conv?' · '+conv+' convidados':''}</div>
+            <div class="ini-ev-det">${x===0?'<b>hoje</b>':x===1?'<b>amanhã</b>':'em '+x+' dias'}${(ct&&ct.inicio)||o.hora_inicio?' · '+_esc((ct&&ct.inicio)||o.hora_inicio):''}${(ct&&ct.local)||o.local?' · '+_esc((ct&&ct.local)||o.local):''}${pessoas?' · '+_esc(pessoas):''}</div>
             ${ct && (ct.equipe_nomes||[]).length?`<div class="ini-ev-det ini-ev-equipe">👥 ${_eqpTxt(_eqpOrdenar(ct.equipe_nomes).join(', '))}</div>`:''}
             <div class="ini-ev-chips">${chips.join('')}</div>
           </div>
