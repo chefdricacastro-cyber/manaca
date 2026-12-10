@@ -12136,7 +12136,7 @@ function renderInicioNovo(d){
     </button>`;
   document.getElementById('inicio-kpis').innerHTML =
     `<button type="button" class="resumo-card ini-kpi kpi-saldo${saldoMes<0?' kpi-negativo':''}" data-k="caixa" onclick="irFinanceiro()">
-      <div class="rl">Saldo do mês</div><div class="rn">${_iniMoeda(saldoMes)}</div><div class="ini-kpi-sub">abrir Livro-Caixa →</div>
+      <div class="rl">Saldo do mês</div><div class="rn">${_iniMoeda(saldoMes)}</div><div class="ini-kpi-sub">entrou − contas − eventos →</div>
     </button>` +
     kpi('saldo', _iniMoeda(saldoFalta), 'Saldo a cobrar', saldoTodos.length?`<b>${saldoTodos.length} contrato${saldoTodos.length>1?'s':''}</b> aguardando ▾`:'tudo certo', estado(saldoTodos.length, saldoUrg), "abrirPainelInicio('saldo')") +
     kpi('sem-pagamento', _iniMoeda(semPagTot), 'Sem pagamento', semPagamento.length?`<b>${semPagamento.length} evento${semPagamento.length>1?'s':''}</b> sem entrada ▾`:'tudo certo', estado(semPagamento.length, semPagUrg.length), "abrirPainelInicio('sem-pagamento')") +
@@ -12565,9 +12565,13 @@ async function renderInicio(){
     : '<div class="empty" style="padding:16px"><div style="font-size:12px">Nenhuma cobrança agendada para os próximos dias.</div></div>';
 
   // KPIs + faixa de hoje + "O que fazer" + fichas de eventos (Início novo, 18/11/2026)
-  const despesasMes = contas.reduce((s,c)=>s+(Number(c.valor)||0),0);
+  // 10/12/2026: mesma conta do "Resultado do mês" do Livro-Caixa (entrou − contas, com
+  // parcelas e valores do mês − despesas dos eventos, sem o imposto, que já está nas contas).
+  const despesasMes = [...contas, ...parceladasMesInicio].reduce((s,c)=>s+finValorNoMes(c.id, c.valor, mesFin),0);
   const receitasMes = (mesFin.receitas||[]).reduce((s,r)=>s+(Number(r.valor)||0),0);
-  const saldoMes = receitasMes - despesasMes;
+  const despEventosMes = getContrs().filter(c=>c.status!=='Cancelado' && (c.ev_data||'').slice(0,7)===mesId)
+    .reduce((s,c)=>s+getDespesasEvento(c.id).filter(d=>d.categoria!=='Impostos').reduce((t,d)=>t+(Number(d.valor)||0),0),0);
+  const saldoMes = receitasMes - despesasMes - despEventosMes;
   try{
     renderInicioNovo({hoje, prox, ctPorOrcIdInicio, vencendo, lembretesAdminPendentes, nfPend, cobranca, semPagamento, saldoParcialLonge, lembretes, saldoMes});
   }catch(e){ console.warn('Início novo:', e); }
@@ -16525,6 +16529,21 @@ function _hoje0(){ const h = new Date(); h.setHours(0,0,0,0); return h; }
 function _esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 
 // ---------- 1) ORÇAMENTOS ESPERANDO RESPOSTA ----------
+// Soma das propostas contando cada cliente uma vez só, pela proposta de maior valor
+// (o mesmo cliente costuma ter várias opções). Reconhece pelo WhatsApp ou pelo nome.
+function resumoPropostas(lista){
+  const grupos = [];
+  lista.forEach(o=>{
+    const fone = String(o.fone||'').replace(/\D/g,'').slice(-8);
+    const nome = _eqpChave(String(o.nome||'').replace(/\(c[óo]pia\)/ig,''));
+    const chaves = [fone.length===8?'f'+fone:'', nome?'n'+nome:''].filter(Boolean);
+    const junta = grupos.filter(g=>chaves.some(k=>g.chaves.has(k)));
+    const g = {chaves:new Set(chaves), maior:typeof o.total==='number'?o.total:parseMoedaBR(o.total)};
+    junta.forEach(x=>{ x.chaves.forEach(k=>g.chaves.add(k)); g.maior=Math.max(g.maior,x.maior); grupos.splice(grupos.indexOf(x),1); });
+    grupos.push(g);
+  });
+  return {clientes:grupos.length, valor:grupos.reduce((s,g)=>s+g.maior,0)};
+}
 function orcsEsperandoResposta(){
   const hoje = _hoje0();
   const comContrato = new Set(getContrs().filter(c=>c.status!=='Cancelado' && c.orc_id).map(c=>c.orc_id));
@@ -16658,8 +16677,8 @@ function renderVendasRetomar(){
     el.innerHTML = '<div class="vnd-intro" style="margin:0">Nenhum orçamento esperando retorno agora. Dois dias depois do envio, quando a validade de 48 horas termina, o orçamento aparece aqui para o 1º contato.</div>';
     return;
   }
-  const totalAberto = lista.reduce((s,o)=>s+(parseFloat(o.total)||0),0);
-  if(resumo) resumo.innerHTML = `${lista.length} orçamento${lista.length>1?'s':''}${totalAberto?` · <b>${_iniMoeda(totalAberto)}</b> em propostas`:''}`;
+  const prop = resumoPropostas(lista);
+  if(resumo) resumo.innerHTML = `${lista.length} orçamento${lista.length>1?'s':''} de ${prop.clientes} cliente${prop.clientes>1?'s':''}${prop.valor?` · <b>${_iniMoeda(prop.valor)}</b> (a maior proposta de cada um)`:''}`;
   const paginas = Math.ceil(lista.length / FOLLOWUP_POR_VEZ);
   if(_vendasPagina >= paginas) _vendasPagina = paginas-1;
   if(_vendasPagina < 0) _vendasPagina = 0;
@@ -16843,7 +16862,7 @@ function renderResultados(){
       <div class="res-kpi"><span class="res-n">${contratosMes.length}</span><span class="res-l">Contratos</span></div>
       <div class="res-kpi"><span class="res-n">${conversao}%</span><span class="res-l">Taxa de conversão</span><span class="res-d">${convertidos} de ${orcsMes.length} orçamentos do mês</span></div>
       <div class="res-kpi"><span class="res-n">R$ ${fmtN(valorFechado)}</span><span class="res-l">Vendas do mês</span><span class="res-d">ticket médio R$ ${fmtN(ticket)}</span></div>
-      <div class="res-kpi res-kpi-escuro"><span class="res-n">${esperando.length}</span><span class="res-l">Sem retorno</span><span class="res-d">${esperando.length?'R$ '+fmtN(esperando.reduce((s,o)=>s+(Number(o.total)||0),0))+' em aberto':'nenhum parado'}</span></div>
+      <div class="res-kpi res-kpi-escuro"><span class="res-n">${esperando.length}</span><span class="res-l">Sem retorno</span><span class="res-d">${esperando.length?(e=>`${e.clientes} cliente${e.clientes!==1?'s':''} · R$ ${fmtN(e.valor)} (a maior proposta de cada um)`)(resumoPropostas(esperando)):'nenhum parado'}</span></div>
     </section>
 
     ${nResultadosTopo(ano, mes)}
