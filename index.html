@@ -2418,6 +2418,32 @@ div.cx-kpi{cursor:default}
 #m27 .lst-topo .btn-novo{font-size:14px !important}
 }
 </style>
+<style id="equipe-evento">
+.eqp-fundo{position:fixed;inset:0;z-index:9000;background:rgba(10,20,14,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.eqp-caixa{background:var(--n-card);color:var(--n-txt);border-radius:16px;width:100%;max-width:580px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:22px;box-sizing:border-box;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:var(--n-corpo)}
+.eqp-caixa h3{margin:0;font:700 20px/1.3 var(--n-tit);color:var(--n-txt)}
+.eqp-sub{font-size:13.5px;color:var(--n-leve);margin-top:2px}
+.eqp-rot{display:block;font-size:13px;font-weight:600;color:var(--n-txt);margin:18px 0 8px}
+.eqp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.eqp-chip{border:1px solid var(--n-borda);background:var(--n-card2);color:var(--n-txt);border-radius:99px;padding:9px 15px;font:600 14px/1.2 var(--n-corpo);cursor:pointer;min-height:40px}
+.eqp-chip small{display:block;font-size:11px;font-weight:600;color:var(--n-am);margin-top:2px}
+.eqp-chip.on{background:#163327;border-color:#163327;color:#fff}
+.eqp-chip.on small{color:#F0CB77}
+.eqp-novo{display:flex;gap:8px}
+.eqp-novo input{flex:1;min-width:0;border:1px solid var(--n-borda);border-radius:10px;padding:10px 12px;font:400 16px var(--n-corpo);background:var(--n-card);color:var(--n-txt)}
+.eqp-resumo{margin-top:16px;background:var(--n-card2);border-radius:10px;padding:11px 14px;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
+.eqp-erro{color:var(--n-vm);font-size:13px;font-weight:600;min-height:18px;margin-top:8px}
+.eqp-botoes{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:6px}
+.eqp-btn{border:1px solid var(--n-borda);background:transparent;color:var(--n-txt);border-radius:10px;padding:10px 15px;font:600 14px var(--n-corpo);cursor:pointer;white-space:nowrap}
+.eqp-btn.pri{background:var(--n-ouro-g);border-color:transparent;color:#17211B}
+.eqp-chip:focus-visible,.eqp-btn:focus-visible,.eqp-novo input:focus-visible{outline:2px solid var(--n-ouro);outline-offset:2px}
+.eqp-form{margin-top:12px;border:1px solid var(--n-borda);border-radius:12px;padding:12px 14px;background:var(--n-card2)}
+.eqp-form-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
+.eqp-form-top .btn-sm{margin-left:auto}
+.eqp-form-nomes{font-size:13px;line-height:1.5;margin-top:6px;color:var(--n-leve);overflow-wrap:anywhere}
+.ini-ev-equipe{margin-top:3px}
+.aviso-enviado{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9500;max-width:calc(100vw - 32px);box-sizing:border-box;background:#163327;color:#fff;padding:12px 18px;border-radius:12px;font:600 14px/1.4 var(--n-corpo);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+</style>
 </head>
 <body>
 
@@ -3082,7 +3108,7 @@ div.cx-kpi{cursor:default}
               <div class="so so-r"><input type="radio" name="cstatus" id="cs3" value="Encerrado"><label for="cs3">Encerrado</label></div>
               <div class="so so-x"><input type="radio" name="cstatus" id="cs4" value="Cancelado"><label for="cs4">Cancelado</label></div>
             </div>
-            <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-top:10px;cursor:pointer"><input type="checkbox" id="c_equipe_escalada" style="width:auto"> Equipe escalada <span style="font-size:10.5px;color:var(--leve)">(garçons e auxiliares já confirmados para o evento)</span></label>
+            <div id="c-equipe" class="eqp-form"></div>
             <div class="row2" style="margin-top:10px">
               <div class="field"><label class="fl">Nº do contrato</label><input type="text" spellcheck="true" id="cnum" placeholder="ex: 001/2026" oninput="renderContrPreview()"></div>
               <div class="field"><label class="fl">Data de assinatura</label><input type="date" id="cdata_ass" oninput="renderContrPreview()"></div>
@@ -8830,6 +8856,41 @@ async function gerarPDFOrcamentoModerno(opts){
   PDFN.fechar(doc,{capa:true,cab1:ehCas?'Proposta de locação':'Proposta de buffet',cab2:ehCas?'Casinha da Deca · '+cliente:cliente+' · '+(tipoExibicao(getTipo())||'Evento')});
   if(opts&&opts.blob) return doc.output('blob');
   doc.save(`Orcamento_Manaca_${(gv('cli_nome')||'cliente').replace(/\s+/g,'_')}.pdf`);
+  try{ marcarEnviadoAoBaixarPDF(); }catch(e){ console.warn('Marcar como enviado:', e); }
+}
+
+// 10/12/2026 — pedido da Drica: baixar o PDF do orçamento passa o status de Rascunho para
+// "Enviado ao Cliente". Aprovado e Cancelado não mudam. Orçamento com nome começando em
+// "Modelo" também não. A cópia automática do Drive (opts.blob) não passa por aqui.
+function marcarEnviadoAoBaixarPDF(){
+  if(getStatus()!=='Rascunho') return;
+  if(!gv('cli_nome') || /^modelo\b/i.test(gv('cli_nome'))) return;
+  const marcar = v => { const el=document.querySelector(`input[name="status"][value="${v}"]`); if(el) el.checked=true; };
+  const existente = orcAtualId ? getOrcsTodos().find(o=>o.id===orcAtualId) : null;
+  if(existente){
+    // Só o status muda; o que a pessoa ainda não salvou na tela continua sem salvar
+    marcar('Enviado ao Cliente');
+    if((existente.status||'Rascunho')==='Rascunho'){
+      existente.status = 'Enviado ao Cliente';
+      existente.enviadoEm = existente.atualizadoEm = new Date().toISOString();
+      localStorage.setItem('manaca_v2', JSON.stringify(getOrcsTodos()));
+      setTimeout(nAtualizarMenu,0);
+      // grava só este orçamento no Firebase
+      if(window._fbReady) window._fb.saveOrc(existente).catch(e=>{ console.warn('Firebase sync:', e); _avisarFalhaFirebase('O PDF foi baixado, mas o status "Enviado" não foi salvo na internet'); });
+    }
+  } else {
+    // Orçamento novo, ainda não salvo: salva junto, já como enviado
+    marcar('Enviado ao Cliente');
+    salvarOrc();
+    if(!orcAtualId) marcar('Rascunho');   // a pessoa desistiu no aviso de data fechada
+  }
+  try{ edAtualizar('orc'); }catch(e){}
+  if(orcAtualId){
+    document.getElementById('aviso-enviado')?.remove();
+    const d=document.createElement('div'); d.id='aviso-enviado'; d.className='aviso-enviado'; d.setAttribute('role','status');
+    d.textContent='✓ PDF baixado. Orçamento marcado como Enviado ao Cliente.';
+    document.body.appendChild(d); setTimeout(()=>d.remove(),5000);
+  }
 }
 
 async function gerarPDF(opts){
@@ -11896,13 +11957,122 @@ function irParaEventosInicio(){
 function iniTarefasVerMais(){ _iniTarefasMostrar += 10; renderInicio(); }
 function iniTarefasVerMenos(){ _iniTarefasMostrar = 8; renderInicio(); }
 
-async function toggleEquipeEscalada(ctId){
-  const contrs = getContrs();
-  const ct = contrs.find(c=>c.id===ctId); if(!ct) return;
-  ct.equipe_escalada = !ct.equipe_escalada;
-  ct.atualizadoEm = new Date().toISOString();
-  saveContrs(contrs);
-  renderInicio();
+// =====================================================================
+// EQUIPE DO EVENTO (10/12/2026) — pedido da Drica: ao fechar a equipe, pôr o
+// nome de quem vai trabalhar. Campos no contrato: equipe_nomes (lista de nomes)
+// e equipe_escalada (equipe fechada). Para incluir alguém fixo nas sugestões,
+// acrescentar em EQUIPE_SUGESTOES; nomes usados em contratos entram sozinhos.
+// =====================================================================
+const EQUIPE_SUGESTOES = ['Alfredo','Daniele','Elisangela','Erika','Fred','Gi','Jessica','Kelly','Larissa','Liz','Marcia','Maria Luiza','Marly','May','Paulo','Tita','Vanderson','Veronica'];
+let equipeForm = {nomes:[], fechada:false};   // equipe do contrato aberto no formulário
+const _eqpChave = n => String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
+const _eqpTxt = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function _eqpTem(lista, n){ const k=_eqpChave(n); return (lista||[]).some(x=>_eqpChave(x)===k); }
+function _eqpDatas(ct){ return [ct.ev_data, ...(ct.datas_extras||[])].filter(Boolean); }
+function _eqpOrdenar(l){ return l.slice().sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'})); }
+function _eqpPessoas(extras){
+  const l=[]; const por=n=>{ if(n && !_eqpTem(l,n)) l.push(n); };
+  EQUIPE_SUGESTOES.forEach(por);
+  getContrs().forEach(c=>(c.equipe_nomes||[]).forEach(por));
+  (extras||[]).forEach(por);
+  return _eqpOrdenar(l);
+}
+
+// ctId vazio = contrato novo, ainda não salvo: os nomes ficam no formulário até salvar
+function abrirEquipe(ctId){
+  const ct = ctId ? getContrs().find(c=>c.id===ctId) : null;
+  if(ctId && !ct) return;
+  const ev = ct || {nome:gv('ccli_nome'), ev_data:gv('cev_data'), datas_extras:[...datasExtrasContrato]};
+  const base = ct ? {nomes:ct.equipe_nomes||[], fechada:!!ct.equipe_escalada} : equipeForm;
+  let sel = [...base.nomes], digitados = [...base.nomes];
+  const datas = _eqpDatas(ev);
+  const ocupado = {};   // quem já está em outro evento no mesmo dia
+  if(datas.length) getContrs().forEach(c=>{
+    if((ct && c.id===ct.id) || c.status==='Cancelado') return;
+    if(_eqpDatas(c).some(d=>datas.includes(d))) (c.equipe_nomes||[]).forEach(n=>{ ocupado[_eqpChave(n)]=c.nome||'outro evento'; });
+  });
+
+  document.getElementById('eqp-fundo')?.remove();
+  const f = document.createElement('div'); f.id='eqp-fundo'; f.className='eqp-fundo';
+  f.innerHTML = `<div class="eqp-caixa" role="dialog" aria-modal="true" aria-labelledby="eqp-tit">
+    <h3 id="eqp-tit">Quem vai trabalhar?</h3>
+    <div class="eqp-sub">${_eqpTxt(ev.nome||'Evento')}${ev.ev_data?' · '+fmtD(ev.ev_data):''}</div>
+    <div class="eqp-rot">Toque nos nomes de quem está na equipe</div>
+    <div class="eqp-chips" id="eqp-chips"></div>
+    <label class="eqp-rot" for="eqp-novo">Não está na lista? Escreva o nome</label>
+    <div class="eqp-novo"><input type="text" id="eqp-novo" maxlength="60" autocomplete="off" placeholder="Nome da pessoa"><button type="button" class="eqp-btn" data-a="add">+ Adicionar</button></div>
+    <div class="eqp-resumo" id="eqp-resumo" aria-live="polite"></div>
+    <div class="eqp-erro" id="eqp-erro" role="alert"></div>
+    <div class="eqp-botoes">
+      <button type="button" class="eqp-btn" data-a="cancelar">Cancelar</button>
+      <button type="button" class="eqp-btn" data-a="guardar">${base.fechada?'Reabrir equipe':'Ainda falta gente'}</button>
+      <button type="button" class="eqp-btn pri" data-a="fechar">${base.fechada?'Salvar equipe':'✓ Fechar equipe'}</button>
+    </div></div>`;
+  document.body.appendChild(f);
+  const $ = id => f.querySelector('#'+id);
+  function pintar(){
+    $('eqp-chips').innerHTML = _eqpPessoas(digitados).map(n=>{
+      const on=_eqpTem(sel,n), oc=ocupado[_eqpChave(n)];
+      return `<button type="button" class="eqp-chip${on?' on':''}" aria-pressed="${on}" data-n="${_eqpTxt(n)}">${on?'✓ ':''}${_eqpTxt(n)}${oc?`<small>já está em ${_eqpTxt(oc)}</small>`:''}</button>`;
+    }).join('');
+    $('eqp-resumo').innerHTML = sel.length ? `<b>${sel.length} pessoa${sel.length>1?'s':''}:</b> ${_eqpTxt(_eqpOrdenar(sel).join(', '))}` : 'Ninguém escolhido ainda.';
+  }
+  function adicionar(){
+    const n=$('eqp-novo').value.trim().replace(/\s+/g,' '); if(!n) return;
+    const certo=_eqpPessoas(digitados).find(p=>_eqpChave(p)===_eqpChave(n)) || n;
+    if(!_eqpTem(digitados,certo)) digitados.push(certo);
+    if(!_eqpTem(sel,certo)) sel.push(certo);
+    $('eqp-novo').value=''; $('eqp-erro').textContent=''; pintar(); $('eqp-novo').focus();
+  }
+  function sair(){ f.remove(); document.removeEventListener('keydown',esc); }
+  function esc(e){ if(e.key==='Escape') sair(); }
+  function gravar(fechada){
+    adicionar();   // nome digitado que ficou sem apertar "+ Adicionar"
+    if(fechada && !sel.length){ $('eqp-erro').textContent='Para fechar a equipe, escolha pelo menos um nome.'; return; }
+    sair(); _eqpSalvar(ct?ct.id:null, _eqpOrdenar(sel), fechada);
+  }
+  f.addEventListener('click', e=>{
+    if(e.target===f){ sair(); return; }
+    const c=e.target.closest('.eqp-chip');
+    if(c){
+      const n=c.dataset.n; sel=_eqpTem(sel,n)?sel.filter(x=>_eqpChave(x)!==_eqpChave(n)):[...sel,n];
+      $('eqp-erro').textContent=''; pintar();
+      [...f.querySelectorAll('.eqp-chip')].find(b=>b.dataset.n===n)?.focus(); return;
+    }
+    const a=e.target.closest('[data-a]')?.dataset.a;
+    if(a==='add') adicionar(); else if(a==='cancelar') sair(); else if(a==='guardar') gravar(false); else if(a==='fechar') gravar(true);
+  });
+  $('eqp-novo').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); adicionar(); } });
+  document.addEventListener('keydown', esc);
+  pintar();
+}
+
+function _eqpSalvar(ctId, nomes, fechada){
+  if(ctId){
+    const contrs=getContrs(), ct=contrs.find(c=>c.id===ctId); if(!ct) return;
+    const antes=JSON.stringify([ct.equipe_nomes||[], !!ct.equipe_escalada]);
+    ct.equipe_nomes=nomes; ct.equipe_escalada=fechada;
+    if(antes!==JSON.stringify([nomes,fechada])){
+      ct.atualizadoEm=new Date().toISOString();
+      ct.historico=[...(ct.historico||[]), {data:ct.atualizadoEm, por:getUsuarioAtual()||'—',
+        texto:(fechada?'Equipe fechada: ':'Equipe em aberto: ')+(nomes.join(', ')||'sem nomes')}];
+      saveContrs(contrs);
+    }
+    if(contrAtualId===ctId){
+      equipeForm={nomes:[...nomes],fechada}; renderEquipeForm();
+      historicoContratoAtual=[...(ct.historico||[])]; renderHistoricoContrato();
+    }
+    renderInicio();
+  } else { equipeForm={nomes:[...nomes],fechada}; renderEquipeForm(); }
+}
+
+function renderEquipeForm(){
+  const el=document.getElementById('c-equipe'); if(!el) return;
+  const {nomes,fechada}=equipeForm;
+  const n=nomes.length;
+  el.innerHTML=`<div class="eqp-form-top"><b>Equipe do evento</b> <span class="ichip ${fechada?'ok':'cedo'}">${fechada?'equipe fechada':'equipe em aberto'}${n?' · '+n+' pessoa'+(n>1?'s':''):''}</span>
+    <button type="button" class="btn-sm" onclick="abrirEquipe(contrAtualId)">${n?'Mudar a equipe':'Colocar os nomes'}</button></div>
+    <div class="eqp-form-nomes">${n?_eqpTxt(_eqpOrdenar(nomes).join(', ')):(fechada?'Equipe fechada, mas ainda sem os nomes.':'Ninguém escalado ainda.')}</div>`;
 }
 function iniMarcarPreEvento(id){ marcarMsgPreEvento(id); renderInicio(); }
 function iniMarcarPosEvento(id, campo){ marcarMsgPosEvento(id, campo); renderInicio(); }
@@ -12046,8 +12216,8 @@ function renderInicioNovo(d){
   prox.forEach(o=>{
     const ct = ctPorOrcIdInicio[o.id]; if(!ct || ct.equipe_escalada) return;
     const x = diasAte(o._dataEfetiva); if(x>7) return;
-    add(x<=3?0:1, x, 'Equipe', `Escalar a equipe · <b>${_esc(ct.nome||'evento')}</b> · evento ${_iniQuando(x)}`,
-      btnOk(`toggleEquipeEscalada('${ct.id}')`,'Equipe escalada'), abrirCt(ct.id));
+    add(x<=3?0:1, x, 'Equipe', `Escalar a equipe · <b>${_esc(ct.nome||'evento')}</b> · evento ${_iniQuando(x)}${(ct.equipe_nomes||[]).length?' · já tem '+ct.equipe_nomes.length:''}`,
+      `<button class="btn-sm ini-btn-acao" onclick="event.stopPropagation();abrirEquipe('${ct.id}')">Colocar nomes</button>`, abrirCt(ct.id));
   });
   nfPend.forEach(ct=>{
     add(1, 50, 'Nota fiscal', `Emitir nota · <b>${_esc(ct.nome||'cliente')}</b> · ${ct.valor_total?'R$ '+_esc(ct.valor_total):'sem valor'}${ct.doc?'':' · <span class="ini-vermelho">sem CPF/CNPJ</span>'}`,
@@ -12118,8 +12288,9 @@ function renderInicioNovo(d){
           if(ct.msgConfirmacaoEnviada) chips.push(chip('ok','confirmação','Confirmado com o cliente'));
           else if(x<=3) chips.push(chip(conta('alerta'),'confirmação','Confirmar com o cliente se mudou algo', `enviarWhatsAppConfirmacaoPreEvento('${ct.id}')`));
           else chips.push(chip('cedo','confirmação','Confirmar 3 dias antes'));
-          if(ct.equipe_escalada) chips.push(chip('ok','equipe','Equipe escalada (clique para desmarcar)', `toggleEquipeEscalada('${ct.id}')`));
-          else chips.push(chip(conta(x<=3?'alerta':x<=7?'falta':'cedo'),'equipe','Clique quando a equipe estiver escalada', `toggleEquipeEscalada('${ct.id}')`));
+          const eqN = (ct.equipe_nomes||[]).length, eqAbrir = `abrirEquipe('${ct.id}')`;
+          if(ct.equipe_escalada) chips.push(chip('ok', eqN?`equipe · ${eqN}`:'equipe · pôr nomes', eqN?'Equipe fechada: clique para ver ou mudar':'Clique para colocar os nomes da equipe', eqAbrir));
+          else chips.push(chip(conta(x<=3?'alerta':x<=7?'falta':'cedo'), eqN?`equipe · ${eqN}`:'equipe','Clique para colocar os nomes e fechar a equipe', eqAbrir));
         } else {
           chips.push(chip(conta('falta'),'pré-reserva','Ainda não tem contrato'));
         }
@@ -12130,6 +12301,7 @@ function renderInicioNovo(d){
           <div class="ini-ev-info">
             <div class="ini-ev-nome">${_esc(o.nome||'Sem nome')} <span class="ini-ev-tipo">· ${_esc(tipoExibicao(o.tipo)||'Evento')}</span></div>
             <div class="ini-ev-det">${x===0?'<b>hoje</b>':x===1?'<b>amanhã</b>':'em '+x+' dias'}${(ct&&ct.inicio)||o.hora_inicio?' · '+_esc((ct&&ct.inicio)||o.hora_inicio):''}${(ct&&ct.local)||o.local?' · '+_esc((ct&&ct.local)||o.local):''}${conv?' · '+conv+' convidados':''}</div>
+            ${ct && (ct.equipe_nomes||[]).length?`<div class="ini-ev-det ini-ev-equipe">👥 ${_eqpTxt(_eqpOrdenar(ct.equipe_nomes).join(', '))}</div>`:''}
             <div class="ini-ev-chips">${chips.join('')}</div>
           </div>
           ${status}
@@ -12449,6 +12621,7 @@ function duplicarContrato(id){
     nome:(ct.nome||'')+' (cópia)', num:'', data_ass:'', orc_id:'',
     pagamentos:[], lembretes_cobranca:[], historico:[],
     nf_emitida:false, nf_numero:'', nf_data:'', nf_valor:'', nf_obs:'',
+    equipe_escalada:false, equipe_nomes:[],
     status:'Ativo'
   };
   preencherFormContrato(copia);
@@ -12539,7 +12712,7 @@ function limparContrato(){
   lembretesCobranca=[];renderLembretesCobranca();
   datasExtrasContrato=[];renderDatasExtrasContrato();
   document.getElementById('cnf_emitida').checked=false;document.getElementById('cnf_dados').style.display='none';
-  { const eq=document.getElementById('c_equipe_escalada'); if(eq) eq.checked=false; }
+  equipeForm={nomes:[],fechada:false}; renderEquipeForm();
   sv('cnf_numero','');sv('cnf_data','');sv('cnf_valor','');sv('cnf_obs','');
   criancasArr=[];renderCriancas();
   historicoContratoAtual=[];renderHistoricoContrato();
@@ -12584,7 +12757,7 @@ function preencherFormContrato(ct){
   lembretesCobranca=[...(ct.lembretes_cobranca||[])];renderLembretesCobranca();
   datasExtrasContrato=[...(ct.datas_extras||[])];renderDatasExtrasContrato();
   document.getElementById('cnf_emitida').checked=!!ct.nf_emitida;
-  { const eq=document.getElementById('c_equipe_escalada'); if(eq) eq.checked=!!ct.equipe_escalada; }
+  equipeForm={nomes:[...(ct.equipe_nomes||[])],fechada:!!ct.equipe_escalada}; renderEquipeForm();
   document.getElementById('cnf_dados').style.display=ct.nf_emitida?'block':'none';
   sv('cnf_numero',ct.nf_numero||'');sv('cnf_data',ct.nf_data||'');sv('cnf_valor',ct.nf_valor||'');sv('cnf_obs',ct.nf_obs||'');
   if(ct.status){const el=document.querySelector(`input[name="cstatus"][value="${ct.status}"]`);if(el)el.checked=true;}
@@ -13704,7 +13877,8 @@ async function salvarContrato(){
     sinal_pago: totalPagoContrato(pagamentosContrato,null) > 0,
     saldo_pago: totalPagoContrato(pagamentosContrato,null) >= (parseMoedaBR(gv('cvalor_total'))-0.009),
     nf_emitida:document.getElementById('cnf_emitida')?.checked||false,
-    equipe_escalada:document.getElementById('c_equipe_escalada')?.checked||false,
+    // Equipe: em contrato já salvo, quem grava é a janela "Equipe do evento" (na hora)
+    ...(contrAtualId ? {} : {equipe_escalada:equipeForm.fechada, equipe_nomes:[...equipeForm.nomes]}),
     nf_numero:gv('cnf_numero'), nf_data:gv('cnf_data'), nf_valor:gv('cnf_valor'), nf_obs:gv('cnf_obs'),
     pix:getPix(),criancas:[...criancasArr]
   };
@@ -16741,7 +16915,7 @@ async function gerarFichaEvento(){
   y=PDFM.fatos(doc,y,[
     [{l:'Cliente',v:nome+(fone?' · '+fone:''),w:1},{l:'Convidados',v:conv,w:1}],
     [{l:'Local',v:local,w:1},{l:'Montagem / desmontagem',v:[orc.montagem?'Montagem: '+orc.montagem:'', orc.desmontagem?'Desmontagem: '+orc.desmontagem:''].filter(Boolean).join(' · ') || 'Chegar com antecedência (combinar horário)',w:1}],
-    [{l:'Equipe',v:[orc.mdo_garcoes_n?orc.mdo_garcoes_n+' garçom(ns)':'', orc.mdo_aux_n?orc.mdo_aux_n+' auxiliar(es)':''].filter(Boolean).join(' · ') || 'Definir',w:1},{l:'Chegada / saída da equipe',v:'______ h   /   ______ h',w:1}]
+    [{l:'Equipe',v:[[orc.mdo_garcoes_n?orc.mdo_garcoes_n+' garçom(ns)':'', orc.mdo_aux_n?orc.mdo_aux_n+' auxiliar(es)':''].filter(Boolean).join(' · '), equipeForm.nomes.length?_eqpOrdenar(equipeForm.nomes).join(', ')+(equipeForm.fechada?'':' (em aberto)'):''].filter(Boolean).join('\n') || 'Definir',w:1},{l:'Chegada / saída da equipe',v:'______ h   /   ______ h',w:1}]
   ]);
 
   let nSec=0;
