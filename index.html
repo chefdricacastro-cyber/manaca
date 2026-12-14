@@ -4439,6 +4439,14 @@ function getFinContasTodos(){
 function getFinContas(){
   return getFinContasTodos().filter(c=>!c.excluido);
 }
+// Contas fixas que valem num mês (14/12/2026). Conta fixa com "mes_inicio" (AAAA-MM)
+// só aparece a partir daquele mês. Conta sem mes_inicio (as antigas) vale em todos os meses.
+function finContaValeNoMes(c, mesId){
+  return !c.mes_inicio || !mesId || String(c.mes_inicio) <= String(mesId);
+}
+function getFinContasDoMes(mesId){
+  return getFinContas().filter(c=>finContaValeNoMes(c, mesId));
+}
 function _persistFinContasLocal(l){
   _finContasCache = l;
   localStorage.setItem('manaca_fin_contas', JSON.stringify(l));
@@ -4869,6 +4877,14 @@ async function syncDoFirebase(){
       return resultado;
     }
     _persistFinContasLocal(_mesclarPreservandoLocal(_semApagadosDeVez('contas', getFinContasTodos()), _aplicarTombstones('contas', finContasList, window._fb?.deleteFinConta), window._fb?.saveFinConta, 'atualizadoEm'));
+    // 14/12/2026: a conta "Dentista Drica 2" foi criada antes de existir o mês de início
+    // e aparecia em todos os meses. Ela começa em janeiro/2027 (vence dia 15).
+    try{
+      getFinContas().filter(c=>!c.mes_inicio && /dentista\s*drica\s*2/i.test(c.nome||'')).forEach(c=>{
+        c.mes_inicio = '2027-01';
+        finGravarConta(c);
+      });
+    }catch(e){ console.warn('Mês de início Dentista Drica 2:', e); }
     _persistFinContasParceladasLocal(_mesclarPreservandoLocal(_semApagadosDeVez('parceladas', getFinContasParceladasTodos()), _aplicarTombstones('parceladas', finContasParceladasList, window._fb?.deleteFinContaParcelada), window._fb?.saveFinContaParcelada, 'atualizadoEm'));
     _persistFinLembretesAdminLocal(_mesclarPreservandoLocal(_semApagadosDeVez('lembretes', getFinLembretesAdminTodos()), _aplicarTombstones('lembretes', finLembretesAdminList, window._fb?.deleteFinLembreteAdmin), window._fb?.saveFinLembreteAdmin, 'atualizadoEm'));
     // Reconstrói o cache local por mês a partir dos documentos individuais de
@@ -9501,7 +9517,7 @@ function renderAgenda(){
   const mesFinCal = getFinMes(mesIdCal);
   const ultimoDiaCal = new Date(calAno, calMes+1, 0).getDate();
   const contasMapa = {}; // dia do mês -> [contas não pagas]
-  getFinContas().forEach(c=>{
+  getFinContasDoMes(mesIdCal).forEach(c=>{
     if(mesFinCal.pagamentos[c.id]) return; // já paga esse mês
     const dia = Math.min(c.dia, ultimoDiaCal); // contas com dia 31 num mês de 30 dias caem no último dia
     (contasMapa[dia] = contasMapa[dia] || []).push(c);
@@ -10486,6 +10502,18 @@ function finFecharNovaConta(semRender){
   if(!semRender) renderFinanceiro();
 }
 
+// Opções de mês para "A partir de" da conta fixa (14/12/2026)
+function finOpcoesMesInicio(selecionado){
+  const hoje = new Date();
+  const ids = [];
+  for(let i=-12;i<=24;i++) ids.push(finMesId(new Date(hoje.getFullYear(), hoje.getMonth()+i, 1)));
+  if(selecionado && !ids.includes(selecionado)){ ids.push(selecionado); ids.sort(); }
+  return ids.map(id=>{
+    const [a,m] = id.split('-').map(Number);
+    return `<option value="${id}"${id===selecionado?' selected':''}>${FIN_MESES_NOMES[m-1]}/${a}</option>`;
+  }).join('');
+}
+
 function finNovoFormHtml(){
   const st = finNovoSetor;
   const aberto = (finNovoTipo==='fixa' && finFormAberto[st]) || (finNovoTipo==='avulsa' && finFormAvulsaAberto[st]) || (finNovoTipo==='parcelada' && finFormParceladaAberto[st]);
@@ -10498,6 +10526,7 @@ function finNovoFormHtml(){
       <label>Dia<input type="number" id="fin-c-dia-${st}" placeholder="dia" min="1" max="31"></label>
       <label class="larga">Nome da conta<input type="text" spellcheck="true" id="fin-c-nome-${st}" placeholder="ex.: Energia"></label>
       <label>Valor (R$)<input type="number" id="fin-c-valor-${st}" placeholder="0,00" min="0" step="0.01"></label>
+      <label>A partir de<select id="fin-c-mesinicio-${st}">${finOpcoesMesInicio(finMesId(finDataAtual))}</select></label>
       <label class="toda">Observação<input type="text" spellcheck="true" id="fin-c-obs-${st}" placeholder="opcional"></label></div>`;
     salvar = `finSalvarConta('${st}')`;
   } else if(finNovoTipo==='avulsa'){
@@ -10606,7 +10635,7 @@ async function renderFinanceiro(){
   if(!document.getElementById('tela-financeiro')) return;
   const mesId = finMesId(finDataAtual);
   const mes = getFinMes(mesId);
-  const contas = getFinContas().map(c=>({...c, valor: finValorNoMes(c.id, c.valor, mes)}));
+  const contas = getFinContasDoMes(mesId).map(c=>({...c, valor: finValorNoMes(c.id, c.valor, mes)}));
   const hoje = new Date();
   const isMesAtual = finMesId(hoje)===mesId;
   const parceladasDoMes = getParceladasDoMes(mesId);
@@ -10719,7 +10748,7 @@ function prevSaidasPeriodo(iniISO, fimISO){
     // Conta do dia 31 num mês de 30 dias vence no último dia do mês
     const bate = dia => { const n=Number(dia)||0; return n>0 && Math.min(n,ultimo)===diaMes; };
     fixas.forEach(c=>{
-      if(bate(c.dia)) out.push({id:c.id, nome:c.nome, setor:c.setor||'PJ', valor:finValorNoMes(c.id, c.valor, mes), obs:c.obs, data:iso, mesId, pago:!!mes.pagamentos[c.id], tipo:'Conta fixa'});
+      if(bate(c.dia) && finContaValeNoMes(c, mesId)) out.push({id:c.id, nome:c.nome, setor:c.setor||'PJ', valor:finValorNoMes(c.id, c.valor, mes), obs:c.obs, data:iso, mesId, pago:!!mes.pagamentos[c.id], tipo:'Conta fixa'});
     });
     getParceladasDoMes(mesId).forEach(cp=>{
       if(!bate(cp.dia)) return;
@@ -10939,7 +10968,7 @@ function getContasDaSemana(segunda){
     const diaMes = d.getDate();
     const mesId = finMesId(d);
     const mesFin = getFinMes(mesId);
-    getFinContas().forEach(c=>{
+    getFinContasDoMes(mesId).forEach(c=>{
       if(c.dia===diaMes) resultado.push({...c, dataReal:new Date(d), mesId, pago:!!mesFin.pagamentos[c.id]});
     });
     getParceladasDoMes(mesId).forEach(cp=>{
@@ -11048,7 +11077,7 @@ async function finExportarPDF(){
 
   const mesId = finMesId(finDataAtual);
   const mes = getFinMes(mesId);
-  const contas = getFinContas().map(c=>({...c, valor: finValorNoMes(c.id, c.valor, mes)}));
+  const contas = getFinContasDoMes(mesId).map(c=>({...c, valor: finValorNoMes(c.id, c.valor, mes)}));
   const mesLabel = `${FIN_MESES_NOMES[finDataAtual.getMonth()]} de ${finDataAtual.getFullYear()}`;
   const mesCap = mesLabel.charAt(0).toUpperCase()+mesLabel.slice(1);
 
@@ -11115,7 +11144,7 @@ async function finExportarPDF(){
 async function finExportarExcel(){
   const mesId = finMesId(finDataAtual);
   const mes = getFinMes(mesId);
-  const contas = getFinContas().map(c=>({...c, valor: finValorNoMes(c.id, c.valor, mes)}));
+  const contas = getFinContasDoMes(mesId).map(c=>({...c, valor: finValorNoMes(c.id, c.valor, mes)}));
 
   const despesasRows = [['Setor','Dia','Nome','Observação','Valor (R$)','Status','Pago por']];
   contas.slice().sort((a,b)=>a.setor.localeCompare(b.setor)||a.dia-b.dia).forEach(c=>{
@@ -11252,7 +11281,8 @@ function finRenderVisaoAnual(){
       const dEv = new Date(c.ev_data+'T12:00:00');
       return dEv.getFullYear()===d.getFullYear() && dEv.getMonth()===d.getMonth();
     }).length;
-    meses.push({label: FIN_MESES_NOMES[d.getMonth()].slice(0,3), receitas, despesas: despesaFixaAtual, qtdEventos});
+    const despesasMesAnual = contas.filter(c=>finContaValeNoMes(c, mesId)).reduce((s,c)=>s+(Number(c.valor)||0),0);
+    meses.push({label: FIN_MESES_NOMES[d.getMonth()].slice(0,3), receitas, despesas: despesasMesAnual, qtdEventos});
   }
   const max = Math.max(1, ...meses.map(m=>Math.max(m.receitas, m.despesas)));
   const larguraCol = 54, altura = 150, base = altura+18;
@@ -11826,14 +11856,15 @@ async function finSalvarConta(setor){
   const nome = document.getElementById('fin-c-nome-'+setor).value.trim();
   const valor = parseFloat(document.getElementById('fin-c-valor-'+setor).value)||0;
   const obs = document.getElementById('fin-c-obs-'+setor).value.trim();
+  const mesInicio = document.getElementById('fin-c-mesinicio-'+setor)?.value || finMesId(finDataAtual);
   if(!dia || dia<1 || dia>31 || !nome){ alert('Informe o dia (1-31) e o nome da conta.'); return; }
-  const novaConta = {id:'custom-'+Date.now(), setor, dia, nome, obs, valor};
+  const novaConta = {id:'custom-'+Date.now(), setor, dia, nome, obs, valor, mes_inicio: mesInicio};
   await finGravarConta(novaConta);
   finFormAberto[setor] = false;
   renderFinanceiro();
   if(gcalToken){
     const mesId = finMesId(finDataAtual);
-    await sincronizarContaFixaGcal(novaConta, mesId, getFinMes(mesId));
+    if(finContaValeNoMes(novaConta, mesId)) await sincronizarContaFixaGcal(novaConta, mesId, getFinMes(mesId));
   }
 }
 
@@ -11853,6 +11884,18 @@ async function finRenomearConta(id){
   const nomeLimpo = novo.trim();
   if(!nomeLimpo){ alert('O nome não pode ficar em branco.'); return; }
   c.nome = nomeLimpo;
+  // Mês de início da conta fixa (14/12/2026)
+  const atualIni = c.mes_inicio ? c.mes_inicio.split('-').reverse().join('/') : '';
+  const ini = prompt('A partir de qual mês essa conta começa? Escreva mês/ano, ex.: 01/2027.\nDeixe em branco para valer em todos os meses.', atualIni);
+  if(ini!==null){
+    const t = ini.trim();
+    if(!t) delete c.mes_inicio;
+    else {
+      const m = t.match(/^(\d{1,2})\s*[\/\-]\s*(\d{2}|\d{4})$/);
+      if(!m || +m[1]<1 || +m[1]>12){ alert('Mês não entendido. Use o formato mês/ano, ex.: 01/2027. O nome foi salvo; o mês de início não mudou.'); }
+      else { const ano = m[2].length===2 ? 2000+(+m[2]) : +m[2]; c.mes_inicio = `${ano}-${String(+m[1]).padStart(2,'0')}`; }
+    }
+  }
   await finGravarConta(c);
   renderFinanceiro();
   if(typeof renderInicio==='function') renderInicio();
@@ -12496,8 +12539,8 @@ async function renderInicio(){
 
   // Contas do Livro-Caixa vencendo nos próximos 7 dias (mês corrente) —
   // inclui tanto as contas fixas quanto as parcelas que caem neste mês.
-  const contas = getFinContas();
   const mesId = finMesId(hoje);
+  const contas = getFinContasDoMes(mesId);
   const mesFin = getFinMes(mesId);
   const diaHoje = hoje.getDate();
   const parceladasMesInicio = getParceladasDoMes(mesId).map(cp=>({
@@ -15542,7 +15585,7 @@ async function finLimparEventosOrfaosGcal(){
     mesesIds.forEach(mesId=>{
       const mes = getFinMes(mesId);
       const validos = new Set();
-      getFinContas().forEach(c=>{ if(!mes.pagamentos[c.id]) validos.add(`💰 Pagar: ${c.nome}`); });
+      getFinContasDoMes(mesId).forEach(c=>{ if(!mes.pagamentos[c.id]) validos.add(`💰 Pagar: ${c.nome}`); });
       getParceladasDoMes(mesId).forEach(cp=>{ if(!mes.pagamentos[cp.id]) validos.add(`💰 Pagar: ${cp.nome} (Parcela ${cp.parcelaAtual}/${cp.qtd_parcelas})`); });
       getFinLembretesAdmin().forEach(l=>{ if(!mes.pagamentos[l.id]) validos.add(`📋 Tarefa: ${l.nome}`); });
       titulosValidosPorMes[mesId] = validos;
@@ -15695,7 +15738,7 @@ async function finCorrigirEventosDivergentesGcal(){
       const [ano, mesNum] = mesId.split('-').map(Number);
       const ultimoDia = new Date(ano, mesNum, 0).getDate();
       const mapa = new Map();
-      getFinContas().forEach(c=>{
+      getFinContasDoMes(mesId).forEach(c=>{
         if(mes.pagamentos[c.id]) return;
         const dia = Math.min(c.dia, ultimoDia);
         mapa.set(`💰 Pagar: ${c.nome}`, `${mesId}-${String(dia).padStart(2,'0')}`);
@@ -15909,7 +15952,7 @@ async function sincronizarTodasContasFixasGcal(mesId){
   if(!gcalToken) return;
   if(_mesesContasSincronizadosGcal.has(mesId)) return;
   _mesesContasSincronizadosGcal.add(mesId);
-  const contas = getFinContas();
+  const contas = getFinContasDoMes(mesId);
   const mes = getFinMes(mesId);
   for(const c of contas){
     await sincronizarContaFixaGcal(c, mesId, mes);
