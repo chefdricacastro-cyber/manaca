@@ -739,6 +739,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .pl-x{background:transparent;color:#7A7763;text-decoration:line-through}
 .pill-fechado{background:transparent;color:var(--verde);border:0;font-weight:600}
 .pl-conta,.pl-cobrar{background:transparent;color:var(--leve);border:1px dotted #8A8670}
+.pl-nf{background:transparent;color:#8A5A00;border:1px dotted #C9A227}
 .leg{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
 .leg-d{width:20px;height:11px;border-radius:0}
 .leg-i{font-size:11px;gap:6px}
@@ -1136,6 +1137,7 @@ button,input,select,textarea{font-family:'Inter',system-ui,sans-serif !important
 .bc-encerrado{background:#F2F2EF !important;color:var(--leve) !important;border:0 !important}
 .pill{border-radius:6px !important;font-size:10px !important;padding:3px 6px !important}
 .pl-conta,.pl-cobrar{background:#FBF7EE !important;color:#7A6640 !important;border:0 !important}
+.pl-nf{background:#FFF6DA !important;color:#8A5A00 !important;border:0 !important}
 .leg-aprov{background:#282B1C;border-radius:999px}.leg-env{background:var(--verde-claro);border:0;border-radius:999px}.leg-rasc{border-radius:999px}
 
 /* ---------- botões ---------- */
@@ -2282,6 +2284,7 @@ div.cx-kpi{cursor:default}
 #m27 .pl-x,#m27 .pill-fechado{background:var(--n-cz-bg) !important;color:var(--n-cz) !important}
 #m27 .pl-conta{background:var(--n-card2) !important;color:var(--n-leve) !important;font-weight:500 !important}
 #m27 .pl-cobrar{background:var(--n-vm-bg) !important;color:var(--n-vm) !important}
+#m27 .pl-nf{background:var(--n-am-bg) !important;color:var(--n-am) !important}
 #m27 .leg-d{width:12px !important;height:12px !important;border-radius:99px !important;border:0 !important}
 #m27 .leg-i{font-size:12px !important}
 #m27 .leg-aprov{background:#5DBB82 !important}
@@ -2451,6 +2454,12 @@ div.cx-kpi{cursor:default}
 .eqp-form-nomes{font-size:13px;line-height:1.5;margin-top:6px;color:var(--n-leve);overflow-wrap:anywhere}
 .ini-ev-equipe{margin-top:3px}
 .aviso-enviado{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9500;max-width:calc(100vw - 32px);box-sizing:border-box;background:#163327;color:#fff;padding:12px 18px;border-radius:12px;font:600 14px/1.4 var(--n-corpo);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+
+/* 14/12/2026: cartões de acompanhamento no Livro-Caixa */
+.cx-acomp-tit{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--leve);margin:18px 0 8px}
+.cx-acomp-tit span{font-weight:400;letter-spacing:0;text-transform:none}
+#tela-financeiro #inicio-kpis.ini-kpis,#m27 #tela-financeiro #inicio-kpis.ini-kpis{grid-template-columns:repeat(4,minmax(0,1fr)) !important;margin-bottom:14px !important}
+@media(max-width:900px){#tela-financeiro #inicio-kpis.ini-kpis,#m27 #tela-financeiro #inicio-kpis.ini-kpis{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
 </style>
 </head>
 <body>
@@ -2511,37 +2520,6 @@ div.cx-kpi{cursor:default}
     </div><span class="n-folha" aria-hidden="true">🌿</span>
     <button type="button" class="ini-olho" id="ini-olho" onclick="alternarValoresInicio()" aria-pressed="false"></button></div>
 
-
-    <!-- ===== INÍCIO NOVO (18/11/2026): faixa de hoje, cartões clicáveis, "O que fazer" e fichas de eventos ===== -->
-    <div class="resumo-cards ini-kpis" id="inicio-kpis"></div>
-
-    <!-- Painel que abre ao clicar num cartão de resumo (mostra a lista completa daquele assunto) -->
-    <div id="inicio-painel" class="ini-painel" style="display:none">
-      <div class="ini-painel-topo">
-        <div class="ini-painel-titulo" id="ini-painel-titulo"></div>
-        <button type="button" class="btn-sm" onclick="fecharPainelInicio()">Fechar ✕</button>
-      </div>
-      <div data-painel="sem-pagamento">
-        <div id="inicio-sem-pagamento"></div>
-      </div>
-      <div data-painel="saldo">
-        <div class="inicio-sec-title">Cobrar saldo antes do evento (até 2 dias)</div>
-        <div id="inicio-cobranca"></div>
-        <div class="inicio-sec-title" style="margin-top:14px">Pagamentos parciais</div>
-        <div id="inicio-saldo-parcial"></div>
-        <div class="inicio-sec-title" style="margin-top:14px">Cobranças agendadas</div>
-        <div id="inicio-lembretes"></div>
-      </div>
-      <div data-painel="contas">
-        <div class="inicio-sec-title">Contas a pagar · próximos 7 dias</div>
-        <div id="inicio-contas"></div>
-        <div class="inicio-sec-title" style="margin-top:14px">Rotinas administrativas do mês</div>
-        <div id="inicio-lembretes-admin"></div>
-      </div>
-      <div data-painel="nf">
-        <div id="inicio-nf"></div>
-      </div>
-    </div>
 
     <div class="ini-grid">
       <div class="ini-bloco">
@@ -3379,6 +3357,16 @@ Chegamos com antecedência para montagem e preparação dos pratos</textarea>
               <label class="fl" style="font-size:9px">Observação sobre a NF <span style="font-weight:300;text-transform:none">(opcional)</span></label>
               <input type="text" spellcheck="true" id="cnf_obs" placeholder="ex: emitir só depois de confirmado o CNPJ correto com o cliente">
             </div>
+            <div style="margin-top:10px;background:#FFF8E1;padding:10px;border-radius:6px">
+              <label class="fl" style="margin:0 0 6px;color:#8A5A00">Lembretes de Emissão da Nota Fiscal</label>
+              <div style="font-size:10px;color:#8A5A00;margin-bottom:8px">Agende o dia de emitir a nota (ex: cliente pediu para emitir só no dia 1º). Aparece na tela de Início, na Agenda e no Google Agenda (aviso às 9h do dia e na véspera), e some quando marcar como emitida.</div>
+              <div id="lista-lembretes-nf" style="margin-bottom:8px"></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end">
+                <div class="field" style="margin-bottom:0;flex:0 0 132px"><label class="fl" style="font-size:9px">Data pra emitir</label><input type="date" id="lnf-data"></div>
+                <div class="field" style="margin-bottom:0;flex:1;min-width:110px"><label class="fl" style="font-size:9px">Observação</label><input type="text" spellcheck="true" id="lnf-obs" placeholder="ex: combinado com o financeiro do cliente"></div>
+                <button type="button" class="btn-sm" style="background:#C98A00;color:#fff;border-color:#C98A00;font-weight:700" onclick="adicionarLembreteNF()">+ Agendar lembrete</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -3419,6 +3407,40 @@ Chegamos com antecedência para montagem e preparação dos pratos</textarea>
 
     <!-- ===== LIVRO-CAIXA NOVO (18/11/2026): resumo do mês + abas ===== -->
     <div class="resumo-cards cx-resumo" id="fin-totais"></div>
+
+    <!-- 14/12/2026: cartões de acompanhamento que ficavam no Início (Saldo a cobrar, Sem pagamento,
+         Contas · 7 dias, Notas a emitir). Os ids continuam os mesmos: quem desenha é o renderInicio(). -->
+    <div class="cx-acomp-tit">Acompanhamento de hoje <span>· não muda com o mês escolhido acima</span></div>
+    <div class="resumo-cards ini-kpis" id="inicio-kpis"></div>
+
+    <!-- Painel que abre ao clicar num cartão de resumo (mostra a lista completa daquele assunto) -->
+    <div id="inicio-painel" class="ini-painel" style="display:none">
+      <div class="ini-painel-topo">
+        <div class="ini-painel-titulo" id="ini-painel-titulo"></div>
+        <button type="button" class="btn-sm" onclick="fecharPainelInicio()">Fechar ✕</button>
+      </div>
+      <div data-painel="sem-pagamento">
+        <div id="inicio-sem-pagamento"></div>
+      </div>
+      <div data-painel="saldo">
+        <div class="inicio-sec-title">Cobrar saldo antes do evento (até 2 dias)</div>
+        <div id="inicio-cobranca"></div>
+        <div class="inicio-sec-title" style="margin-top:14px">Pagamentos parciais</div>
+        <div id="inicio-saldo-parcial"></div>
+        <div class="inicio-sec-title" style="margin-top:14px">Cobranças agendadas</div>
+        <div id="inicio-lembretes"></div>
+      </div>
+      <div data-painel="contas">
+        <div class="inicio-sec-title">Contas a pagar · próximos 7 dias</div>
+        <div id="inicio-contas"></div>
+        <div class="inicio-sec-title" style="margin-top:14px">Rotinas administrativas do mês</div>
+        <div id="inicio-lembretes-admin"></div>
+      </div>
+      <div data-painel="nf">
+        <div id="inicio-nf"></div>
+      </div>
+    </div>
+
 
     <div class="cx-barra">
       <div class="cx-abas" role="tablist">
@@ -9502,6 +9524,14 @@ function renderAgenda(){
     });
   });
 
+  // Lembretes de emissão de nota fiscal (14/12/2026)
+  const lembretesNFMapa = {};
+  getContrs().forEach(ct=>{
+    lembretesNFPendentesDe(ct).forEach(l=>{
+      (lembretesNFMapa[l.data] = lembretesNFMapa[l.data] || []).push({...l, ctNome: ct.nome});
+    });
+  });
+
   const prim=new Date(calAno,calMes,1).getDay();
   const ultDia=new Date(calAno,calMes+1,0).getDate();
   const total=Math.ceil((prim+ultDia)/7)*7;
@@ -9514,9 +9544,10 @@ function renderAgenda(){
     const ds=dt.toISOString().split('T')[0];
     const evs=mapa[ds]||[];
     const lembretesDia = (!isOM && lembretesMapa[ds]) || [];
+    const lembretesNFDia = (!isOM && lembretesNFMapa[ds]) || [];
     const contasDiaCls = (!isOM && (contasMapa[off]||[]).length) ? true : false;
     const perFech = !isOM ? periodoFechadoDe(ds) : null;
-    let cls='cal-day';if(isOM)cls+=' om';if(isHj)cls+=' hj';if(perFech)cls+=' fechado';if(evs.length||contasDiaCls||lembretesDia.length)cls+=' te';
+    let cls='cal-day';if(isOM)cls+=' om';if(isHj)cls+=' hj';if(perFech)cls+=' fechado';if(evs.length||contasDiaCls||lembretesDia.length||lembretesNFDia.length)cls+=' te';
     const oc=evs.length?`onclick="destDay('${ds}')"` :'';
     html+=`<div class="${cls}" ${oc}>`;
     if(isHj)html+=`<div class="cal-dn">${Math.abs(off)}</div>`;
@@ -9527,6 +9558,7 @@ function renderAgenda(){
       const contasDia = contasMapa[off]||[];
       contasDia.forEach(c=>{html+=`<div class="pill pl-conta" title="Conta a pagar: ${String(c.nome).replace(/"/g,'&quot;')}">${c.nome}</div>`;});
       lembretesDia.forEach(l=>{html+=`<div class="pill pl-cobrar" title="Lembrete de cobrança">Cobrar · ${l.ctNome||''}</div>`;});
+      lembretesNFDia.forEach(l=>{html+=`<div class="pill pl-nf" title="Emitir nota fiscal${l.obs?': '+String(l.obs).replace(/"/g,'&quot;'):''}">Emitir NF · ${l.ctNome||''}</div>`;});
     }
     html+='</div>';
   }
@@ -9590,6 +9622,7 @@ let criancasArr = [];
 let pagamentosContrato = []; // [{id, data, valor, forma, obs}] — lançamentos flexíveis de pagamento por contrato
 let datasExtrasContrato = []; // ['AAAA-MM-DD', ...] — datas adicionais do mesmo contrato (mesmo evento em vários dias)
 let lembretesCobranca = []; // [{id, data, valor, obs, feito}] — datas agendadas pra lembrar de cobrar o cliente
+let lembretesNF = []; // [{id, data, obs, feito}] — datas agendadas pra lembrar de emitir a nota fiscal (14/12/2026)
 let historicoContratoAtual = []; // [{data, por, texto}] — log de mudanças importantes, gerado sozinho a cada salvamento
 
 function renderHistoricoContrato(){
@@ -9805,6 +9838,8 @@ async function marcarNFEmitidaRapido(id){
   ct.nf_numero = numero;
   ct.nf_valor = valor;
   ct.nf_data = new Date().toISOString().slice(0,10);
+  (ct.lembretes_nf||[]).forEach(l=>{ if(!l.feito){ l.feito=true; if(gcalToken) removerEventoLembreteNFGcal(l.id); } });
+  if(contrAtualId===id){ lembretesNF=[...(ct.lembretes_nf||[])]; renderLembretesNF(); }
   saveContrs(contrs);
   renderContratos();
   if(typeof renderInicio==='function') renderInicio();
@@ -10608,6 +10643,8 @@ async function renderFinanceiro(){
     finRenderVisaoAnual();
   }
   renderPrevisaoCaixa();
+  // Cartões de acompanhamento (vieram do Início em 14/12/2026)
+  if(!document.getElementById('tela-inicio')?.classList.contains('ativa')){ try{ renderInicio(); }catch(e){ console.warn('acompanhamento:', e); } }
 }
 
 // ===== PREVISÃO DE CAIXA (o que entra e o que sai em cada semana) =====
@@ -12164,6 +12201,7 @@ function _iniPessoas(ct, o){
 
 function renderInicioNovo(d){
   const {hoje, prox, ctPorOrcIdInicio, vencendo, lembretesAdminPendentes, nfPend, cobranca, semPagamento, saldoParcialLonge, lembretes, saldoMes} = d;
+  const lembretesNFIni = d.lembretesNFIni || [];
   const diasAte = iso => iso ? Math.round((new Date(iso+'T00:00:00') - hoje)/86400000) : null;
   const temLembreteFuturo = ct => (ct.lembretes_cobranca||[]).some(l=>!l.feito && l.data && diasAte(l.data)>=0);
   const totalCt = ct => parseMoedaBR(ct.valor_total);
@@ -12182,14 +12220,16 @@ function renderInicioNovo(d){
   const recebe = lembretes.filter(l=>l.dias===0||l.dias===1);
   if(recebe.length){
     const tot = recebe.reduce((s,l)=>s+(Number(l.valor)||0),0);
-    itensHoje.push(`<span class="ini-hoje-item ok">Receber ${recebe.some(l=>l.dias===0)?'hoje':'amanhã'}${tot?': '+_iniMoeda(tot):''} · ${recebe.map(l=>_esc(l.ct.nome||'')).join(', ')}</span>`);
+    itensHoje.push(`<span class="ini-hoje-item ok">Receber ${recebe.some(l=>l.dias===0)?'hoje':'amanhã'} · ${recebe.map(l=>_esc(l.ct.nome||'')).join(', ')}</span>`);
   }
+  const nfHoje = lembretesNFIni.filter(l=>l.dias===0);
+  if(nfHoje.length) itensHoje.push(`<span class="ini-hoje-item">🧾 Emitir NF hoje · ${nfHoje.map(l=>_esc(l.ct.nome||'')).join(', ')}</span>`);
   const contasHA = vencendo.filter(x=>x.dias===0||x.dias===1);
   const contasVenc = vencendo.filter(x=>x.dias<0);
   if(contasVenc.length) itensHoje.push(`<span class="ini-hoje-item alerta">${contasVenc.length} conta${contasVenc.length>1?'s':''} vencida${contasVenc.length>1?'s':''}</span>`);
   if(contasHA.length){
     const tot = contasHA.reduce((s,x)=>s+(Number(x.c.valor)||0),0);
-    itensHoje.push(`<span class="ini-hoje-item">Pagar ${contasHA.some(x=>x.dias===0)?'hoje/amanhã':'amanhã'}: ${contasHA.length} conta${contasHA.length>1?'s':''} · ${_iniMoeda(tot)}</span>`);
+    itensHoje.push(`<span class="ini-hoje-item">Pagar ${contasHA.some(x=>x.dias===0)?'hoje/amanhã':'amanhã'}: ${contasHA.length} conta${contasHA.length>1?'s':''}</span>`);
   }
   const elHoje = document.getElementById('inicio-hoje');
   if(elHoje) elHoje.innerHTML = `<div class="ini-hoje"><span class="ini-hoje-data">Hoje · ${DIAS_SEMANA[hoje.getDay()]} ${String(hoje.getDate()).padStart(2,'0')}/${String(hoje.getMonth()+1).padStart(2,'0')}</span>${itensHoje.join('')}</div>`;
@@ -12210,12 +12250,8 @@ function renderInicioNovo(d){
       <div class="ini-kpi-sub">${sub}</div>
     </button>`;
   document.getElementById('inicio-kpis').innerHTML =
-    `<button type="button" class="resumo-card ini-kpi kpi-saldo${saldoMes<0?' kpi-negativo':''}" data-k="caixa" onclick="irFinanceiro()">
-      <div class="rl">Saldo do mês</div><div class="rn">${_iniMoeda(saldoMes)}</div><div class="ini-kpi-sub">entrou − contas − eventos →</div>
-    </button>` +
     kpi('saldo', _iniMoeda(saldoFalta), 'Saldo a cobrar', saldoTodos.length?`<b>${saldoTodos.length} contrato${saldoTodos.length>1?'s':''}</b> aguardando ▾`:'tudo certo', estado(saldoTodos.length, saldoUrg), "abrirPainelInicio('saldo')") +
     kpi('sem-pagamento', _iniMoeda(semPagTot), 'Sem pagamento', semPagamento.length?`<b>${semPagamento.length} evento${semPagamento.length>1?'s':''}</b> sem entrada ▾`:'tudo certo', estado(semPagamento.length, semPagUrg.length), "abrirPainelInicio('sem-pagamento')") +
-    kpi('eventos', `${prox.length} evento${prox.length!==1?'s':''}`, 'Próximos eventos', prox.length?'ver fichas ▾':'agenda livre', 'neutro', "irParaEventosInicio()") +
     kpi('contas', _iniMoeda(contasTot), 'Contas · 7 dias', vencendo.length?`<b>${vencendo.length} conta${vencendo.length>1?'s':''}</b> a pagar ▾`:'nada a pagar', estado(vencendo.length, contasVenc.length || vencendo.some(x=>x.dias===0)), "abrirPainelInicio('contas')") +
     kpi('nf', _iniMoeda(nfTot), 'Notas a emitir', nfPend.length?`<b>${nfPend.length} nota${nfPend.length>1?'s':''}</b> pendente${nfPend.length>1?'s':''} ▾`:'tudo emitido', estado(nfPend.length, false), "abrirPainelInicio('nf')");
   _aplicarPainelInicio();
@@ -12294,7 +12330,22 @@ function renderInicioNovo(d){
     add(x<=3?0:1, x, 'Equipe', `Escalar a equipe · <b>${_esc(ct.nome||'evento')}</b> · evento ${_iniQuando(x)}${(ct.equipe_nomes||[]).length?' · já tem '+ct.equipe_nomes.length:''}`,
       `<button class="btn-sm ini-btn-acao" onclick="event.stopPropagation();abrirEquipe('${ct.id}')">Colocar nomes</button>`, abrirCt(ct.id));
   });
+  // Lembretes de emissão agendados: vencidos e dos próximos 2 dias
+  const nfComTarefa = new Set();
+  lembretesNFIni.forEach(l=>{
+    if(l.dias>2) return;
+    nfComTarefa.add(l.ct.id);
+    add(l.dias<=0?0:1, l.dias, 'Nota fiscal', `Emitir nota (agendada) · <b>${_esc(l.ct.nome||'cliente')}</b>${l.obs?' · '+_esc(l.obs):''} · ${l.dias<0?'<span class="ini-vermelho">venceu '+fmtD(l.data)+'</span>':_iniQuando(l.dias)}${l.ct.doc?'':' · <span class="ini-vermelho">sem CPF/CNPJ</span>'}`,
+      (l.ct.nf_emitida?'':`<button class="btn-sm ini-btn-acao" onclick="event.stopPropagation();marcarNFEmitidaRapido('${l.ct.id}')">Emitir</button>`)+btnOk(`marcarLembreteNFFeitoRapido('${l.ct.id}','${l.id}')`,'Marcar como emitida'), abrirCt(l.ct.id));
+  });
   nfPend.forEach(ct=>{
+    if(nfComTarefa.has(ct.id)) return;
+    const agNF = lembretesNFPendentesDe(ct)[0];
+    if(agNF){ // emissão agendada para mais adiante: fica em "quando der", com a data
+      add(2, 50, 'Nota fiscal', `Emitir nota · <b>${_esc(ct.nome||'cliente')}</b> · agendada para ${fmtD(agNF.data)}`,
+        `<button class="btn-sm ini-btn-acao" onclick="event.stopPropagation();marcarNFEmitidaRapido('${ct.id}')">Emitir</button>`, abrirCt(ct.id));
+      return;
+    }
     add(1, 50, 'Nota fiscal', `Emitir nota · <b>${_esc(ct.nome||'cliente')}</b> · ${ct.valor_total?'R$ '+_esc(ct.valor_total):'sem valor'}${ct.doc?'':' · <span class="ini-vermelho">sem CPF/CNPJ</span>'}`,
       `<button class="btn-sm ini-btn-acao" onclick="event.stopPropagation();marcarNFEmitidaRapido('${ct.id}')">Emitir</button>`, abrirCt(ct.id));
   });
@@ -12486,14 +12537,31 @@ async function renderInicio(){
   renderFollowup();
   try{ renderVendasRetomar(); }catch(e){ console.warn('vendas', e); }
   renderRecontato();
-  const nfPend = contrs.filter(nfPendente)
+  const nfPend = contrs.filter(ct=>nfPendente(ct) || (!ct.nf_emitida && lembretesNFPendentesDe(ct).length))
     .sort((a,b)=>(a.data_ass||'').localeCompare(b.data_ass||''));
+  // Lembretes de emissão de NF (14/12/2026): vencidos e dos próximos 2 dias
+  const lembretesNFIni = [];
+  contrs.forEach(ct=>{
+    lembretesNFPendentesDe(ct).forEach(l=>{
+      const dias = Math.ceil((new Date(l.data+'T00:00:00')-hoje)/86400000);
+      lembretesNFIni.push({...l, ct, dias});
+    });
+  });
+  const tagLembreteNF = (ct)=>{
+    const pend = lembretesNFPendentesDe(ct);
+    if(!pend.length) return '';
+    const l = pend[0];
+    const dias = Math.ceil((new Date(l.data+'T00:00:00')-hoje)/86400000);
+    const cor = dias<0 ? '#C62828' : '#8A5A00';
+    const quando = dias===0?' (hoje)':dias===1?' (amanhã)':'';
+    return `<div style="margin-top:5px"><span title="${(l.obs||'Lembrete de emissão da nota').replace(/"/g,'&quot;')}" style="display:inline-block;font-size:10.5px;font-weight:600;color:${cor};background:#fff;border:1px solid ${cor};border-radius:999px;padding:2px 9px">${dias<0?'Emissão agendada venceu':'Emissão agendada'}: ${fmtD(l.data)}${quando}</span></div>`;
+  };
   document.getElementById('inicio-nf').innerHTML = nfPend.length
     ? `<div class="inicio-compact-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px">${nfPend.map(ct=>`
         <div class="orc-card" style="cursor:pointer;background:var(--amarelo)" onclick="abrirContrato('${ct.id}')">
           <div class="orc-info">
             <div class="orc-nome">${ct.nome||'Sem nome'}</div>
-            <div class="orc-det">${tipoExibicao(ct.tipo)||'—'} · assinado em ${ct.data_ass?fmtD(ct.data_ass):'—'} · ${ct.valor_total?'R$ '+ct.valor_total:'sem valor'} · ${ct.doc||'sem CPF/CNPJ'}</div>
+            <div class="orc-det">${tipoExibicao(ct.tipo)||'—'} · assinado em ${ct.data_ass?fmtD(ct.data_ass):'—'} · ${ct.valor_total?'R$ '+ct.valor_total:'sem valor'} · ${ct.doc||'sem CPF/CNPJ'}</div>${tagLembreteNF(ct)}
           </div>
           <div class="orc-acoes" onclick="event.stopPropagation()"><button class="btn-sm" style="background:#fff;color:#E65100;border-color:#E65100" onclick="marcarNFEmitidaRapido('${ct.id}')">Emitir</button></div>
         </div>`).join('')}</div>`
@@ -12649,7 +12717,7 @@ async function renderInicio(){
     .reduce((s,c)=>s+getDespesasEvento(c.id).filter(d=>d.categoria!=='Impostos').reduce((t,d)=>t+(Number(d.valor)||0),0),0);
   const saldoMes = receitasMes - despesasMes - despEventosMes;
   try{
-    renderInicioNovo({hoje, prox, ctPorOrcIdInicio, vencendo, lembretesAdminPendentes, nfPend, cobranca, semPagamento, saldoParcialLonge, lembretes, saldoMes});
+    renderInicioNovo({hoje, prox, ctPorOrcIdInicio, vencendo, lembretesAdminPendentes, nfPend, cobranca, semPagamento, saldoParcialLonge, lembretes, saldoMes, lembretesNFIni});
   }catch(e){ console.warn('Início novo:', e); }
 
   document.getElementById('inicio-saudacao').textContent = `${FIN_MESES_NOMES[hoje.getMonth()].charAt(0).toUpperCase()+FIN_MESES_NOMES[hoje.getMonth()].slice(1)} de ${hoje.getFullYear()}`;
@@ -12700,7 +12768,7 @@ function duplicarContrato(id){
   popularSelectOrcs();
   const copia={...ct,
     nome:(ct.nome||'')+' (cópia)', num:'', data_ass:'', orc_id:'',
-    pagamentos:[], lembretes_cobranca:[], historico:[],
+    pagamentos:[], lembretes_cobranca:[], lembretes_nf:[], historico:[],
     nf_emitida:false, nf_numero:'', nf_data:'', nf_valor:'', nf_obs:'',
     equipe_escalada:false, equipe_nomes:[],
     status:'Ativo'
@@ -12772,6 +12840,10 @@ function toggleDadosNF(){
   if(chk.checked && !document.getElementById('cnf_data').value){
     document.getElementById('cnf_data').value = new Date().toISOString().slice(0,10);
   }
+  if(chk.checked && lembretesNF.some(l=>!l.feito)){
+    lembretesNF.forEach(l=>{ if(!l.feito){ l.feito=true; if(gcalToken) removerEventoLembreteNFGcal(l.id); } });
+    renderLembretesNF();
+  }
 }
 
 function limparContrato(){
@@ -12790,7 +12862,7 @@ function limparContrato(){
   document.querySelector('input[name="cpix"][value="cnpj"]').checked=true;
   sv('corc_vinc','');
   pagamentosContrato=[];renderPagamentosContrato();
-  lembretesCobranca=[];renderLembretesCobranca();
+  lembretesCobranca=[];renderLembretesCobranca();lembretesNF=[];renderLembretesNF();
   datasExtrasContrato=[];renderDatasExtrasContrato();
   document.getElementById('cnf_emitida').checked=false;document.getElementById('cnf_dados').style.display='none';
   equipeForm={nomes:[],fechada:false}; renderEquipeForm();
@@ -12835,7 +12907,7 @@ function preencherFormContrato(ct){
   sv('cdata_pgto',ct.data_pgto);sv('cobs',ct.obs);sv('cclaus_c4u',ct.claus_c4u);sv('cclaus_c7',ct.claus_c7);sv('cclaus_extra',ct.claus_extra);
   { const cu=document.getElementById('cclaus_unimed'); if(cu){ cu.checked=!!ct.claus_unimed; _unimedTocado=(ct.claus_unimed===false && contratoEhUnimed()); } }
   pagamentosContrato=[...(ct.pagamentos||[])];renderPagamentosContrato();
-  lembretesCobranca=[...(ct.lembretes_cobranca||[])];renderLembretesCobranca();
+  lembretesCobranca=[...(ct.lembretes_cobranca||[])];renderLembretesCobranca();lembretesNF=[...(ct.lembretes_nf||[])];renderLembretesNF();
   datasExtrasContrato=[...(ct.datas_extras||[])];renderDatasExtrasContrato();
   document.getElementById('cnf_emitida').checked=!!ct.nf_emitida;
   equipeForm={nomes:[...(ct.equipe_nomes||[])],fechada:!!ct.equipe_escalada}; renderEquipeForm();
@@ -13619,6 +13691,75 @@ async function removerLembreteCobranca(id){
   if(gcalToken && l) await removerEventoLembreteGcal(l.id);
 }
 
+// ===== LEMBRETES DE EMISSÃO DA NOTA FISCAL (14/12/2026) =====
+// Mesmo jeito dos lembretes de cobrança, mas para o dia de emitir a nota.
+function renderLembretesNF(){
+  const el = document.getElementById('lista-lembretes-nf');
+  if(!el) return;
+  el.innerHTML = lembretesNF.length
+    ? lembretesNF.slice().sort((a,b)=>(a.data||'').localeCompare(b.data||'')).map(l=>`
+        <div class="orc-card" style="padding:6px 10px;margin-bottom:4px;background:#fff;cursor:default;${l.feito?'opacity:.5':''}">
+          <div class="orc-info">
+            <div class="orc-nome" style="font-size:12.5px;${l.feito?'text-decoration:line-through':''}">Emitir NF em ${l.data?fmtD(l.data):'sem data'}</div>
+            ${l.obs?`<div class="orc-det">${_esc(l.obs)}</div>`:''}
+          </div>
+          <div class="orc-acoes">
+            <button class="btn-sm" style="${l.feito?'background:#4CAF50;color:#fff;border-color:#4CAF50':''}" onclick="marcarLembreteNFFeito('${l.id}')" title="${l.feito?'Já emitida':'Marcar como emitida'}">${l.feito?'✓':'—'}</button>
+            <button class="btn-sm del" onclick="removerLembreteNF('${l.id}')" title="Excluir lembrete">×</button>
+          </div>
+        </div>`).join('')
+    : '<div style="font-size:11px;color:#8A5A00;font-style:italic">Nenhum lembrete agendado.</div>';
+}
+
+async function adicionarLembreteNF(){
+  const data = gv('lnf-data');
+  const obs = gv('lnf-obs');
+  if(!data){ alert('Informe a data de emitir a nota.'); return; }
+  const l = {id:'lnf-'+Date.now(), data, obs, feito:false};
+  lembretesNF.push(l);
+  renderLembretesNF();
+  sv('lnf-data',''); sv('lnf-obs','');
+  if(contrAtualId) await salvarContrato();
+  if(gcalToken) sincronizarLembreteNFGcal(l, gv('ccli_nome')||'Cliente');
+}
+
+async function marcarLembreteNFFeito(id){
+  const l = lembretesNF.find(x=>x.id===id);
+  if(!l) return;
+  l.feito = !l.feito;
+  renderLembretesNF();
+  if(contrAtualId) await salvarContrato();
+  if(gcalToken) sincronizarLembreteNFGcal(l, gv('ccli_nome')||'Cliente');
+}
+
+async function removerLembreteNF(id){
+  if(!confirm('Excluir este lembrete de emissão da nota fiscal?')) return;
+  lembretesNF = lembretesNF.filter(x=>x.id!==id);
+  renderLembretesNF();
+  if(contrAtualId) await salvarContrato();
+  if(gcalToken) await removerEventoLembreteNFGcal(id);
+}
+
+// Marca direto da tela de Início, sem abrir o contrato
+async function marcarLembreteNFFeitoRapido(ctId, lembreteId){
+  const contrs = getContrs();
+  const ct = contrs.find(c=>c.id===ctId);
+  if(!ct) return;
+  const l = (ct.lembretes_nf||[]).find(x=>x.id===lembreteId);
+  if(!l) return;
+  l.feito = true;
+  if(contrAtualId===ctId){ lembretesNF=[...(ct.lembretes_nf||[])]; renderLembretesNF(); }
+  saveContrs(contrs);
+  renderInicio();
+  if(gcalToken) await removerEventoLembreteNFGcal(l.id);
+}
+
+// Lembretes de NF ainda não feitos, de contratos não cancelados
+function lembretesNFPendentesDe(ct){
+  if(!ct || ct.status==='Cancelado') return [];
+  return (ct.lembretes_nf||[]).filter(l=>!l.feito && l.data).sort((a,b)=>a.data.localeCompare(b.data));
+}
+
 // ===== DATAS EXTRAS DO CONTRATO (mesmo evento em várias datas) =====
 function renderDatasExtrasContrato(){
   const el = document.getElementById('lista-datas-extras-contr');
@@ -13952,6 +14093,7 @@ async function salvarContrato(){
     data_pgto:gv('cdata_pgto'),obs:gv('cobs'),claus_c4u:gv('cclaus_c4u'),claus_c7:gv('cclaus_c7'),claus_extra:gv('cclaus_extra'),claus_unimed:(atualizarUnimedAuto(),!!document.getElementById('cclaus_unimed')?.checked),
     pagamentos:[...pagamentosContrato],
     lembretes_cobranca:[...lembretesCobranca],
+    lembretes_nf:[...lembretesNF],
     datas_extras:[...datasExtrasContrato],
     // Mantidos derivados da lista de pagamentos, só por compatibilidade com
     // qualquer tela antiga que ainda olhe esses dois campos diretamente.
@@ -15853,6 +15995,57 @@ async function sincronizarLembreteCobrancaGcal(lembrete, nomeCliente){
   }catch(e){ console.warn('Erro ao sincronizar lembrete de cobrança com Google Agenda:', e); }
 }
 
+// ===== LEMBRETES DE EMISSÃO DE NOTA FISCAL NO GOOGLE AGENDA (14/12/2026) =====
+// Vão para o Google (não é conta nem cobrança): evento às 9h do dia, com aviso
+// na hora e na véspera. Some do Google quando é marcado como emitido ou excluído.
+async function removerEventoLembreteNFGcal(lembreteId){
+  if(!gcalToken) return;
+  const key = 'manaca_ev_lembretenf_' + lembreteId;
+  const evId = await gcalIdGet(key);
+  if(!evId) return;
+  if(!gcalId) await buscarOuCriarCalendario();
+  if(!gcalId) return;
+  try{
+    await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(gcalId)}/events/${evId}`, {
+      method: 'DELETE', headers: { Authorization: 'Bearer ' + gcalToken.access_token }
+    });
+  }catch(e){ console.warn('Erro ao remover lembrete de nota fiscal do Google Agenda:', e); }
+  gcalIdDel(key);
+}
+
+async function sincronizarLembreteNFGcal(lembrete, nomeCliente){
+  if(!gcalToken || !lembrete.data) return;
+  if(lembrete.feito){ await removerEventoLembreteNFGcal(lembrete.id); return; }
+  if(!gcalId) await buscarOuCriarCalendario();
+  if(!gcalId) return;
+  const evento = {
+    summary: `🧾 Emitir NF: ${nomeCliente}`,
+    description: [
+      lembrete.obs || '',
+      '',
+      'Gerenciado pelo Sistema Buffet Manacá (contrato → Nota Fiscal → Lembretes de Emissão).'
+    ].filter(Boolean).join('\n'),
+    start: { dateTime: `${lembrete.data}T09:00:00`, timeZone: 'America/Sao_Paulo' },
+    end:   { dateTime: `${lembrete.data}T09:30:00`, timeZone: 'America/Sao_Paulo' },
+    colorId: '5',
+    reminders: { useDefault: false, overrides: [ {method:'popup', minutes:0}, {method:'popup', minutes:1440} ] }
+  };
+  const key = 'manaca_ev_lembretenf_' + lembrete.id;
+  const evIdSalvo = await gcalIdGet(key);
+  try{
+    const base = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(gcalId)}/events`;
+    const resp = await fetch(evIdSalvo ? `${base}/${evIdSalvo}` : base, {
+      method: evIdSalvo ? 'PUT' : 'POST',
+      headers: { Authorization: 'Bearer ' + gcalToken.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(evento)
+    });
+    if(resp.status === 401){ gcalTokenExpirou(); return; }
+    if(!resp.ok) return;
+    const evCriado = await resp.json();
+    if(evCriado.id) gcalIdSet(key, evCriado.id);
+  }catch(e){ console.warn('Erro ao sincronizar lembrete de nota fiscal com Google Agenda:', e); }
+}
+
 // Sincroniza de uma vez todos os lembretes de cobrança ainda não cobrados de
 // todos os contratos — cobre o caso de lembretes criados antes de conectar o
 // Google Agenda. Roda só uma vez por sessão.
@@ -15860,6 +16053,15 @@ let _lembretesJaSincronizadosGcal = false;
 async function sincronizarTodosLembretesGcal(){
   if(!gcalToken || _lembretesJaSincronizadosGcal) return;
   _lembretesJaSincronizadosGcal = true;
+  // Lembretes de emissão de nota fiscal (inclusive os criados antes de conectar)
+  try{
+    for(const ct of getContrs()){
+      for(const l of (ct.lembretes_nf||[])){
+        if(!l.feito && ct.status!=='Cancelado') await sincronizarLembreteNFGcal(l, ct.nome||'Cliente');
+        else if(l.feito) await removerEventoLembreteNFGcal(l.id);
+      }
+    }
+  }catch(e){ console.warn('Lembretes de NF no Google Agenda:', e); }
   if(GCAL_SEM_CONTAS){ await gcalApagarContasDoGoogle(); return; }
   for(const ct of getContrs()){
     for(const l of (ct.lembretes_cobranca||[])){
