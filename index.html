@@ -8582,8 +8582,8 @@ const PDFN={
   },
   tracejado(doc,x1,x2,y){ doc.setDrawColor(205,198,176); doc.setLineWidth(0.2); doc.setLineDashPattern([0.4,0.5],0); doc.line(x1,y,x2,y); doc.setLineDashPattern([],0); },
   // Itens com bolinha dourada em 2 colunas (desce a 1ª coluna e depois a 2ª)
-  itens(doc,y,lista,quebra){
-    const {M,W}=PDFN, CW=W-2*M, duas=lista.length>1, gap=10, cw=duas?(CW-gap)/2:CW, meio=duas?Math.ceil(lista.length/2):1;
+  itens(doc,y,lista,quebra,umaColuna){
+    const {M,W}=PDFN, CW=W-2*M, duas=!umaColuna&&lista.length>1, gap=10, cw=duas?(CW-gap)/2:CW, meio=duas?Math.ceil(lista.length/2):lista.length;
     for(let i=0;i<meio;i++){
       PDFN.f(doc,'r',10.6);
       const par=[lista[i],duas?lista[i+meio]:null].map(t=>t==null?null:PDFN.linhas(doc,t,cw-5));
@@ -8791,12 +8791,12 @@ async function gerarPDFOrcamentoModerno(opts){
 
   // ---- MENU / KIT ----
   const card=getCardapioSel();
-  const grupoItens=(rot,itens)=>{ y=quebra(y,24); y=PDFN.pill(doc,y-4.5,rot); y=PDFN.itens(doc,y,itens,quebra); };
+  const grupoItens=(rot,itens,umaColuna)=>{ y=quebra(y,24); y=PDFN.pill(doc,y-4.5,rot); y=PDFN.itens(doc,y,itens,quebra,umaColuna); };
   if(Object.keys(card).length>0){
     secao('Menu do evento',40); y+=1;
     getCardapioAgrupado().forEach(s=>{
-      grupoItens(s.label,s.items);
-      if(s.bebidas&&s.bebidas.length){ y=quebra(y,18); PDFN.f(doc,'b',8,PDFN.OURO); PDFN.esp(doc,'BEBIDAS',PDFN.M,y+1,0.8); y+=8; y=PDFN.itens(doc,y,s.bebidas,quebra); }
+      grupoItens(s.label,s.items,true); // cardápio: um item embaixo do outro (pedido da Drica)
+      if(s.bebidas&&s.bebidas.length){ y=quebra(y,18); PDFN.f(doc,'b',8,PDFN.OURO); PDFN.esp(doc,'BEBIDAS',PDFN.M,y+1,0.8); y+=8; y=PDFN.itens(doc,y,s.bebidas,quebra,true); }
       y+=3;
     });
   } else if(ehCas){
@@ -13997,10 +13997,10 @@ async function gerarPDFContrato(opts){
   }
   function corpo(t){ y=PDFN.par(doc,y,String(t).replace(/([^.])\.\.$/,'$1.'),{quebra})+2; }
   function clausulaDestaque(tituloTxt, paragrafos){ y=PDFN.quadro(doc,y+2,tituloTxt,paragrafos.map(PDFN.frase),{quebra})+10; }
-  // Menu / kit: linhas "— CATEGORIA —" viram etiqueta; o resto sai em duas colunas
-  function listaMenu(linhas){
+  // Menu / kit: linhas "— CATEGORIA —" viram etiqueta; o menu sai um embaixo do outro, o kit da Casinha em duas colunas
+  function listaMenu(linhas,umaColuna){
     let grupo=[];
-    const solta=()=>{ if(grupo.length){ y=PDFN.itens(doc,y,grupo,quebra)+2; grupo=[]; } };
+    const solta=()=>{ if(grupo.length){ y=PDFN.itens(doc,y,grupo,quebra,umaColuna)+2; grupo=[]; } };
     linhas.forEach(t=>{
       t=t.trim();
       if(/^— .+ —$/.test(t)){ solta(); chk(26); y=PDFN.pill(doc,y-1,t.replace(/^— /,'').replace(/ —$/,'')); }
@@ -14087,7 +14087,7 @@ async function gerarPDFContrato(opts){
       titulo('Menu Acordado',50);
       const totalDatasMenu = 1 + datasExtrasContrato.length;
       if(totalDatasMenu>1) corpo(`Válido para todas as ${totalDatasMenu} datas deste contrato — mesmo cardápio, repetido em cada data.`,8.5);
-      listaMenu(menu);
+      listaMenu(menu,true);
     }
     if(servicos.length>0){titulo('Serviços Inclusos');listaServicos(servicos);y+=2;corpo('Parágrafo único. O evento realizar-se-á no horário e local indicado no caput da cláusula 1ª, e a validade deste contrato será o mesmo dos serviços de buffet prestados até esta data.',8.5);}
 
