@@ -1300,6 +1300,14 @@ input:focus,select:focus,textarea:focus,.busca:focus{border-color:#282B1C !impor
 #alerta-pre-evento-global button{background:#fff;color:var(--vermelho-t);border:0;border-radius:4px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer}
 #alerta-pre-evento-global button.ape-sec{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7)}
 #alerta-pre-evento-global button:disabled{opacity:.5;cursor:not-allowed}
+
+/* ===== Olhinho dos valores no Início (14/12/2026, pedido da Drica) ===== */
+#tela-inicio .inicio-capa{position:relative}
+.ini-olho{position:absolute;top:16px;right:18px;z-index:3;display:inline-flex;align-items:center;gap:7px;font:600 12.5px/1 inherit;font-family:inherit;color:#F4EBD8;background:rgba(255,255,255,.10);border:1px solid rgba(229,199,120,.45);border-radius:99px;padding:8px 13px;cursor:pointer;transition:background .15s}
+.ini-olho:hover{background:rgba(255,255,255,.2)}
+.ini-olho:focus-visible{outline:2px solid #EBCB86;outline-offset:2px}
+.ini-olho svg{width:17px;height:17px;flex:none}
+@media (max-width:700px){ .ini-olho{top:12px;right:12px;padding:7px 10px} .ini-olho .ini-olho-txt{display:none} }
 </style>
 <style>
 /* ===== Faixa com foto no topo do Início (foto escolhida no admin de fotos) ===== */
@@ -2500,7 +2508,8 @@ div.cx-kpi{cursor:default}
       <div class="pg-sub" id="inicio-saudacao" style="display:none">Visão geral</div>
       <div class="n-resumo" id="n-resumo"></div>
       <div id="inicio-hoje"></div>
-    </div><span class="n-folha" aria-hidden="true">🌿</span></div>
+    </div><span class="n-folha" aria-hidden="true">🌿</span>
+    <button type="button" class="ini-olho" id="ini-olho" onclick="alternarValoresInicio()" aria-pressed="false"></button></div>
 
 
     <!-- ===== INÍCIO NOVO (18/11/2026): faixa de hoje, cartões clicáveis, "O que fazer" e fichas de eventos ===== -->
@@ -12079,6 +12088,55 @@ function iniMarcarPosEvento(id, campo){ marcarMsgPosEvento(id, campo); renderIni
 async function iniMarcarRotina(id){ await finToggleLembreteAdmin(id); renderInicio(); }
 
 function _iniMoeda(v){ return 'R$ '+fmtN(v); }
+
+// =====================================================================
+// OLHINHO DOS VALORES (14/12/2026) — pedido da Drica: quem abre o sistema
+// não vê os valores em R$ da página inicial. Eles aparecem como "R$ •••••"
+// até alguém clicar no olhinho. Toda vez que o sistema é aberto (ou a página
+// recarregada), os valores voltam a ficar escondidos. O Livro-Caixa e as
+// outras telas continuam mostrando os valores normalmente.
+// =====================================================================
+let _iniValoresOcultos = true;
+const _VAL_RX = /R\$\s*[−-]?\s*\d[\d.]*(,\d{1,2})?/g;
+const _VAL_OCULTO = 'R$ •••••';
+function _iniValOcultos(){ return _iniValoresOcultos; }
+function _mascararValores(raiz){
+  if(!_iniValoresOcultos || !raiz) return;
+  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  const nos = []; while(w.nextNode()) nos.push(w.currentNode);
+  nos.forEach(n=>{ const t=n.nodeValue; if(t && t.indexOf('R$')>=0){ const novo=t.replace(_VAL_RX,_VAL_OCULTO); if(novo!==t) n.nodeValue=novo; } });
+  raiz.querySelectorAll('[title*="R$"]').forEach(el=>{ el.title = el.title.replace(_VAL_RX,_VAL_OCULTO); });
+}
+let _valObs = null;
+function _aplicarOlhoInicio(){
+  const tela = document.getElementById('tela-inicio');
+  const b = document.getElementById('ini-olho');
+  if(b){
+    const olhoAberto = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const olhoFechado = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.7-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+    b.innerHTML = _iniValoresOcultos ? olhoFechado+'<span class="ini-olho-txt">Mostrar valores</span>' : olhoAberto+'<span class="ini-olho-txt">Esconder valores</span>';
+    b.title = _iniValoresOcultos ? 'Os valores estão escondidos. Clique para mostrar.' : 'Clique para esconder os valores de novo.';
+    b.setAttribute('aria-pressed', _iniValoresOcultos ? 'false' : 'true');
+  }
+  if(!tela) return;
+  if(_iniValoresOcultos){
+    _mascararValores(tela);
+    if(!_valObs){
+      // pega também o que aparece depois (painéis, "ver mais", listas que carregam sozinhas)
+      _valObs = new MutationObserver(ms=>{ if(!_iniValoresOcultos) return; ms.forEach(m=>{
+        if(m.type==='characterData'){ const n=m.target; if(n.nodeValue && n.nodeValue.indexOf('R$')>=0){ const novo=n.nodeValue.replace(_VAL_RX,_VAL_OCULTO); if(novo!==n.nodeValue) n.nodeValue=novo; } }
+        else if(m.type==='attributes'){ const el=m.target; if(el.title && el.title.indexOf('R$')>=0){ const novo=el.title.replace(_VAL_RX,_VAL_OCULTO); if(novo!==el.title) el.title=novo; } }
+        else m.addedNodes.forEach(n=>{ if(n.nodeType===1) _mascararValores(n); else if(n.nodeType===3 && n.nodeValue && n.nodeValue.indexOf('R$')>=0) n.nodeValue=n.nodeValue.replace(_VAL_RX,_VAL_OCULTO); });
+      }); });
+      _valObs.observe(tela, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['title']});
+    }
+  } else if(_valObs){ _valObs.disconnect(); _valObs = null; }
+}
+function alternarValoresInicio(){
+  _iniValoresOcultos = !_iniValoresOcultos;
+  _aplicarOlhoInicio();
+  if(!_iniValoresOcultos) renderInicio();   // desenha de novo, agora com os números
+}
 function _iniQuando(dias){
   if(dias===0) return 'hoje';
   if(dias===1) return 'amanhã';
@@ -12333,7 +12391,8 @@ function renderInicioNovo(d){
     document.getElementById('n-hoje-tag').textContent = 'Hoje · '+hoje.toLocaleDateString('pt-BR',{weekday:'long'}).replace('-feira','')+', '+hoje.toLocaleDateString('pt-BR',{day:'2-digit',month:'long'});
     const h = new Date().getHours(), quem = getUsuarioAtual();
     document.getElementById('n-saud').textContent = (h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(quem?', '+quem:'')+'! 👋';
-    document.getElementById('n-resumo').innerHTML = `Você tem <b>${evHoje.length?evHoje.length+' evento'+(evHoje.length>1?'s':'')+' hoje':'nenhum evento hoje'}</b>, ${nUrg?nUrg+' pendência'+(nUrg>1?'s':'')+' urgente'+(nUrg>1?'s':''):'nenhuma pendência urgente'} e ${_iniMoeda(saldoFalta)} em saldos a cobrar. Está tudo resumido aqui embaixo.`;
+    document.getElementById('n-resumo').innerHTML = `Você tem <b>${evHoje.length?evHoje.length+' evento'+(evHoje.length>1?'s':'')+' hoje':'nenhum evento hoje'}</b>, ${nUrg?nUrg+' pendência'+(nUrg>1?'s':'')+' urgente'+(nUrg>1?'s':''):'nenhuma pendência urgente'} e ${_iniValoresOcultos ? (saldoTodos.length ? saldoTodos.length+' contrato'+(saldoTodos.length>1?'s':'')+' com saldo a cobrar' : 'nenhum saldo a cobrar') : _iniMoeda(saldoFalta)+' em saldos a cobrar'}. Está tudo resumido aqui embaixo.`;
+    _aplicarOlhoInicio();
   }catch(e){ console.warn('cabeçalho início:', e); }
 }
 
@@ -12594,6 +12653,7 @@ async function renderInicio(){
   }catch(e){ console.warn('Início novo:', e); }
 
   document.getElementById('inicio-saudacao').textContent = `${FIN_MESES_NOMES[hoje.getMonth()].charAt(0).toUpperCase()+FIN_MESES_NOMES[hoje.getMonth()].slice(1)} de ${hoje.getFullYear()}`;
+  _aplicarOlhoInicio();
 }
 
 function novoContrato(orcId){
