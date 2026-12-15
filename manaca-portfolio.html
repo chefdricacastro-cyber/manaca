@@ -465,10 +465,6 @@
     .header .logo{ height:32px; }
     .hero-pontos{ display:none; }
   }
-  @media (prefers-reduced-motion: reduce){
-    *, *::before, *::after{ animation:none !important; transition-duration: .01ms !important; }
-    .revelar{ opacity:1; transform:none; }
-  }
 
   /* ---------- 18/11/2026: atalhos e grade de 2 colunas no celular ---------- */
   .atalhos{ display:flex; gap:8px; flex-wrap:wrap; margin: -6px 0 26px; }
@@ -1054,10 +1050,6 @@
     footer{ margin-top:70px; padding-top:60px; }
     .rodape-fim{ justify-content:center; text-align:center; }
     .wa-flutuante, .wa-flutuante.mostrar{ width:56px; height:56px; }
-  }
-  @media (prefers-reduced-motion: reduce){
-    .divisor .fio{ transform:none; } .divisor svg path{ stroke-dashoffset:0; } .divisor svg circle{ opacity:1; }
-    .hero-menor:not(.ok){ display:none; }
   }
 
   /* ---------- pop-up "Fotos ilustrativas" (15/12/2026) ---------- */
@@ -2054,7 +2046,7 @@
   };
   var depos = document.querySelectorAll('#depos .depo'), caixa = document.getElementById('depoPontos');
   if(!depos.length) return;
-  var atual = 0, timer = null, reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var atual = 0, timer = null, reduz = false; // 15/12/2026: movimentos sempre ligados, a pedido da Drica (mesmo com "Efeitos de animação" desligado no Windows)
   depos.forEach(function(_, i){
     var b = document.createElement('button'); b.className = 'depo-ponto' + (i === 0 ? ' ativo' : '');
     b.setAttribute('aria-label', 'Ver depoimento ' + (i + 1)); b.innerHTML = '<i></i>';
@@ -2093,7 +2085,7 @@
 
 /* Movimentos da prévia que faltavam: números contando, fotos da abertura com parallax e entradas em sequência */
 (function(){
-  var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduz = false; // 15/12/2026: movimentos sempre ligados, a pedido da Drica (mesmo com "Efeitos de animação" desligado no Windows)
   // Entradas em sequência: cada item aparece 110ms depois do anterior
   var seletores = '.numeros > div, .dif, .cartoes3 .cartao, .cartoes2 .cartao, .chef-montagem, .chef-texto, .secao-topo, .depo-nav, .aspas, .faixa-pedir';
   var alvos = document.querySelectorAll(seletores);
