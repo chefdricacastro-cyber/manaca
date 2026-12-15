@@ -664,6 +664,15 @@
   .rev-comida .chips{ display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0; overflow:visible; }
   .rev-comida .chip{ height:50px; border-radius:14px; justify-content:center; display:flex; align-items:center; gap:7px; border:1px solid var(--linha); background:#fff; color:var(--tinta); font-size:14.5px; font-weight:700; padding:0 8px; text-transform:none; letter-spacing:0; }
   .rev-comida .chip:hover{ background:#FBF7EC; } .rev-comida .chip.on{ background:#14241B; border-color:#14241B; color:#F4EBD8; }
+  /* 15/12/2026: tipos de comida novos */
+  .rev-comida .chip{ position:relative; }
+  .rev-comida .chip-x{ position:absolute; top:-7px; right:-7px; width:22px; height:22px; border-radius:50%; background:#fff; color:#9A3B2E; border:1px solid var(--linha); font-size:14px; line-height:20px; text-align:center; font-weight:700; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.08); }
+  .rev-comida .chip-x:hover{ background:#9A3B2E; color:#fff; }
+  .rev-comida .chip-novo{ border-style:dashed; color:var(--suave); background:transparent; }
+  .rev-comida .rev-nova{ grid-column:1 / -1; width:100%; display:flex; gap:8px; flex-wrap:wrap; }
+  .rev-comida .rev-nova[hidden]{ display:none; }
+  .rev-comida .rev-nova input{ flex:1 1 180px; height:50px; border-radius:14px; border:1px solid var(--linha); padding:0 14px; font:inherit; font-size:14.5px; text-transform:none; letter-spacing:0; font-weight:500; color:var(--tinta); background:#fff; }
+  .rev-comida .rev-nova .chip{ flex:0 0 auto; padding:0 16px; }
   .rev-progresso{ display:flex; align-items:center; gap:14px; padding:13px 18px; border:1px solid var(--linha); border-radius:14px; background:#F7F0DC; font-size:14px; font-weight:700; }
   .rev-dica{ text-align:left; padding:0; color:var(--suave); font-size:13px; }
   .rev-barra .btn-perigo{ background:#fff; border-color:#EFCFC7; color:var(--perigo); align-self:flex-start; }
@@ -930,11 +939,44 @@
     { id:'entradas',   nome:'Entradas e salgados', auto:/entrada|salgad|finger|volante/i },
     { id:'frios',      nome:'Mesa de frios',       auto:/frios|antepasto/i },
   ];
+  // 15/12/2026: tipos de comida novos, criados no admin (botão "+ Novo tipo"). Ficam em portfolio_fotos/_capas, campo comidasExtras [{id, nome}].
+  const COMIDAS_FIXAS = COMIDAS.length;
+  const ICONE_COMIDA = { sobremesas:'🍰', entradas:'🥟', frios:'🧀', nenhum:'—' };
+  const iconeComida = cid => ICONE_COMIDA[cid] || '🍽️';
+  function aplicarComidasExtras(){
+    const extras = (capas.comidasExtras || []).filter(c => c && c.id && c.nome);
+    COMIDAS.splice(COMIDAS_FIXAS, Infinity, ...extras.map(c => ({ id: c.id, nome: c.nome, auto: null, extra: true })));
+  }
+  async function criarComida(nome){
+    nome = String(nome || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    if(!nome) return null;
+    const igual = COMIDAS.find(c => c.nome.toLowerCase() === nome.toLowerCase());
+    if(igual) return igual.id;
+    let base = nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'comida';
+    let cid = base, n = 2;
+    while(COMIDAS.some(c => c.id === cid) || ['nenhum', '_auto'].includes(cid)) cid = `${base}-${n++}`;
+    capas.comidasExtras = [...(capas.comidasExtras || []), { id: cid, nome }];
+    aplicarComidasExtras();
+    await salvarCapas();
+    aviso(`Tipo de comida "${nome}" criado`);
+    return cid;
+  }
+  window.apagarComida = async function(cid, ev){
+    if(ev) ev.stopPropagation();
+    const c = COMIDAS.find(x => x.id === cid && x.extra); if(!c) return;
+    if(!confirm(`Apagar o tipo de comida "${c.nome}"?\n\nO quadradinho some do site do cliente. As fotos continuam no evento.`)) return;
+    capas.comidasExtras = (capas.comidasExtras || []).filter(x => x.id !== cid);
+    aplicarComidasExtras();
+    await salvarCapas();
+    if(revAberta()){ const f = fotoRev(); if(f) desenharRevComida(f); }
+    renderFotos();
+    aviso(`Tipo de comida "${c.nome}" apagado`);
+  };
   const nomeComida = cid => (COMIDAS.find(c => c.id === cid) || {}).nome || '';
   function comidaAuto(id, f){
     if(id === 'mesadefrios') return 'frios';
     const nome = subValida(id, f) ? nomeSub(id, f.sub) : '';
-    const c = nome && COMIDAS.find(c => c.auto.test(nome));
+    const c = nome && COMIDAS.find(c => c.auto && c.auto.test(nome));
     return c ? c.id : '';
   }
   // Devolve { id, auto } ou null
@@ -1534,10 +1576,15 @@
     $('mover-opcoes').innerHTML =
       COMIDAS.map(c => `<button class="opcao" data-comida="${c.id}"><span class="mini letra">${esc(c.nome.charAt(0))}</span>${esc(c.nome)}<span>${conta(c.id) ? conta(c.id) + ' já' : ''}</span></button>`).join('') +
       `<button class="opcao" data-comida="nenhum"><span class="mini letra">–</span>Nenhum (não aparece nos quadradinhos)</button>` +
-      `<button class="opcao" data-comida="_auto"><span class="mini letra">A</span>Automático pela categoria<span>tira a marcação</span></button>`;
+      `<button class="opcao" data-comida="_auto"><span class="mini letra">A</span>Automático pela categoria<span>tira a marcação</span></button>` +
+      `<button class="opcao" data-comida="_novo"><span class="mini letra">+</span>Novo tipo de comida…<span>criar e marcar</span></button>`;
     $('mover-opcoes').onclick = async e => {
       const b = e.target.closest('[data-comida]'); if(!b) return;
-      const cid = b.dataset.comida;
+      let cid = b.dataset.comida;
+      if(cid === '_novo'){
+        cid = await criarComida(prompt('Nome do novo tipo de comida (ex.: Bebidas e drinks):') || '');
+        if(!cid) return;
+      }
       fecharMover();
       marcadas.forEach(f => { if(cid === '_auto') delete f.comida; else f.comida = cid; });
       sairSelecao(true); renderFotos();
@@ -1743,9 +1790,28 @@
     const c = comidaDe(categoriaAtual, f);
     const atual = f.comida === 'nenhum' ? 'nenhum' : (c ? c.id : '');
     $('rev-comida').innerHTML = [...COMIDAS, { id:'nenhum', nome:'Nenhum' }].map(x =>
-      `<button type="button" class="chip ${atual === x.id ? 'on' : ''}" onclick="revComida('${x.id}')">${({ sobremesas:'🍰', entradas:'🥟', frios:'🧀', nenhum:'—' })[x.id]} ${esc(x.nome)}</button>`).join('');
+      `<button type="button" class="chip ${atual === x.id ? 'on' : ''}" onclick="revComida('${x.id}')">${iconeComida(x.id)} ${esc(x.nome)}${x.extra ? `<span class="chip-x" title="Apagar este tipo" onclick="apagarComida('${x.id}', event)">×</span>` : ''}</button>`).join('') +
+      `<button type="button" class="chip chip-novo" onclick="revNovaComida()">＋ Novo tipo</button>` +
+      `<div class="rev-nova" id="rev-nova" hidden><input id="rev-nova-nome" type="text" maxlength="40" placeholder="Ex.: Bebidas e drinks" autocomplete="off"><button type="button" class="chip on" onclick="revSalvarNovaComida()">Adicionar</button><button type="button" class="chip" onclick="revCancelarNovaComida()">Cancelar</button></div>`;
     $('rev-comida-dica').textContent = c && c.auto ? '(automático pela categoria)' : '';
+    const atalhos = COMIDAS.slice(0, 9).map((x, i) => `${i + 1} ${({ entradas:'Entradas' })[x.id] || x.nome}`).join(' · ');
+    const dica = document.querySelector('.rev-dica');
+    if(dica) dica.textContent = `Salva sozinho enquanto você revisa, e aparece para o cliente. Atalhos: ${atalhos} · 0 Nenhum · setas passam as fotos · Enter no nome vai para a próxima.`;
   }
+  window.revNovaComida = function(){
+    const box = $('rev-nova'); if(!box) return;
+    box.hidden = false; document.querySelector('.chip-novo').hidden = true;
+    $('rev-nova-nome').focus();
+  };
+  window.revCancelarNovaComida = function(){ const f = fotoRev(); if(f) desenharRevComida(f); };
+  window.revSalvarNovaComida = async function(){
+    const nome = $('rev-nova-nome').value;
+    if(!nome.trim()){ $('rev-nova-nome').focus(); return; }
+    const cid = await criarComida(nome);
+    if(!cid) return;
+    const f = fotoRev();
+    if(f){ f.comida = cid; desenharRevComida(f); renderFotos(); await salvarFotos(categoriaAtual); }
+  };
   window.revComida = async function(cid){
     const f = fotoRev(); if(!f) return;
     const c = comidaDe(categoriaAtual, f);
@@ -1804,11 +1870,16 @@
   });
   document.addEventListener('keydown', e => {
     if(revAberta()){
+      if(e.target.id === 'rev-nova-nome'){
+        if(e.key === 'Enter'){ e.preventDefault(); revSalvarNovaComida(); }
+        else if(e.key === 'Escape'){ e.preventDefault(); revCancelarNovaComida(); }
+        return;
+      }
       const digitando = e.target.id === 'rev-prato';
       if(e.key === 'Enter' && digitando){ e.preventDefault(); revNavegar(1); return; }
       if(!digitando && e.key === 'ArrowRight'){ revNavegar(1); return; }
       if(!digitando && e.key === 'ArrowLeft'){ revNavegar(-1); return; }
-      if(!digitando && ['1','2','3','0'].includes(e.key)){ revComida(e.key === '0' ? 'nenhum' : COMIDAS[+e.key - 1].id); return; }
+      if(!digitando && /^[0-9]$/.test(e.key) && (e.key === '0' || COMIDAS[+e.key - 1])){ revComida(e.key === '0' ? 'nenhum' : COMIDAS[+e.key - 1].id); return; }
     }
     if(e.key !== 'Escape') return;
     fecharFoto(); fecharMover(); fecharMensagem(); fecharSub(); fecharLogin(); if(selecionando) sairSelecao();
@@ -2050,6 +2121,7 @@
     const snap = await getDoc(doc(db, 'portfolio_fotos', '_capas'));
     capas = snap.exists() ? (snap.data() || {}) : {};
     capas.eventos = capas.eventos || {};
+    aplicarComidasExtras();
     return capas;
   }
   async function salvarCapas(){

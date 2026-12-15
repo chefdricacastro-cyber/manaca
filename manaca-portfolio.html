@@ -1477,7 +1477,7 @@
     if(f.comida && COMIDAS.some(c => c.id === f.comida)) return f.comida;
     if(catId === 'mesadefrios') return 'frios';
     const sub = f.sub && (subsPorCategoria[catId] || []).find(s => s.id === f.sub);
-    const c = sub && COMIDAS.find(c => c.auto.test(sub.nome || ''));
+    const c = sub && COMIDAS.find(c => c.auto && c.auto.test(sub.nome || ''));
     return c ? c.id : '';
   }
   function montarComidas(){
@@ -1597,7 +1597,14 @@
 
   async function carregarTudo(){
     const pCapas = getDoc(doc(db, 'portfolio_fotos', '_capas'))
-      .then(s => { capas = comPadrao(s.exists() ? s.data() : null); })
+      .then(s => {
+        capas = comPadrao(s.exists() ? s.data() : null);
+        // 15/12/2026: tipos de comida novos, criados no admin de fotos (campo comidasExtras do _capas)
+        (capas.comidasExtras || []).forEach(c => {
+          if(c && c.id && c.nome && !COMIDAS.some(x => x.id === c.id))
+            COMIDAS.push({ id: c.id, nome: c.nome, desc: `${c.nome} de todos os nossos eventos.`, auto: null });
+        });
+      })
       .catch(() => { capas = comPadrao(null); });
     await Promise.all([pCapas, ...categorias.map(async cat => {
       try{
