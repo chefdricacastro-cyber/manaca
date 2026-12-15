@@ -3213,6 +3213,7 @@ Chegamos com antecedência para montagem e preparação dos pratos</textarea>
             </div>
             <div class="field"><label class="fl">Forma de pagamento</label>
               <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:6px;cursor:pointer"><input type="checkbox" id="c_cobrar_entrada" checked onchange="onCobrarEntradaChange()"> Cobrar entrada na assinatura do contrato <span style="color:var(--leve)">(10% — desmarque pra tirar a entrada deste contrato)</span></label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:6px;cursor:pointer"><input type="checkbox" id="c_sem_pagamento" onchange="onSemPagamentoChange()"> <b>Sem pagamento</b> <span style="color:var(--leve)">— evento combinado com a Drica sem cobrança (ex.: alguns da Vectra). Não fica pagamento em aberto.</span></label>
               <input type="text" spellcheck="true" id="cforma_pgto" placeholder="ex: 10% na assinatura + saldo até 2 dias antes do evento" oninput="renderContrPreview()" value="10% no ato da assinatura do contrato e o restante até 2 dias antes do evento">
             </div>
             <div style="margin-top:10px;background:var(--verde-claro);padding:10px;border-radius:6px">
@@ -4994,7 +4995,7 @@ function montarClientes(){
     const ativos=cts.filter(c=>c.status!=='Cancelado');
     const contratado=ativos.reduce((s,c)=>s+(parseMoedaBR(c.valor_total)||0),0);
     const pago=ativos.reduce((s,c)=>s+totalPagoContrato(c.pagamentos,c),0);
-    const aberto=Math.max(0,contratado-pago);
+    const aberto=Math.max(0,ativos.filter(c=>!ctSemPagamento(c)).reduce((s,c)=>s+(parseMoedaBR(c.valor_total)||0)-totalPagoContrato(c.pagamentos,c),0));
     const pj=docs.some(d=>d.length===14) || orcs.some(o=>o.pj);
     const datas=rs.map(r=>r.criado).filter(Boolean).sort();
     const chave=fones[0]?'t:'+fones[0]:docs[0]?'d:'+docs[0]:'n:'+_cliNorm(nome);
@@ -5104,7 +5105,7 @@ function abrirFichaCliente(chave){
   const desde=c.desde?new Date(c.desde).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}):'';
   const itens=[
     ...c.orcs.map(o=>({tipo:'orc', id:o.id, data:o.data||'', criado:o.criadoEm||'', titulo:tipoExibicao(o.tipo)||'Orçamento', sub:[o.data?fmtD(o.data):'Data a definir', o.titulo, o.local].filter(Boolean).join(' · '), valor:o.total?`R$ ${fmtN(o.total)}`:'—', status:o.status||'Rascunho'})),
-    ...c.cts.map(ct=>{ const tot=parseMoedaBR(ct.valor_total)||0, pg=totalPagoContrato(ct.pagamentos,ct), pct=tot?Math.min(100,Math.round(pg/tot*100)):0;
+    ...c.cts.map(ct=>{ const tot=ctSemPagamento(ct)?0:(parseMoedaBR(ct.valor_total)||0), pg=totalPagoContrato(ct.pagamentos,ct), pct=tot?Math.min(100,Math.round(pg/tot*100)):0;
       return {tipo:'ct', id:ct.id, data:ct.ev_data||'', criado:ct.criadoEm||'', titulo:(ct.tipo||'Contrato')+(ct.num?' · Nº '+ct.num:''), sub:[ct.ev_data?fmtD(ct.ev_data):'Data a definir', ct.local].filter(Boolean).join(' · '), valor:tot?`R$ ${fmtN(tot)}`:'—', status:ct.status||'Ativo', pg, tot, pct}; })
   ].sort((a,b)=>((b.data||b.criado)||'').localeCompare((a.data||a.criado)||''));
   const novoTxt=c.orcs.length||c.cts.length?'Novo orçamento':'Novo orçamento';
@@ -5996,6 +5997,7 @@ function enviarWhatsAppCobranca(ctId){
   const numero=formatarFoneWhats(ct.fone);
   if(!numero){alert('Esse contrato não tem um contato/WhatsApp cadastrado.');return;}
   const primeiroNome=(ct.nome||'').split(' ')[0]||'';
+  if(ctSemPagamento(ct)){ alert('Este evento está marcado como "Sem pagamento": não há nada a cobrar.'); return; }
   const totalContrato = parseMoedaBR(ct.valor_total);
   const totalPago = totalPagoContrato(ct.pagamentos, ct);
   const falta = totalContrato-totalPago;
@@ -9534,6 +9536,7 @@ function renderAgenda(){
   // Lembretes de cobrança agendados manualmente nos contratos (ex: parcelas)
   const lembretesMapa = {}; // data exata (AAAA-MM-DD) -> [lembretes não cobrados]
   getContrs().forEach(ct=>{
+    if(ctSemPagamento(ct)) return;
     (ct.lembretes_cobranca||[]).forEach(l=>{
       if(l.feito || !l.data) return;
       (lembretesMapa[l.data] = lembretesMapa[l.data] || []).push({...l, ctNome: ct.nome});
@@ -9714,7 +9717,7 @@ function toggleFiltroNF(btn){
 function contratoTemSaldoPendente(ct){
   const total = parseMoedaBR(ct.valor_total);
   const pago = totalPagoContrato(ct.pagamentos, ct);
-  return ['Ativo','Encerrado'].includes(ct.status) && (total - pago) > 0.009;
+  return !ctSemPagamento(ct) && ['Ativo','Encerrado'].includes(ct.status) && (total - pago) > 0.009;
 }
 
 // Lista consolidada de "quem ainda deve", ordenada por urgência: eventos já
@@ -9809,8 +9812,9 @@ function renderContratos(busca){
     const totalContratoCt = parseMoedaBR(ct.valor_total);
     const totalPagoCt = totalPagoContrato(ct.pagamentos, ct);
     const faltaCt = totalContratoCt - totalPagoCt;
-    const pagoIntegralCt = totalContratoCt>0 && faltaCt<=0.009;
-    const pagtoLabel = pagoIntegralCt ? 'Pago integral' : (totalPagoCt>0 ? `Pago R$ ${fmtN(totalPagoCt)}${totalContratoCt>0?' de R$ '+fmtN(totalContratoCt):''}` : 'Pagamento pendente');
+    const semPgCt = ctSemPagamento(ct);
+    const pagoIntegralCt = semPgCt || (totalContratoCt>0 && faltaCt<=0.009);
+    const pagtoLabel = semPgCt ? 'Evento sem pagamento (combinado)' : pagoIntegralCt ? 'Pago integral' : (totalPagoCt>0 ? `Pago R$ ${fmtN(totalPagoCt)}${totalContratoCt>0?' de R$ '+fmtN(totalContratoCt):''}` : 'Pagamento pendente');
     const pagtoCor = pagoIntegralCt ? '#2E7D32' : (totalPagoCt>0 ? '#F57C00' : '#9E9E9E');
     const alertaSaldo = (!pagoIntegralCt && diasParaEvento!==null && diasParaEvento<=5 && diasParaEvento>=0 && !['Encerrado','Cancelado'].includes(ct.status))
       ? `<div style="font-size:10px;color:#C62828;font-weight:700;margin-top:2px">Evento em ${diasParaEvento} dia(s) e saldo ainda não confirmado</div>` : '';
@@ -9828,8 +9832,8 @@ function renderContratos(busca){
         ${nfTag}
       </div>
       <div class="n-mid">${nDataTxt(ct.ev_data)}</div>
-      <div class="n-pgto" title="${pagtoLabel}"><span class="n-prog"><span style="width:${totalContratoCt>0?Math.max(0,Math.min(100,Math.round(totalPagoCt/totalContratoCt*100))):0}%"></span></span><span class="n-tag ${pagoIntegralCt?'ok':totalPagoCt>0?'am':'vm'}">${pagoIntegralCt?'Pago integral':totalPagoCt>0?(totalContratoCt>0?'Saldo R$ '+fmtN(faltaCt):pagtoLabel):'Sem pagamento'}</span>${ct.status&&ct.status!=='Ativo'?`<span class="badge ${bcContr(ct.status)}">${ct.status}</span>`:''}</div>
-      <div class="orc-valor">${ct.valor_total?'R$ '+ct.valor_total:'—'}<small>${totalPagoCt>0?'pago R$ '+fmtN(totalPagoCt):'nada pago'}</small></div>
+      <div class="n-pgto" title="${pagtoLabel}"><span class="n-prog"><span style="width:${semPgCt?100:totalContratoCt>0?Math.max(0,Math.min(100,Math.round(totalPagoCt/totalContratoCt*100))):0}%"></span></span><span class="n-tag ${pagoIntegralCt?'ok':totalPagoCt>0?'am':'vm'}">${semPgCt?'Sem cobrança':pagoIntegralCt?'Pago integral':totalPagoCt>0?(totalContratoCt>0?'Saldo R$ '+fmtN(faltaCt):pagtoLabel):'Sem pagamento'}</span>${ct.status&&ct.status!=='Ativo'?`<span class="badge ${bcContr(ct.status)}">${ct.status}</span>`:''}</div>
+      <div class="orc-valor">${ct.valor_total?'R$ '+ct.valor_total:'—'}<small>${semPgCt?'sem cobrança':totalPagoCt>0?'pago R$ '+fmtN(totalPagoCt):'nada pago'}</small></div>
       <div class="orc-acoes" onclick="event.stopPropagation()">
         ${nfPend?`<button class="btn-sm" style="background:#FFF3E0;color:#E65100;border-color:#E65100" onclick="marcarNFEmitidaRapido('${ct.id}')" title="Marcar nota fiscal como emitida">Emitir NF</button>`:''}
         <button class="btn-sm" style="background:#EDE7F6;color:#4527A0;border-color:#4527A0" onclick="imprimirContratoRapido('${ct.id}')" title="Baixa 2 arquivos separados: o PDF do contrato (pro cliente) e o Menu Interno (uso interno) — sem precisar abrir">Imprimir</button>
@@ -10411,7 +10415,7 @@ function receitasJaLancadasPorContrato(contratoId){
 }
 
 function receitasPendentesLista(){
-  const contrs = getContrs().filter(c=>['Ativo','Encerrado'].includes(c.status));
+  const contrs = getContrs().filter(c=>['Ativo','Encerrado'].includes(c.status) && !ctSemPagamento(c));
   return contrs.map(ct=>{
     const total = parseMoedaBR(ct.valor_total);
     const jaLancado = receitasJaLancadasPorContrato(ct.id);
@@ -10707,6 +10711,7 @@ function prevDataPadraoSaldo(ct){
 }
 
 function prevEntradasContrato(ct){
+  if(ctSemPagamento(ct)) return [];
   const total = parseMoedaBR(ct.valor_total);
   const pago = totalPagoContrato(ct.pagamentos, ct);
   let falta = Math.round((total - pago)*100)/100;
@@ -10918,6 +10923,7 @@ function renderPrevisaoCaixa(){
 async function prevAgendarFaturado(){
   const ev = gv('cev_data');
   if(!ev){ alert('Preencha a data do evento primeiro.'); return; }
+  if(semPagamentoMarcado()){ alert('Este contrato está marcado como "Sem pagamento": não há nada a receber.'); return; }
   const dias = parseInt(gv('prev-fat-dias'))||0;
   if(dias<1){ alert('Informe em quantos dias depois do evento o pagamento entra.'); return; }
   const total = parseMoedaBR(gv('cvalor_total'));
@@ -10940,8 +10946,9 @@ async function prevAgendarFaturado(){
 function prevResumoContratoHtml(){
   const ct = {
     valor_total: gv('cvalor_total'), pagamentos: pagamentosContrato, lembretes_cobranca: lembretesCobranca,
-    data_pgto: gv('cdata_pgto'), ev_data: gv('cev_data'), tipo: gv('cev_tipo')
+    data_pgto: gv('cdata_pgto'), ev_data: gv('cev_data'), tipo: gv('cev_tipo'), sem_pagamento: semPagamentoMarcado()
   };
+  if(ct.sem_pagamento) return 'Na Previsão de caixa: nada a receber (evento sem pagamento).';
   const lista = prevEntradasContrato(ct).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
   if(!lista.length) return parseMoedaBR(ct.valor_total)>0 ? 'Na Previsão de caixa: nada a receber (contrato pago).' : '';
   return 'Na Previsão de caixa: ' + lista.map(e=>`<b>R$ ${fmtN(e.valor)}</b> em ${e.data?fmtD(e.data):'sem data'}${e.origem==='padrao'?' ('+e.obs+')':''}`).join(' · ');
@@ -11199,7 +11206,7 @@ function exportarBackupCompleto(){
     const total = parseMoedaBR(ct.valor_total);
     const pago = totalPagoContrato(ct.pagamentos, ct);
     contrsRows.push([ct.num||'', ct.status||'', ct.nome||'', ct.tipo||'', ct.ev_data?fmtD(ct.ev_data):'', ct.local||'',
-      total, pago, total-pago, ct.fone||'', ct.nf_emitida?'Sim':'Não']);
+      total, pago, ctSemPagamento(ct)?0:total-pago, ct.fone||'', ct.nf_emitida?'Sim':'Não']);
   });
 
   // Receitas do Livro-Caixa: varre todos os meses já lançados (cada mês fica
@@ -12053,11 +12060,27 @@ function iniTarefasVerMenos(){ _iniTarefasMostrar = 8; renderInicio(); }
 // acrescentar em EQUIPE_SUGESTOES; nomes usados em contratos entram sozinhos.
 // =====================================================================
 const EQUIPE_SUGESTOES = ['Alfredo','Daniele','Elisangela','Erika','Fred','Gi','Jessica','Kelly','Larissa','Liz','Marcia','Maria Luiza','Marly','May','Paulo','Tita','Vanderson','Veronica'];
+// 15/12/2026 — pedido da Drica/Manu: a equipe é decidida em cima da hora, então a
+// pendência passou para DEPOIS do evento: passado o evento, colocar quem trabalhou
+// (para conferir com os pagamentos). "fechada" agora = equipe conferida depois do
+// evento (campo equipe_conferida). Antes do evento dá para adiantar nomes, mas não
+// vira pendência. Só pede para eventos a partir de EQUIPE_POS_DESDE.
+const EQUIPE_POS_DESDE = '2026-12-01';
 let equipeForm = {nomes:[], fechada:false};   // equipe do contrato aberto no formulário
 const _eqpChave = n => String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
 const _eqpTxt = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function _eqpTem(lista, n){ const k=_eqpChave(n); return (lista||[]).some(x=>_eqpChave(x)===k); }
 function _eqpDatas(ct){ return [ct.ev_data, ...(ct.datas_extras||[])].filter(Boolean); }
+function _eqpHojeISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function _eqpUltimaData(ct){ return _eqpDatas(ct).slice().sort().pop()||''; }
+function _eqpPassou(ct){ const u=_eqpUltimaData(ct); return !!u && u<_eqpHojeISO(); }
+// eventos que já passaram e ainda não têm a equipe conferida (mais antigos primeiro)
+function contratosEquipePendente(){
+  return getContrs().filter(ct=>ct.status!=='Cancelado' && !ct.equipe_conferida)
+    .map(ct=>({ct, ultima:_eqpUltimaData(ct)}))
+    .filter(x=>x.ultima && x.ultima>=EQUIPE_POS_DESDE && x.ultima<_eqpHojeISO())
+    .sort((a,b)=>a.ultima.localeCompare(b.ultima));
+}
 function _eqpOrdenar(l){ return l.slice().sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'})); }
 function _eqpPessoas(extras){
   const l=[]; const por=n=>{ if(n && !_eqpTem(l,n)) l.push(n); };
@@ -12072,7 +12095,8 @@ function abrirEquipe(ctId){
   const ct = ctId ? getContrs().find(c=>c.id===ctId) : null;
   if(ctId && !ct) return;
   const ev = ct || {nome:gv('ccli_nome'), ev_data:gv('cev_data'), datas_extras:[...datasExtrasContrato]};
-  const base = ct ? {nomes:ct.equipe_nomes||[], fechada:!!ct.equipe_escalada} : equipeForm;
+  const base = ct ? {nomes:ct.equipe_nomes||[], fechada:!!ct.equipe_conferida} : equipeForm;
+  const passou = _eqpPassou(ev);
   let sel = [...base.nomes], digitados = [...base.nomes];
   const datas = _eqpDatas(ev);
   const ocupado = {};   // quem já está em outro evento no mesmo dia
@@ -12084,9 +12108,10 @@ function abrirEquipe(ctId){
   document.getElementById('eqp-fundo')?.remove();
   const f = document.createElement('div'); f.id='eqp-fundo'; f.className='eqp-fundo';
   f.innerHTML = `<div class="eqp-caixa" role="dialog" aria-modal="true" aria-labelledby="eqp-tit">
-    <h3 id="eqp-tit">Quem vai trabalhar?</h3>
+    <h3 id="eqp-tit">${passou?'Quem trabalhou?':'Quem vai trabalhar?'}</h3>
     <div class="eqp-sub">${_eqpTxt(ev.nome||'Evento')}${ev.ev_data?' · '+fmtD(ev.ev_data):''}</div>
-    <div class="eqp-rot">Toque nos nomes de quem está na equipe</div>
+    ${passou?'':'<div class="eqp-rot" style="text-transform:none;font-weight:400">Não precisa decidir agora: depois do evento o sistema pede para conferir quem trabalhou.</div>'}
+    <div class="eqp-rot">Toque nos nomes de quem ${passou?'trabalhou':'está na equipe'}</div>
     <div class="eqp-chips" id="eqp-chips"></div>
     <label class="eqp-rot" for="eqp-novo">Não está na lista? Escreva o nome</label>
     <div class="eqp-novo"><input type="text" id="eqp-novo" maxlength="60" autocomplete="off" placeholder="Nome da pessoa"><button type="button" class="eqp-btn" data-a="add">+ Adicionar</button></div>
@@ -12094,8 +12119,10 @@ function abrirEquipe(ctId){
     <div class="eqp-erro" id="eqp-erro" role="alert"></div>
     <div class="eqp-botoes">
       <button type="button" class="eqp-btn" data-a="cancelar">Cancelar</button>
-      <button type="button" class="eqp-btn" data-a="guardar">${base.fechada?'Reabrir equipe':'Ainda falta gente'}</button>
-      <button type="button" class="eqp-btn pri" data-a="fechar">${base.fechada?'Salvar equipe':'✓ Fechar equipe'}</button>
+      ${passou||base.fechada
+        ? `<button type="button" class="eqp-btn" data-a="guardar">${base.fechada?'Reabrir conferência':'Ainda falta gente'}</button>
+      <button type="button" class="eqp-btn pri" data-a="fechar">${base.fechada?'Salvar equipe':'✓ Equipe conferida'}</button>`
+        : `<button type="button" class="eqp-btn pri" data-a="guardar">Salvar nomes</button>`}
     </div></div>`;
   document.body.appendChild(f);
   const $ = id => f.querySelector('#'+id);
@@ -12117,7 +12144,7 @@ function abrirEquipe(ctId){
   function esc(e){ if(e.key==='Escape') sair(); }
   function gravar(fechada){
     adicionar();   // nome digitado que ficou sem apertar "+ Adicionar"
-    if(fechada && !sel.length){ $('eqp-erro').textContent='Para fechar a equipe, escolha pelo menos um nome.'; return; }
+    if(fechada && !sel.length){ $('eqp-erro').textContent='Para conferir a equipe, escolha pelo menos um nome.'; return; }
     sair(); _eqpSalvar(ct?ct.id:null, _eqpOrdenar(sel), fechada);
   }
   f.addEventListener('click', e=>{
@@ -12139,12 +12166,12 @@ function abrirEquipe(ctId){
 function _eqpSalvar(ctId, nomes, fechada){
   if(ctId){
     const contrs=getContrs(), ct=contrs.find(c=>c.id===ctId); if(!ct) return;
-    const antes=JSON.stringify([ct.equipe_nomes||[], !!ct.equipe_escalada]);
-    ct.equipe_nomes=nomes; ct.equipe_escalada=fechada;
+    const antes=JSON.stringify([ct.equipe_nomes||[], !!ct.equipe_conferida]);
+    ct.equipe_nomes=nomes; ct.equipe_conferida=fechada; ct.equipe_escalada=fechada;
     if(antes!==JSON.stringify([nomes,fechada])){
       ct.atualizadoEm=new Date().toISOString();
       ct.historico=[...(ct.historico||[]), {data:ct.atualizadoEm, por:getUsuarioAtual()||'—',
-        texto:(fechada?'Equipe fechada: ':'Equipe em aberto: ')+(nomes.join(', ')||'sem nomes')}];
+        texto:(fechada?'Equipe conferida (quem trabalhou): ':'Equipe (ainda não conferida): ')+(nomes.join(', ')||'sem nomes')}];
       saveContrs(contrs);
     }
     if(contrAtualId===ctId){
@@ -12158,10 +12185,13 @@ function _eqpSalvar(ctId, nomes, fechada){
 function renderEquipeForm(){
   const el=document.getElementById('c-equipe'); if(!el) return;
   const {nomes,fechada}=equipeForm;
-  const n=nomes.length;
-  el.innerHTML=`<div class="eqp-form-top"><b>Equipe do evento</b> <span class="ichip ${fechada?'ok':'cedo'}">${fechada?'equipe fechada':'equipe em aberto'}${n?' · '+n+' pessoa'+(n>1?'s':''):''}</span>
-    <button type="button" class="btn-sm" onclick="abrirEquipe(contrAtualId)">${n?'Mudar a equipe':'Colocar os nomes'}</button></div>
-    <div class="eqp-form-nomes">${n?_eqpTxt(_eqpOrdenar(nomes).join(', ')):(fechada?'Equipe fechada, mas ainda sem os nomes.':'Ninguém escalado ainda.')}</div>`;
+  const n=nomes.length, qt=n?' · '+n+' pessoa'+(n>1?'s':''):'';
+  const passou=_eqpPassou({ev_data:gv('cev_data'), datas_extras:[...datasExtrasContrato]});
+  const [cls,txt]= fechada?['ok','equipe conferida'+qt] : passou?['falta','falta colocar quem trabalhou'+qt] : ['cedo','colocar depois do evento'+qt];
+  const btn= fechada?'Mudar a equipe' : passou?'Colocar quem trabalhou' : (n?'Mudar os nomes':'Adiantar nomes');
+  el.innerHTML=`<div class="eqp-form-top"><b>Equipe do evento</b> <span class="ichip ${cls}">${txt}</span>
+    <button type="button" class="btn-sm" onclick="abrirEquipe(contrAtualId)">${btn}</button></div>
+    <div class="eqp-form-nomes">${n?(fechada||passou?'':'Previsto: ')+_eqpTxt(_eqpOrdenar(nomes).join(', ')):(passou?'Passado o evento, coloque quem trabalhou para conferir com os pagamentos.':'Depois do evento, o sistema pede para colocar quem trabalhou.')}</div>`;
 }
 function iniMarcarPreEvento(id){ marcarMsgPreEvento(id); renderInicio(); }
 function iniMarcarPosEvento(id, campo){ marcarMsgPosEvento(id, campo); renderInicio(); }
@@ -12367,10 +12397,10 @@ function renderInicioNovo(d){
     add(1, x, 'Convidados', `Pedir nº final de convidados · <b>${_esc(ct.nome||'cliente')}</b> · evento ${_iniQuando(x)}`,
       btnW('WhatsApp', `enviarConfirmarConvidados('${ct.id}')`, !!ct.fone)+btnOk(`marcarConfirmarConvidados('${ct.id}')`,'Marcar como enviado'), abrirCt(ct.id));
   });
-  prox.forEach(o=>{
-    const ct = ctPorOrcIdInicio[o.id]; if(!ct || ct.equipe_escalada) return;
-    const x = diasAte(o._dataEfetiva); if(x>7) return;
-    add(x<=3?0:1, x, 'Equipe', `Escalar a equipe · <b>${_esc(ct.nome||'evento')}</b> · evento ${_iniQuando(x)}${(ct.equipe_nomes||[]).length?' · já tem '+ct.equipe_nomes.length:''}`,
+  // Equipe: depois do evento, colocar quem trabalhou (15/12/2026)
+  contratosEquipePendente().forEach(({ct, ultima})=>{
+    const n = (ct.equipe_nomes||[]).length;
+    add(1, 40, 'Equipe', `Colocar quem trabalhou · <b>${_esc(ct.nome||'evento')}</b> · evento ${_iniQuando(diasAte(ultima))}${n?' · já tem '+n+' nome'+(n>1?'s':''):''}`,
       `<button class="btn-sm ini-btn-acao" onclick="event.stopPropagation();abrirEquipe('${ct.id}')">Colocar nomes</button>`, abrirCt(ct.id));
   });
   // Lembretes de emissão agendados: vencidos e dos próximos 2 dias
@@ -12448,7 +12478,8 @@ function renderInicioNovo(d){
         if(ct){
           chips.push(chip('ok','contrato','Contrato gerado'));
           const tot = totalCt(ct), pg = pagoCt(ct);
-          if(tot>0 && pg>=tot-0.009) chips.push(chip('ok','pago','Pago integral'));
+          if(ctSemPagamento(ct)) chips.push(chip('ok','sem cobrança','Evento sem pagamento (combinado com a Drica)'));
+          else if(tot>0 && pg>=tot-0.009) chips.push(chip('ok','pago','Pago integral'));
           else if(pg>0.009) chips.push(chip(conta(x<=2?'alerta':'falta'),'saldo '+_iniMoeda(tot-pg),`Pago ${_iniMoeda(pg)} de ${_iniMoeda(tot)}`, "abrirPainelInicio('saldo')"));
           else chips.push(chip(conta(x<=7?'alerta':'falta'),'sem pagamento','Nenhum pagamento registrado', "abrirPainelInicio('sem-pagamento')"));
           if(ct.msgConvidadosEnviada) chips.push(chip('ok','convidados','Número final de convidados já pedido'));
@@ -12458,8 +12489,8 @@ function renderInicioNovo(d){
           else if(x<=3) chips.push(chip(conta('alerta'),'confirmação','Confirmar com o cliente se mudou algo', `enviarWhatsAppConfirmacaoPreEvento('${ct.id}')`));
           else chips.push(chip('cedo','confirmação','Confirmar 3 dias antes'));
           const eqN = (ct.equipe_nomes||[]).length, eqAbrir = `abrirEquipe('${ct.id}')`;
-          if(ct.equipe_escalada) chips.push(chip('ok', eqN?`equipe · ${eqN}`:'equipe · pôr nomes', eqN?'Equipe fechada: clique para ver ou mudar':'Clique para colocar os nomes da equipe', eqAbrir));
-          else chips.push(chip(conta(x<=3?'alerta':x<=7?'falta':'cedo'), eqN?`equipe · ${eqN}`:'equipe','Clique para colocar os nomes e fechar a equipe', eqAbrir));
+          if(eqN) chips.push(chip('ok', `equipe · ${eqN}`, 'Nomes previstos (depois do evento, confirmar quem trabalhou): clique para ver ou mudar', eqAbrir));
+          else chips.push(chip('cedo', 'equipe depois', 'A equipe é colocada depois do evento, com quem trabalhou. Se já souber, clique para adiantar.', eqAbrir));
         } else {
           chips.push(chip(conta('falta'),'pré-reserva','Ainda não tem contrato'));
         }
@@ -12629,7 +12660,7 @@ async function renderInicio(){
   // Cobrar saldo antes do evento: contratos com evento em até 2 dias e ainda
   // com valor pendente — pra não deixar de mandar mensagem cobrando a tempo.
   const cobranca = contrs.filter(ct=>{
-    if(!ct.ev_data || ['Encerrado','Cancelado'].includes(ct.status)) return false;
+    if(!ct.ev_data || ['Encerrado','Cancelado'].includes(ct.status) || ctSemPagamento(ct)) return false;
     const dEv = new Date(ct.ev_data+'T00:00:00');
     const dias = Math.ceil((dEv - hoje) / 86400000);
     if(dias<0 || dias>2) return false;
@@ -12661,7 +12692,7 @@ async function renderInicio(){
   // ativo que ainda não recebeu nada, não importa a data do evento. Serve
   // pra acompanhar de longe, não só em cima da hora.
   const semPagamento = contrs.filter(ct=>{
-    if(ct.status==='Cancelado') return false;
+    if(ct.status==='Cancelado' || ctSemPagamento(ct)) return false;
     const totalContrato = parseMoedaBR(ct.valor_total);
     if(totalContrato<=0) return false;
     const totalPago = totalPagoContrato(ct.pagamentos, ct);
@@ -12691,7 +12722,7 @@ async function renderInicio(){
   // que pagou o sinal mas ainda deve o saldo ficava invisível até faltarem só
   // 2 dias pro evento — tarde demais pra cobrar com calma.
   const saldoParcialLonge = contrs.filter(ct=>{
-    if(!['Ativo','Encerrado'].includes(ct.status)) return false;
+    if(!['Ativo','Encerrado'].includes(ct.status) || ctSemPagamento(ct)) return false;
     const totalContrato = parseMoedaBR(ct.valor_total);
     if(totalContrato<=0) return false;
     const totalPago = totalPagoContrato(ct.pagamentos, ct);
@@ -12725,6 +12756,7 @@ async function renderInicio(){
   // vencidos e os que chegam nos próximos 2 dias, até serem marcados como cobrados.
   const lembretes = [];
   contrs.forEach(ct=>{
+    if(ctSemPagamento(ct)) return;
     (ct.lembretes_cobranca||[]).forEach(l=>{
       if(l.feito || !l.data) return;
       const dL = new Date(l.data+'T00:00:00');
@@ -12813,7 +12845,7 @@ function duplicarContrato(id){
     nome:(ct.nome||'')+' (cópia)', num:'', data_ass:'', orc_id:'',
     pagamentos:[], lembretes_cobranca:[], lembretes_nf:[], historico:[],
     nf_emitida:false, nf_numero:'', nf_data:'', nf_valor:'', nf_obs:'',
-    equipe_escalada:false, equipe_nomes:[],
+    equipe_escalada:false, equipe_conferida:false, equipe_nomes:[],
     status:'Ativo'
   };
   preencherFormContrato(copia);
@@ -12899,6 +12931,7 @@ function limparContrato(){
   sv('ct_c59',0);sv('ct_val_c59','');sv('ct_tot_c59','');
   sv('ct_staff',0);sv('ct_val_staff','');sv('ct_tot_staff','');taxasAdicionaisContrato=[];renderTaxasAdicionaisContrato();
   { const ce=document.getElementById('c_cobrar_entrada'); if(ce) ce.checked=true; }
+  { const sp=document.getElementById('c_sem_pagamento'); if(sp) sp.checked=false; const fp=document.getElementById('cforma_pgto'); if(fp) delete fp.dataset.antes; _aplicarSemPagamentoForm(); }
   sv('cforma_pgto',FORMA_PGTO_PADROES.buffet_com);
   sv('cservicos','Material para uso da cozinha e manuseio de alimentos\nGarçonetes e garçons, conforme o número de convidados, chef e Auxiliar de cozinha\nChegamos com antecedência para montagem e preparação dos pratos');
   document.querySelector('input[name="cstatus"][value="Ativo"]').checked=true;
@@ -12933,6 +12966,7 @@ function preencherFormContrato(ct){
   }
   { const ce=document.getElementById('c_cobrar_entrada'); if(ce) ce.checked = !ct.sem_entrada; }
   sv('cvalor_total',ct.valor_total);sv('cvalor_ext',ct.valor_ext);sv('cforma_pgto',ct.forma_pgto);
+  { const sp=document.getElementById('c_sem_pagamento'); if(sp) sp.checked=!!ct.sem_pagamento; const fp=document.getElementById('cforma_pgto'); if(fp) delete fp.dataset.antes; _aplicarSemPagamentoForm(); }
   sv('ct_adultos',ct.t_adultos||0);sv('ct_val_adulto',ct.tv_adulto||'');
   sv('ct_c59',ct.t_c59||0);sv('ct_val_c59',ct.tv_c59||'');
   sv('ct_staff',ct.t_staff||0);sv('ct_val_staff',ct.tv_staff||'');
@@ -12953,7 +12987,7 @@ function preencherFormContrato(ct){
   lembretesCobranca=[...(ct.lembretes_cobranca||[])];renderLembretesCobranca();lembretesNF=[...(ct.lembretes_nf||[])];renderLembretesNF();
   datasExtrasContrato=[...(ct.datas_extras||[])];renderDatasExtrasContrato();
   document.getElementById('cnf_emitida').checked=!!ct.nf_emitida;
-  equipeForm={nomes:[...(ct.equipe_nomes||[])],fechada:!!ct.equipe_escalada}; renderEquipeForm();
+  equipeForm={nomes:[...(ct.equipe_nomes||[])],fechada:!!ct.equipe_conferida}; renderEquipeForm();
   document.getElementById('cnf_dados').style.display=ct.nf_emitida?'block':'none';
   sv('cnf_numero',ct.nf_numero||'');sv('cnf_data',ct.nf_data||'');sv('cnf_valor',ct.nf_valor||'');sv('cnf_obs',ct.nf_obs||'');
   if(ct.status){const el=document.querySelector(`input[name="cstatus"][value="${ct.status}"]`);if(el)el.checked=true;}
@@ -13016,6 +13050,29 @@ const FORMA_PGTO_PADROES = {
   casinha_com: '30% no ato da assinatura do contrato, para reserva da data, e o restante até a data do evento',
   casinha_sem: 'integralmente até a data do evento'
 };
+// SEM PAGAMENTO (15/12/2026) — pedido da Manu: alguns eventos (ex.: Vectra) são
+// feitos sem pagamento, por negociação com a Drica. O contrato fica no sistema
+// (menu, data, equipe...), mas não aparece como saldo a cobrar, "sem pagamento",
+// cobrança, lembrete nem Previsão de caixa. Campo no contrato: sem_pagamento.
+const FORMA_PGTO_SEM = 'Sem pagamento';
+function ctSemPagamento(ct){ return !!(ct && ct.sem_pagamento); }
+function semPagamentoMarcado(){ return !!document.getElementById('c_sem_pagamento')?.checked; }
+function _aplicarSemPagamentoForm(){
+  const ce = document.getElementById('c_cobrar_entrada');
+  if(ce) ce.disabled = semPagamentoMarcado();
+}
+function onSemPagamentoChange(){
+  const sem = semPagamentoMarcado();
+  const fp = document.getElementById('cforma_pgto');
+  if(fp){
+    const atual = fp.value.trim();
+    if(sem){ if(atual && atual!==FORMA_PGTO_SEM) fp.dataset.antes = atual; fp.value = FORMA_PGTO_SEM; }
+    else if(!atual || atual===FORMA_PGTO_SEM){ fp.value = fp.dataset.antes || formaPgtoPadrao(ehCasinhaDecaContrato(), cobrarEntradaContrato()); delete fp.dataset.antes; }
+  }
+  _aplicarSemPagamentoForm();
+  renderPagamentosContrato();
+  renderContrPreview();
+}
 function formaPgtoPadrao(ehCasinha, comEntrada){
   return FORMA_PGTO_PADROES[(ehCasinha?'casinha':'buffet')+'_'+(comEntrada?'com':'sem')];
 }
@@ -13335,7 +13392,9 @@ function renderPagamentosContrato(){
   const totalContrato = parseMoedaBR(gv('cvalor_total'));
   const totalPago = totalPagoContrato(pagamentosContrato, null);
   const falta = totalContrato - totalPago;
-  if(totalContrato<=0){
+  if(semPagamentoMarcado()){
+    resumoEl.innerHTML = `<span style="color:#2E7D32">Evento sem pagamento · nada a cobrar${totalPago>0.009?' · recebido R$ '+fmtN(totalPago):''}</span>`;
+  } else if(totalContrato<=0){
     resumoEl.textContent = '';
   } else if(totalPago<=0.009 && pagamentosContrato.some(p=>p.tipo==='devolucao')){
     const devolvido = pagamentosContrato.filter(p=>p.tipo==='devolucao').reduce((s,p)=>s+Math.abs(Number(p.valor)||0),0);
@@ -14128,7 +14187,7 @@ async function salvarContrato(){
     local:gv('cev_local'),conv:gv('cev_conv'),
     assessora_nome:gv('cev_assessora_nome'),assessora_fone:gv('cev_assessora_fone'),
     menu:gv('cmenu'),servicos:gv('cservicos'),
-    valor_total:gv('cvalor_total'),valor_ext:gv('cvalor_ext'),forma_pgto:gv('cforma_pgto'),sem_entrada:!cobrarEntradaContrato(),
+    valor_total:gv('cvalor_total'),valor_ext:gv('cvalor_ext'),forma_pgto:gv('cforma_pgto'),sem_entrada:!cobrarEntradaContrato(),sem_pagamento:semPagamentoMarcado(),
     t_adultos:gv('ct_adultos'),tv_adulto:gv('ct_val_adulto'),
     t_c59:gv('ct_c59'),tv_c59:gv('ct_val_c59'),
     t_staff:gv('ct_staff'),tv_staff:gv('ct_val_staff'),taxas_adicionais:[...taxasAdicionaisContrato],
@@ -14144,7 +14203,7 @@ async function salvarContrato(){
     saldo_pago: totalPagoContrato(pagamentosContrato,null) >= (parseMoedaBR(gv('cvalor_total'))-0.009),
     nf_emitida:document.getElementById('cnf_emitida')?.checked||false,
     // Equipe: em contrato já salvo, quem grava é a janela "Equipe do evento" (na hora)
-    ...(contrAtualId ? {} : {equipe_escalada:equipeForm.fechada, equipe_nomes:[...equipeForm.nomes]}),
+    ...(contrAtualId ? {} : {equipe_escalada:equipeForm.fechada, equipe_conferida:equipeForm.fechada, equipe_nomes:[...equipeForm.nomes]}),
     nf_numero:gv('cnf_numero'), nf_data:gv('cnf_data'), nf_valor:gv('cnf_valor'), nf_obs:gv('cnf_obs'),
     pix:getPix(),criancas:[...criancasArr]
   };
@@ -14175,6 +14234,9 @@ async function salvarContrato(){
       novasEntradasHist.push({data:agoraHist, por:quemHist, texto:`Nota fiscal marcada como emitida${ct.nf_numero?' (nº '+ct.nf_numero+')':''}`});
     } else if(ctAnterior.nf_emitida && !ct.nf_emitida){
       novasEntradasHist.push({data:agoraHist, por:quemHist, texto:'Nota fiscal desmarcada como emitida'});
+    }
+    if(!!ctAnterior.sem_pagamento !== !!ct.sem_pagamento){
+      novasEntradasHist.push({data:agoraHist, por:quemHist, texto: ct.sem_pagamento ? 'Marcado como evento sem pagamento' : 'Desmarcado "sem pagamento": volta a cobrar'});
     }
     const valorAntesHist = parseMoedaBR(ctAnterior.valor_total);
     const valorAgoraHist = parseMoedaBR(ct.valor_total);
@@ -16108,7 +16170,7 @@ async function sincronizarTodosLembretesGcal(){
   if(GCAL_SEM_CONTAS){ await gcalApagarContasDoGoogle(); return; }
   for(const ct of getContrs()){
     for(const l of (ct.lembretes_cobranca||[])){
-      if(!l.feito) await sincronizarLembreteCobrancaGcal(l, ct.nome||'Cliente');
+      if(!l.feito && !ctSemPagamento(ct)) await sincronizarLembreteCobrancaGcal(l, ct.nome||'Cliente');
     }
   }
 }
