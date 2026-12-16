@@ -2577,6 +2577,14 @@ div.cx-kpi{cursor:default}
 .mg-pf-bt{display:flex;gap:6px;flex-wrap:wrap}
 .mg-aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9500;background:#2E3A1F;color:#F4EBD8;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13px;max-width:92vw;transition:opacity .6s}
 .mg-aviso.sai{opacity:0}
+.mg-emdia{margin-top:12px;padding:10px 14px;border-radius:12px;background:#EEF7EF;border:1px solid #C8E3CA;color:#2E5E30;font-size:12.5px}
+.mg-antigos{margin-top:8px;border:1px solid var(--borda);border-radius:12px;padding:9px 14px;background:rgba(0,0,0,.02)}
+.mg-antigos summary{cursor:pointer;font-weight:700;font-size:12.5px}
+.mg-antigos summary small{font-weight:400;color:var(--leve)}
+.mg-antigos .mg-pf-item{border-top:1px solid var(--borda)}
+.mg-criterio{background:#FFFBEF;border:1px solid #F0DFA6;border-radius:8px;padding:8px 10px}
+.mg-nota-enc{font-size:10px;color:var(--leve);margin-top:4px;line-height:1.3}
+.mg-badge.ok{background:#4CAF50}
 .mg-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#D32F2F;color:#fff;font-size:10px;font-weight:700;margin-left:5px}
 .mg-olho-topo{display:inline-flex;align-items:center;gap:6px;font:600 11.5px/1 inherit;font-family:inherit;color:inherit;background:transparent;border:1px solid var(--borda);border-radius:99px;padding:6px 11px;cursor:pointer;margin-left:8px;white-space:nowrap}
 .mg-olho-topo svg{width:15px;height:15px}
@@ -2967,7 +2975,7 @@ div.cx-kpi{cursor:default}
         <div class="sh open" data-sec="orc_convidados" onclick="tog(this)"><h3><span class="sh-num">3</span>Convidados e Valor Base</h3><span class="arr">▼</span></div>
         <div class="sb open">
           <div class="conv-grid">
-            <div class="conv-item"><div class="conv-label">Adultos</div><input type="number" id="n_adultos" value="0" min="0" oninput="onConvChange();calcLoucas()"><div class="conv-sub">acima de 9 anos</div></div>
+            <div class="conv-item"><div class="conv-label">Adultos</div><input type="number" id="n_adultos" value="0" min="0" oninput="onConvChange();calcLoucas()"><div class="conv-sub">a partir de 10 anos</div></div>
             <div class="conv-item"><div class="conv-label">Crianças 5–9</div><input type="number" id="n_c59" value="0" min="0" oninput="calcTotal()"><div class="conv-sub">pagam %</div></div>
             <div class="conv-item"><div class="conv-label">Crianças 0–4</div><input type="number" id="n_c04" value="0" min="0" oninput="calcTotal()"><div class="conv-sub">grátis</div></div>
             <div class="conv-item"><div class="conv-label">Staff</div><input type="number" id="n_staff" value="0" min="0" oninput="calcTotal()"><div class="conv-sub">pagam %</div></div>
@@ -6052,7 +6060,7 @@ function gerarProximoNumeroOrc(){
   return String(maiorNum+1).padStart(3,'0') + '/' + anoAtual;
 }
 
-function novoOrc(){orcAtualId=null;limparForm();sv('num_orc',gerarProximoNumeroOrc());renderCardapio();renderServicos();renderAdicionais();renderLoucas();renderSaudavel();calcMDO();atualizar();irForm();}
+function novoOrc(){_mgOrcSujo=false;orcAtualId=null;limparForm();sv('num_orc',gerarProximoNumeroOrc());renderCardapio();renderServicos();renderAdicionais();renderLoucas();renderSaudavel();calcMDO();atualizar();irForm();}
 
 // Abre o WhatsApp Web/App com uma mensagem pronta para o cliente do orçamento.
 // Não anexa o PDF automaticamente (o WhatsApp não permite isso via link) —
@@ -6119,6 +6127,7 @@ function atualizarPainelFinanceiro(contrs){
 
   const finMes=document.getElementById('fin-mes'), fin30=document.getElementById('fin-30d'), finEv=document.getElementById('fin-eventos30'), finAno=document.getElementById('fin-ano');
   if(finMes) finMes.textContent='R$ '+fmtN(totalMes);
+  try{ gerNotaFaturamento(totalMes); }catch(e){}
   if(fin30) fin30.textContent='R$ '+fmtN(total30d);
   if(finEv) finEv.textContent=count30d;
   if(finAno) finAno.textContent='R$ '+fmtN(totalAno);
@@ -6414,7 +6423,7 @@ function duplicarOrc(id){
   const copia={...orc, nome:(orc.nome||'')+' (cópia)', status:'Rascunho', num:''};
   preencherForm(copia);calcTotal();calcCusto();calcMDO();atualizar();irForm();
 }
-function abrirOrc(id){
+function abrirOrc(id){_mgOrcSujo=false;
   const orc=getOrcs().find(o=>o.id===id);if(!orc)return;
   orcAtualId=id;limparForm();renderCardapio();renderServicos();renderAdicionais();renderLoucas();renderSaudavel();
   preencherForm(orc);calcTotal();calcCusto();calcMDO();atualizar();irForm();mostrarHistoricoCliente();
@@ -7461,6 +7470,7 @@ function editarRevisao(cat, idx){
 function atualizar(){
   try{ renderMargemEstimada(); }catch(e){}
   try{ renderLucroPrevisto(); }catch(e){ console.warn('Semáforo de preço:', e); }
+  try{ gerSyncTotalTopo(); }catch(e){}
   renderRevisaoMenu();
   renderOrdemSecoes();
   const nome=gv('cli_nome')||'—',fone=gv('cli_fone')||'—',email=gv('cli_email');
@@ -7538,7 +7548,7 @@ function atualizar(){
   const pstaffefetivo = (pstaff_manual_prev?parseP(pstaff_manual_prev):pp*0.5) * fatorPJ;
   const ppEfetivo = pp * fatorPJ; // já embute o acréscimo de PJ — nada de gap visível pro cliente
   if(pp>0 && getTipo()!=='Casinha da Deca'){
-    h+=`<div class="pv-it">R$ ${fmtN(ppEfetivo)} por pessoa adulta (acima de 10 anos)</div>`;
+    h+=`<div class="pv-it">R$ ${fmtN(ppEfetivo)} por pessoa adulta (a partir de 10 anos)</div>`;
     if(a>0)h+=`<div class="pv-it">${a} adulto(s) × R$ ${fmtN(ppEfetivo)} = R$ ${fmtN(a*ppEfetivo)}</div>`;
     if(c59>0)h+=`<div class="pv-it">Crianças 5–9 anos: R$ ${fmtN(pc59efetivo)} · ${c59} criança(s) = R$ ${fmtN(c59*pc59efetivo)}</div>`;
     if(c04>0)h+=`<div class="pv-it">Crianças 0–4 anos: não pagam · ${c04}</div>`;
@@ -7670,8 +7680,8 @@ function previewOrcModerna(){
   const linhas=[];
   if(pp>0 && ehCas){ const q=a||1; linhas.push([rotuloLinhaCasinhaOrc(),q>1?`${q} × R$ ${fmtN(ppE)}`:'1',`R$ ${fmtN(q*ppE)}`]); }
   else if(pp>0){
-    if(a>0) linhas.push(['Adultos (acima de 10 anos)',`${a} × R$ ${fmtN(ppE)}`,`R$ ${fmtN(a*ppE)}`]);
-    else linhas.push(['Valor por pessoa adulta (acima de 10 anos)','—',`R$ ${fmtN(ppE)}`]);
+    if(a>0) linhas.push(['Adultos (a partir de 10 anos)',`${a} × R$ ${fmtN(ppE)}`,`R$ ${fmtN(a*ppE)}`]);
+    else linhas.push(['Valor por pessoa adulta (a partir de 10 anos)','—',`R$ ${fmtN(ppE)}`]);
     if(c59>0) linhas.push(['Crianças de 5 a 9 anos',`${c59} × R$ ${fmtN(pc59E)}`,`R$ ${fmtN(c59*pc59E)}`]);
     if(c04>0) linhas.push(['Crianças de 0 a 4 anos',String(c04),'Cortesia']);
     if(stf>0) linhas.push(['Staff (fotógrafo, músico e outros)',`${stf} × R$ ${fmtN(pstfE)}`,`R$ ${fmtN(stf*pstfE)}`]);
@@ -7850,6 +7860,7 @@ function salvarOrc(){
   if(orcAtualId){const idx=orcs.findIndex(o=>o.id===orcAtualId);if(idx>=0)orcs[idx]=orc;else orcs.push(orc);}
   else{orcAtualId=orc.id;orcs.push(orc);}
   saveOrcs(orcs);
+  _mgOrcSujo=false;
 
   const btn=document.querySelector('.btn-salvar');
   btn.textContent='✓ Salvo!';btn.style.background='#4ADE80';btn.style.color='#1C1C1A';
@@ -9052,8 +9063,8 @@ async function gerarPDFOrcamentoModerno(opts){
     const q=a||1;
     linhas.push([rotuloLinhaCasinhaOrc(),q>1?`${q} × R$ ${fmtN(ppE)}`:'1',`R$ ${fmtN(q*ppE)}`]);
   } else if(pp>0){
-    if(a>0) linhas.push(['Adultos (acima de 10 anos)',`${a} × R$ ${fmtN(ppE)}`,`R$ ${fmtN(a*ppE)}`]);
-    else linhas.push(['Valor por pessoa adulta (acima de 10 anos)','—',`R$ ${fmtN(ppE)}`]);
+    if(a>0) linhas.push(['Adultos (a partir de 10 anos)',`${a} × R$ ${fmtN(ppE)}`,`R$ ${fmtN(a*ppE)}`]);
+    else linhas.push(['Valor por pessoa adulta (a partir de 10 anos)','—',`R$ ${fmtN(ppE)}`]);
     if(c59>0) linhas.push(['Crianças de 5 a 9 anos',`${c59} × R$ ${fmtN(pc59E)}`,`R$ ${fmtN(c59*pc59E)}`]);
     if(c04>0) linhas.push(['Crianças de 0 a 4 anos',String(c04),'Cortesia']);
     if(stf>0) linhas.push(['Staff (fotógrafo, músico e outros)',`${stf} × R$ ${fmtN(pstfE)}`,`R$ ${fmtN(stf*pstfE)}`]);
@@ -9317,8 +9328,8 @@ async function gerarWordOrcamento(){
   const linhas=[];
   if(pp>0 && ehCas){ const q=a||1; linhas.push([rotuloLinhaCasinhaOrc(),q>1?`${q} × R$ ${fmtN(ppE)}`:'1',`R$ ${fmtN(q*ppE)}`]); }
   else if(pp>0){
-    if(a>0) linhas.push(['Adultos (acima de 10 anos)',`${a} × R$ ${fmtN(ppE)}`,`R$ ${fmtN(a*ppE)}`]);
-    else linhas.push(['Valor por pessoa adulta (acima de 10 anos)','—',`R$ ${fmtN(ppE)}`]);
+    if(a>0) linhas.push(['Adultos (a partir de 10 anos)',`${a} × R$ ${fmtN(ppE)}`,`R$ ${fmtN(a*ppE)}`]);
+    else linhas.push(['Valor por pessoa adulta (a partir de 10 anos)','—',`R$ ${fmtN(ppE)}`]);
     if(c59>0) linhas.push(['Crianças de 5 a 9 anos',`${c59} × R$ ${fmtN(pc59E)}`,`R$ ${fmtN(c59*pc59E)}`]);
     if(c04>0) linhas.push(['Crianças de 0 a 4 anos',String(c04),'Cortesia']);
     if(stf>0) linhas.push(['Staff (fotógrafo, músico e outros)',`${stf} × R$ ${fmtN(pstfE)}`,`R$ ${fmtN(stf*pstfE)}`]);
@@ -9778,7 +9789,7 @@ function renderAgenda(){
   const prox=orcs.filter(o=>o.data&&new Date(o.data+'T12:00:00')>=hoje&&o.status!=='Cancelado').sort((a,b)=>a.data.localeCompare(b.data)).slice(0,8);
   let prHtml='';
   if(!prox.length){prHtml='<div style="font-size:11px;color:var(--leve);font-style:italic;text-align:center;padding:16px 0">Nenhum evento futuro</div>';}
-  else{prox.forEach(o=>{const d=new Date(o.data+'T12:00:00');const df=Math.floor((d-hoje)/86400000);const lbl=df===0?'Hoje':df===1?'Amanhã':`Em ${df} dias`;prHtml+=`<div class="prox-item" onclick="abrirOrc('${o.id}');irForm()"><div class="prox-data">${fmtD(o.data)} · <span style="color:var(--verde)">${lbl}</span></div><div class="prox-nome">${o.nome||'Sem nome'}</div><div class="prox-det">${tipoExibicao(o.tipo)||'—'} · ${o.local||'—'}</div><div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap"><span class="badge ${badgeCls(o.status)}">${o.status}</span>${o.pre_reservado?' <span class="badge b-pre">Pré-reserva</span>':''}${o.total?` <span style="font-size:10px;font-weight:700;color:var(--verde);margin-left:5px">R$ ${fmtN(o.total)}</span>`:''}</div></div>`;});}
+  else{prox.forEach(o=>{const d=new Date(o.data+'T12:00:00');const df=Math.floor((d-hoje)/86400000);const lbl=df===0?'Hoje':df===1?'Amanhã':`Em ${df} dias`;prHtml+=`<div class="prox-item" onclick="abrirOrc('${o.id}');irForm()"><div class="prox-data">${fmtD(o.data)} · <span style="color:var(--verde)">${lbl}</span></div><div class="prox-nome">${o.nome||'Sem nome'}</div><div class="prox-det">${tipoExibicao(o.tipo)||'—'} · ${o.local||'—'}</div><div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap"><span class="badge ${badgeCls(o.status)}">${o.status}</span>${o.pre_reservado?' <span class="badge b-pre">Pré-reserva</span>':''}${gerValorOrcOuContrato(o)?` <span style="font-size:10px;font-weight:700;color:var(--verde);margin-left:5px">R$ ${fmtN(gerValorOrcOuContrato(o))}</span>`:''}</div></div>`;});}
   document.getElementById('prox-lista').innerHTML=prHtml;
 }
 
@@ -10196,7 +10207,7 @@ function finRenderTotais(contas, mes){
   // Despesas dos eventos (09/12/2026): soma as despesas lançadas em "Lucro por evento"
   // dos contratos cujo EVENTO cai neste mês (compras, equipe etc. vindas do GestãoClick).
   // Entram em "Todos" e "PJ"; no filtro "PF" ficam fora (são despesas da empresa).
-  let despEventos = 0, qtdEventos = 0, eventosSemDesp = 0;
+  let despEventos = 0, qtdEventos = 0, eventosSemDesp = 0, encDespCx = 0;
   if(finFiltro!=='PF'){
     try{
       const hojeISO = new Date().toISOString().slice(0,10);
@@ -10204,7 +10215,7 @@ function finRenderTotais(contas, mes){
         const lista = getDespesasEvento(c.id);
         // Impostos (DAS) aparecem no Lucro por evento, mas não somam aqui: o DAS já entra em "Contas do mês"
         const v = lista.filter(d=>d.categoria!=='Impostos').reduce((s,d)=>s+(Number(d.valor)||0),0);
-        if(!c.encomenda) qtdEventos++;   // encomenda não é evento (16/12/2026)
+        if(!c.encomenda) qtdEventos++; else encDespCx += v;   // encomenda não é evento (16/12/2026)
         despEventos += v;
         // Casinha da Deca nem sempre tem despesa: não conta como "sem despesa" (pedido da Drica, 09/12/2026)
         const ehCasinha = /casinha/i.test(c.tipo||'');
@@ -10225,7 +10236,7 @@ function finRenderTotais(contas, mes){
       <div class="cx-kpi-sub">pago R$ ${finFmt(pago)} · ${pagas.length} de ${listaFiltrada.length} contas</div></button>
     <button type="button" class="resumo-card cx-kpi ${vencidas.length?'alerta':(pendente>0.009?'falta':'zero')}" onclick="finSetAba('contas')"><div class="rl">Falta pagar</div><div class="rn">R$ ${finFmt(pendente)}</div><div class="cx-kpi-sub">${vencidas.length?`<b>${vencidas.length} vencida${vencidas.length>1?'s':''}</b> · `:''}${listaFiltrada.length-pagas.length} em aberto</div></button>
     <button type="button" class="resumo-card cx-kpi falta" onclick="finSetAba('receitas')"><div class="rl">A receber dos contratos</div><div class="rn">R$ ${finFmt(aReceber)}</div><div class="cx-kpi-sub">todos os contratos ativos · ver ▸</div></button>
-    <button type="button" class="resumo-card cx-kpi${eventosSemDesp?' alerta':''}" onclick="finAbrirLucroEventos()" title="Compras, equipe e demais despesas dos eventos com data neste mês"><div class="rl">Despesas dos eventos</div><div class="rn">R$ ${finFmt(despEventos)}</div><div class="cx-kpi-sub">${finFiltro==='PF'?'não entra no filtro PF':`${qtdEventos} evento${qtdEventos!==1?'s':''} no mês${eventosSemDesp?` · <b>${eventosSemDesp} sem despesa</b>`:''} · ver ▸`}</div></button>
+    <button type="button" class="resumo-card cx-kpi${eventosSemDesp?' alerta':''}" onclick="finAbrirLucroEventos()" title="Compras, equipe e demais despesas dos eventos com data neste mês"><div class="rl">Despesas dos eventos</div><div class="rn">R$ ${finFmt(despEventos)}</div><div class="cx-kpi-sub">${finFiltro==='PF'?'não entra no filtro PF':`${qtdEventos} evento${qtdEventos!==1?'s':''} no mês${eventosSemDesp?` · <b>${eventosSemDesp} sem despesa</b>`:''}${encDespCx?` · inclui R$ ${finFmt(encDespCx)} de encomenda`:''} · ver ▸`}</div></button>
     <div class="resumo-card cx-kpi kpi-saldo${saldo<0?' kpi-negativo':''}"><div class="rl">Caixa do mês</div><div class="rn">R$ ${finFmt(saldo)}</div><div class="cx-kpi-sub">entrou − contas − eventos · caixa não é lucro</div></div>
   `;
   const nC = document.getElementById('cx-n-contas'); if(nC) nC.textContent = vencidas.length ? vencidas.length+' vencida'+(vencidas.length>1?'s':'') : '';
@@ -12609,7 +12620,7 @@ function renderLucroPrevisto(){
   const receita = parseMoedaBR((document.getElementById('total_geral')?.textContent||'').replace('R$',''));
   if(!tipo){ el.innerHTML = `<div class="mg-sem neutro"><div class="mg-sem-top"><span>🚦 Semáforo de preço</span></div><div class="mg-sem-txt">Escolha o <b>tipo de evento</b> para ver o preço usual e a margem estimada.</div><div class="mg-sem-nota">Só aparece aqui, não vai para o cliente.</div></div>`; return; }
   if(_gerEhCasinha({tipo})){ el.innerHTML = `<div class="mg-sem neutro"><div class="mg-sem-top"><span>🚦 Semáforo de preço</span></div><div class="mg-sem-nota">A Casinha da Deca tem preço próprio e não usa o semáforo.</div></div>`; return; }
-  if(!pessoas || !receita){ el.innerHTML = gerReferenciaTipoHtml(tipo, pessoas); return; }
+  if(!pessoas || !receita){ el.innerHTML = gerReferenciaTipoHtml(tipo, pessoas, parseP(gv('preco_pp'))||0); return; }
   const e = gerEstimar({tipo, pessoas, receita});
   if(!e){ el.innerHTML=''; return; }
   const ico = {verde:'🟢', amarelo:'🟡', vermelho:'🔴'}[e.cor] || '⚪';
@@ -12631,7 +12642,7 @@ function renderLucroPrevisto(){
   </div>`;
 }
 // referência do tipo, antes de preencher convidados e preço
-function gerReferenciaTipoHtml(tipo, pessoas){
+function gerReferenciaTipoHtml(tipo, pessoas, pp){
   const h = gerBaseHistorica();
   const nomeT = tipoExibicao(tipo).toLowerCase();
   const sT = _gerStats(h.filter(n=>n.ct.tipo===tipo)), sG = _gerStats(h.filter(n=>!_gerEhCasinha(n.ct)));
@@ -12643,7 +12654,7 @@ function gerReferenciaTipoHtml(tipo, pessoas){
     <div class="mg-sem-l"><span>Preço usual por pessoa</span><b>${_gerR(s.precoPP)}</b></div>
     <div class="mg-sem-l"><span>Custo estimado por pessoa</span><b>${_gerR(s.custoPP)}</b></div>
     <div class="mg-sem-l"><span>Preço mínimo sugerido (margem ${gerCfg.alvo}%)</span><b>${_gerR(min)}</b></div>
-    <div class="mg-sem-txt">Preencha ${pessoas?'o preço':'o nº de convidados e o preço'} para o semáforo acender.</div>
+    <div class="mg-sem-txt">${pessoas ? 'Preencha o <b>preço por pessoa</b> para o semáforo acender.' : pp ? `Preencha o <b>nº de convidados</b> para o semáforo acender (o preço já está em ${_gerR(pp)}/pessoa${pp<min?', abaixo do mínimo sugerido':''}).` : 'Preencha o <b>nº de convidados</b> e o <b>preço por pessoa</b> para o semáforo acender.'}</div>
     <div class="mg-sem-nota">${sT?`Mediana de ${sT.n} evento${sT.n>1?'s':''} de ${_esc(nomeT)} fechado${sT.n>1?'s':''} nos últimos 6 meses.${sT.n<3?' <b>Base pequena: sugestão com cautela.</b>':''}`:`Ainda não há ${_esc(nomeT)} fechado: valores da média geral (${sG.n} eventos).`} Evento pequeno costuma custar mais por pessoa.</div>
   </div>`;
 }
@@ -12658,6 +12669,21 @@ function gerEventosPendentes(){
     .map(n=>({...n, uteis: gerDiasUteisDesde(n.ultima), dias: _gerDiasDesde(n.ultima), sit: gerSituacao(n)}))
     .filter(n=>n.uteis>=1 || n.dias>=2)
     .sort((a,b)=>a.ultima.localeCompare(b.ultima));
+}
+function gerEventosAntigos(){
+  return gerEventosBase().filter(n=>n.passou && !n.fechada && !n.semCobranca && !n.encomenda && n.ultima<GER_DESDE)
+    .sort((a,b)=>a.ultima.localeCompare(b.ultima));
+}
+const GER_CRITERIO = `<b>Como funciona:</b> fica pendente todo evento que já aconteceu e ainda não foi fechado (despesas lançadas + pagamento final recebido + "Fechar evento"). Eventos a partir de 01/12/2026 aparecem no Início no 1º dia útil depois do evento (lembrete) e ficam urgentes no 2º dia útil. Os anteriores ficam em "eventos antigos". Ao fechar, ou ao encerrar sem despesas, o evento sai da lista.`;
+async function gerEncerrarSemDespesas(id){
+  const contrs = getContrs(), ct = contrs.find(c=>c.id===id); if(!ct) return;
+  if(!confirm(`Encerrar ${ct.nome||'este evento'} SEM despesas?\n\nUse quando o evento não teve custo ou as despesas não vão mais ser lançadas. Fica registrado quem encerrou e quando, e o evento sai das pendências (não entra na base de preços).`)) return;
+  const agora = new Date().toISOString(), quem = getUsuarioAtual()||'—';
+  ct.despesas_fechadas = true; ct.encerrado_sem_despesas = true; ct.despesas_fechadas_em = agora; ct.despesas_fechadas_por = quem; ct.atualizadoEm = agora;
+  ct.historico = [...(ct.historico||[]), {data:agora, por:quem, texto:'Evento encerrado sem despesas lançadas'}];
+  saveContrs(contrs);
+  _gerDepoisDeMudar();
+  _gerAviso(`✓ <b>${_esc(ct.nome||'Evento')}</b> encerrado sem despesas (por ${_esc(quem)}).`);
 }
 function _gerQuandoEvento(n){
   const d = new Date(n.ultima+'T12:00:00');
@@ -12684,7 +12710,8 @@ function gerAtualizarSelos(){
     const q = gerEventosPendentes().length;
     document.querySelector('#nav-financeiro .mg-badge')?.remove();
     const nav = document.getElementById('nav-inicio');
-    if(nav){ let b = nav.querySelector('.mg-badge'); if(q){ if(!b){ b=document.createElement('span'); b.className='mg-badge'; nav.appendChild(b); } b.textContent=q; b.title=q+' evento(s) sem fechamento'; } else if(b) b.remove(); }
+    if(nav){ let b = nav.querySelector('.mg-badge'); if(!b){ b=document.createElement('span'); nav.appendChild(b); }
+      b.className = 'mg-badge'+(q?'':' ok'); b.textContent = q ? q : '✓'; b.title = q ? q+' evento(s) sem fechamento' : 'Despesas em dia: nenhum evento aguardando fechamento'; }
   }catch(e){}
 }
 function gerAbrirDespesasEvento(id){
@@ -12700,7 +12727,7 @@ function gerFecharDespesas(id){ gerAbrirFechamento(id); }
 async function gerReabrirDespesas(id){
   const contrs = getContrs(), ct = contrs.find(c=>c.id===id); if(!ct) return;
   if(!confirm(`Reabrir o fechamento de ${ct.nome||'este evento'}? O lucro volta a ser provisório até fechar de novo.`)) return;
-  ct.despesas_fechadas = false; ct.atualizadoEm = new Date().toISOString();
+  ct.despesas_fechadas = false; delete ct.encerrado_sem_despesas; ct.atualizadoEm = new Date().toISOString();
   ct.historico = [...(ct.historico||[]), {data:ct.atualizadoEm, por:getUsuarioAtual()||'—', texto:'Fechamento do evento reaberto'}];
   saveContrs(contrs);
   _gerDepoisDeMudar();
@@ -12868,7 +12895,7 @@ function gerChipSituacao(n){
   if(n.semCobranca) return '<span class="ger-chip neutro">sem cobrança</span>';
   if(!n.passou) return '<span class="ger-chip neutro">ainda não aconteceu</span>';
   const s = gerSituacao(n);
-  if(s.cod==='fechada') return '<span class="ger-chip ok">✓ fechado</span>';
+  if(s.cod==='fechada') return n.ct.encerrado_sem_despesas ? '<span class="ger-chip ok">✓ encerrado sem despesas</span>' : '<span class="ger-chip ok">✓ fechado</span>';
   if(s.cod==='sem') return '<span class="ger-chip vermelho">sem despesas · provisório</span>';
   return `<span class="ger-chip amarelo" title="${_esc(s.txt)}">provisório</span>`;
 }
@@ -12898,11 +12925,11 @@ function eventoRowHtml(ct, base){
         ${n.encomenda ? `<div class="ger-fechar fechada"><span>Marcado como <b>encomenda</b> (não é evento): não pede despesas e fica fora das análises.</span><button class="btn-sm" onclick="gerMarcarEncomenda('${ct.id}', false)">Desmarcar</button></div>` : ''}
         ${n.passou && !n.semCobranca && !n.encomenda ? `<div class="ger-fechar ${sit.cod}">
           <span>${sit.cod==='fechada'
-            ? `✓ Evento fechado${ct.despesas_fechadas_por?' por '+_esc(ct.despesas_fechadas_por):''}${ct.despesas_fechadas_em?' em '+new Date(ct.despesas_fechadas_em).toLocaleDateString('pt-BR'):''}${n.legado&&!ct.despesas_fechadas?' (evento antigo, com despesas lançadas)':''}`
+            ? `✓ ${ct.encerrado_sem_despesas?'Encerrado sem despesas':'Evento fechado'}${ct.despesas_fechadas_por?' por '+_esc(ct.despesas_fechadas_por):''}${ct.despesas_fechadas_em?' em '+new Date(ct.despesas_fechadas_em).toLocaleDateString('pt-BR'):''}${n.legado&&!ct.despesas_fechadas?' (evento antigo, com despesas lançadas)':''}`
             : `Provisório: <b>${_esc(sit.txt)}</b>.`}</span>
           ${sit.cod==='fechada'
             ? (ct.despesas_fechadas?`<button class="btn-sm" onclick="gerReabrirDespesas('${ct.id}')">Reabrir</button>`:'')
-            : `<button class="btn-sm ger-btn-fechar" onclick="gerAbrirFechamento('${ct.id}')">Lançar despesas e fechar</button>`}
+            : `<span><button class="btn-sm" onclick="gerEncerrarSemDespesas('${ct.id}')">Encerrar sem despesas</button> <button class="btn-sm ger-btn-fechar" onclick="gerAbrirFechamento('${ct.id}')">Lançar despesas e fechar</button></span>`}
         </div>` : ''}
         ${n.encomenda?'':gerRaioXHtml(n, base)}
         <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0 8px">
@@ -12933,11 +12960,12 @@ function renderLucroEventos(){
   base._orc = {}; try{ getOrcs().forEach(o=>base._orc[o.id]=o); }catch(e){}
   const porId = {}; base.forEach(n=>porId[n.ct.id]=n);
   let eventos = getContrs().filter(c=>['Ativo','Encerrado'].includes(c.status)).sort((a,b)=>(b.ev_data||'').localeCompare(a.ev_data||''));
-  const pend = eventos.filter(c=>{ const n=porId[c.id]; return n && n.passou && !n.fechada && !n.semCobranca && !n.encomenda && n.ultima>=GER_DESDE; });
+  const pend = eventos.filter(c=>{ const n=porId[c.id]; return n && n.passou && !n.fechada && !n.semCobranca && !n.encomenda; });
   const baixo = eventos.filter(c=>{ const n=porId[c.id]; return n && n.passou && n.temDesp && !n.semCobranca && !n.encomenda && gerCor(n.margem)==='vermelho'; });
   if(gerFiltroLucro==='pendentes') eventos = pend; else if(gerFiltroLucro==='baixo') eventos = baixo;
   const chip = (k, t, q) => `<button type="button" class="ger-filtro${gerFiltroLucro===k?' on':''}" onclick="gerSetFiltroLucro('${k}')">${t}${q!==undefined?` <b>${q}</b>`:''}</button>`;
   el.innerHTML = `<div class="ger-filtros">${chip('todos','Todos')}${chip('pendentes','Falta fechar', pend.length)}${chip('baixo','Margem abaixo de '+gerCfg.amarelo+'%', baixo.length)}</div>
+    ${gerFiltroLucro==='pendentes'?`<div class="mg-fech-ajuda mg-criterio">${GER_CRITERIO}</div>`:''}
     <div class="mg-nota-topo">Despesas e margem sem o DAS (o imposto está nas contas fixas). ${_gerLegenda()}</div>` +
     (eventos.length ? eventos.map(c=>eventoRowHtml(c, base)).join('') : '<div class="empty" style="padding:16px"><div style="font-size:12px">Nenhum evento aqui.</div></div>');
 }
@@ -12995,7 +13023,7 @@ function renderResultados(){
     </div>
     ${M.futuros.length?`<div class="mg-prev ${M.lucroPrevisto<0?'neg':'pos'}"><div><b>Previsão para o fim do mês: ${_gerR(M.lucroPrevisto)}</b><small>${gerTextoPrevisao(M).replace(/<\/?b>/g,'')} A sobra prevista usa o custo dos eventos anteriores do mesmo tipo. É estimativa: o número certo aparece quando os eventos acontecerem e forem fechados.</small></div></div>`:''}
     <div class="mg-leitura"><b>Leitura do mês:</b> ${gerLeituraMes(M)}</div>
-    <div class="mg-caixa-lin">Caixa do mês (Livro-Caixa): <b>${_gerR(M.caixa.saldo)}</b> = entrou ${_gerR(M.caixa.entrou)} − contas ${_gerR(M.caixa.contas)} − despesas dos eventos ${_gerR(M.caixa.despEv)}. <i>Caixa positivo não é lucro:</i> entra sinal de evento futuro e saem contas pessoais (PF).</div>
+    <div class="mg-caixa-lin">Caixa do mês (Livro-Caixa): <b>${_gerR(M.caixa.saldo)}</b> = entrou ${_gerR(M.caixa.entrou)} − contas ${_gerR(M.caixa.contas)} − despesas dos eventos ${_gerR(M.caixa.despEv)}${(()=>{ const e=gerEncomendasMes(M.mesId); return e.desp?` (inclui ${_gerR(e.desp)} de despesas de encomenda, que não entram na sobra dos eventos)`:''; })()}. <i>Caixa positivo não é lucro:</i> entra sinal de evento futuro e saem contas pessoais (PF).</div>
   </section>`;
 
   // c) margem por evento
@@ -13051,7 +13079,7 @@ function renderResultados(){
   const ks = Object.keys(porMes).filter(k=>porMes[k]>0).sort().slice(-12);
   const max = Math.max(1, ...ks.map(k=>porMes[k]));
   const fat = ks.length ? `<section class="mg-bloco">
-    <div class="mg-bloco-topo"><h2 class="mg-h2">Faturamento por mês</h2><span class="mg-periodo">contratos pela data do evento · ${ks.length} mes${ks.length>1?'es':''} com dados</span></div>
+    <div class="mg-bloco-topo"><h2 class="mg-h2">Faturamento por mês</h2><span class="mg-periodo">contratos pela data do evento, sem encomendas · ${ks.length} mes${ks.length>1?'es':''} com dados</span></div>
     <div class="mg-barras">${ks.map(k=>`<div class="mg-barra${k===M.mesId?' atual':''}" title="${_gerNomeMes(k)}: ${_gerR(porMes[k])}"><b>${porMes[k]>=1000?Math.round(porMes[k]/1000)+' mil':Math.round(porMes[k])}</b><i style="height:${Math.round(porMes[k]/max*100)}%"></i><span>${GER_MES_CURTO[parseInt(k.slice(5))-1]}</span></div>`).join('')}</div>
   </section>` : '';
 
@@ -13080,7 +13108,8 @@ function gerRenderInicioEmpresa(){
       ${card('', 'Eventos realizados', `${M.realizados.length} <small>de ${M.eventos.length}</small>`, `${_gerR(M.recReal)} realizados · ${M.vendas.qtd} contrato${M.vendas.qtd!==1?'s':''} assinado${M.vendas.qtd!==1?'s':''} no mês`, 'irAgenda()')}
       ${card(T.urg?'neg':'', 'Precisa de atenção', String(T.total), T.total?`${T.urg?T.urg+' urgente'+(T.urg>1?'s':'')+' · ':''}${pend.length?pend.length+' evento'+(pend.length>1?'s':'')+' para fechar · ':''}veja abaixo`:'nada pendente', `document.getElementById('${pend.length?'ini-fechar':'inicio-tarefas'}')?.scrollIntoView({behavior:'smooth',block:'center'})`)}
     </div>
-    ${gerPrecisaFecharHtml(pend)}
+    ${pend.length ? gerPrecisaFecharHtml(pend) : `<div class="mg-emdia" id="ini-fechar">✓ <b>Despesas em dia</b> — nenhum evento aguardando fechamento. Se um evento acontecer no fim de semana, lembro na segunda e cobro na terça.</div>`}
+    ${gerAntigosHtml()}
   </div>`;
   gerAtualizarSelos();
 }
@@ -13090,6 +13119,7 @@ function gerPrecisaFecharHtml(pend){
   if(!pend.length) return '';
   return `<div class="mg-pf" id="ini-fechar">
     <div class="mg-pf-tit">⏰ Precisa fechar <span>(${pend.length} evento${pend.length>1?'s':''})</span><small>eventos que já aconteceram e ainda não foram fechados · o resultado do mês fica provisório até fechar</small></div>
+    <div class="mg-fech-ajuda">${GER_CRITERIO}</div>
     ${pend.map(n=>{
       const urg = n.uteis>=2 || n.dias>=4;
       const hd = `há ${n.dias} dia${n.dias>1?'s':''}`;
@@ -13100,6 +13130,14 @@ function gerPrecisaFecharHtml(pend){
       </div>`;
     }).join('')}
   </div>`;
+}
+function gerAntigosHtml(){
+  const l = gerEventosAntigos(); if(!l.length) return '';
+  return `<details class="mg-antigos"><summary>🗂 ${l.length} evento${l.length>1?'s':''} antigo${l.length>1?'s':''} sem despesas lançadas <small>(antes de ${fmtD(GER_DESDE)} · ver)</small></summary>
+    <div class="mg-fech-ajuda">Ficam como provisórios até lançar as despesas ou encerrar sem despesas.</div>
+    ${l.map(n=>`<div class="mg-pf-item"><div class="mg-pf-info"><b>${_esc(tipoExibicao(n.ct.tipo)||'Evento')} de ${fmtD(n.ultima)}</b> — ${_esc(n.ct.nome||'evento')}<small>há ${n.dias} dias · ${n.temDesp?'despesas lançadas, falta fechar':'sem despesas lançadas'}</small></div>
+      <div class="mg-pf-bt"><button type="button" class="btn-sm" onclick="gerAbrirFechamento('${n.ct.id}')">Lançar despesas</button><button type="button" class="btn-sm" onclick="gerEncerrarSemDespesas('${n.ct.id}')">Encerrar sem despesas</button></div></div>`).join('')}
+  </details>`;
 }
 // "Fechar evento ✓" direto do Início: confirma as despesas e confere o pagamento
 function gerFecharRapido(id){
@@ -13119,6 +13157,33 @@ function _gerAviso(txt){
   document.body.appendChild(d); setTimeout(()=>d.classList.add('sai'), 5200); setTimeout(()=>d.remove(), 6000);
 }
 
+// valor do evento: o do contrato, quando existe (o orçamento pode ter ficado com valor antigo)
+function gerValorOrcOuContrato(o){
+  const c = getContrs().find(c=>c.orc_id===o.id && c.status!=='Cancelado');
+  if(c && c.valor_total) return parseMoedaBR(c.valor_total);
+  return typeof o.total==='number' ? o.total : (parseMoedaBR(o.total)||0);
+}
+// encomendas do mês (ficam fora dos eventos; aparecem como nota quando entram num total)
+function gerEncomendasMes(mesId){
+  const l = getContrs().filter(c=>_gerAtivo(c) && c.encomenda && (c.ev_data||'').slice(0,7)===mesId);
+  return {qtd:l.length, valor:l.reduce((s,c)=>s+parseMoedaBR(c.valor_total),0),
+    desp:l.reduce((s,c)=>s+getDespesasEvento(c.id).filter(d=>d.categoria!=='Impostos').reduce((t,d)=>t+(Number(d.valor)||0),0),0)};
+}
+// Contratos → "Faturamento este mês": nota quando o total inclui encomenda
+function gerNotaFaturamento(totalMes){
+  const el = document.getElementById('fin-mes'); if(!el) return;
+  const card = el.closest('.resumo-card'); if(!card) return;
+  card.querySelector('.mg-nota-enc')?.remove();
+  const e = gerEncomendasMes(finMesId(new Date())); if(!e.qtd) return;
+  const d = document.createElement('div'); d.className='mg-nota-enc';
+  d.textContent = `inclui encomenda${e.qtd>1?'s':''} de R$ ${fmtN(e.valor)}, que não entra${e.qtd>1?'m':''} na contagem de eventos (R$ ${fmtN(totalMes-e.valor)})`;
+  card.appendChild(d);
+}
+function gerSyncTotalTopo(){
+  const b = document.querySelector('#ed-barra-orc .ed-total b'); const t = document.getElementById('total_geral')?.textContent;
+  if(b && t && b.textContent!==t) b.textContent = t;
+}
+
 // ---------- Agenda: "Este mês" com os mesmos números ----------
 function gerAgendaResumo(ano, mes){
   const el = document.getElementById('rs-conteudo'); if(!el) return;
@@ -13128,8 +13193,37 @@ function gerAgendaResumo(ano, mes){
   const l = (a,b,c) => `<div class="rs-linha"><span>${a}</span><span style="font-weight:600">${b}</span></div>${c?`<div class="mg-rs-def">${c}</div>`:''}`;
   el.innerHTML = l('Eventos no mês', M.eventos.length, `${M.realizados.length} realizado${M.realizados.length!==1?'s':''} · ${M.futuros.length} a realizar${M.futSem.length?` (${M.futCom.length} com cobrança, ${M.futSem.length} sem cobrança)`:''} · ${_gerR(M.valorEventos)}`)
     + (pre?l('Pré-reservas sem contrato', pre):'')
+    + (()=>{ const e=gerEncomendasMes(M.mesId); return e.qtd?`<div class="mg-rs-def">Fora dos eventos: ${e.qtd} encomenda${e.qtd>1?'s':''} (${_gerR(e.valor)}).</div>`:''; })()
     + l('Contratos assinados no mês', M.vendas.qtd, `${_gerR(M.vendas.valor)} · conversão ${M.orcs.conversao}% (${M.orcs.viraram} de ${M.orcs.feitos})`)
     + (pend.length?`<div class="mg-rs-selo" onclick="gerAbrirFechamento('${pend[0].ct.id}')">⚠ ${pend.length} evento${pend.length>1?'s':''} sem fechamento: ${pend.map(n=>_esc((n.ct.nome||'').split(' ')[0])).join(', ')} · lançar despesas</div>`:'');
+}
+
+// ---------- orçamento: avisar antes de sair sem salvar ----------
+var _mgOrcSujo = false;
+const _MG_SAIR_RX = /\b(ir[A-Z]\w*|abrirOrc|abrirContrato|novoOrc|novoContrato|novoOrcParaCliente|gerAbrirFechamento|gerAbrirDespesasEvento)\s*\(/;
+document.addEventListener('input', e=>{ if(e.isTrusted && e.target.closest && e.target.closest('#tela-form')) _mgOrcSujo = true; }, true);
+document.addEventListener('change', e=>{ if(e.isTrusted && e.target.closest && e.target.closest('#tela-form')) _mgOrcSujo = true; }, true);
+document.addEventListener('click', e=>{
+  if(!_mgOrcSujo || !document.getElementById('tela-form')?.classList.contains('ativa')) return;
+  const alvo = e.target.closest && e.target.closest('[onclick]'); if(!alvo || alvo.closest('#mg-descartar')) return;
+  const cod = alvo.getAttribute('onclick')||'';
+  if(!_MG_SAIR_RX.test(cod) || /salvarOrc|gerarContratoDoOrc/.test(cod)) return;
+  if(alvo.closest('#tela-form') && !/irLista\s*\(/.test(cod)) return;   // dentro do formulário, só o "Voltar" conta como sair
+  e.preventDefault(); e.stopImmediatePropagation();
+  gerPerguntarDescartar(()=>{ _mgOrcSujo = false; alvo.click(); });
+}, true);
+window.addEventListener('beforeunload', e=>{ if(_mgOrcSujo && document.getElementById('tela-form')?.classList.contains('ativa')){ e.preventDefault(); e.returnValue=''; } });
+function gerPerguntarDescartar(depois){
+  document.getElementById('mg-descartar')?.remove();
+  const f = document.createElement('div'); f.id='mg-descartar'; f.className='mg-fundo';
+  f.innerHTML = `<div class="mg-caixa mg-caixa-p" role="alertdialog" aria-modal="true" aria-labelledby="mg-desc-t">
+    <h3 id="mg-desc-t">Descartar este orçamento?</h3>
+    <p class="mg-fech-ajuda" style="font-size:12.5px">Há alterações que ainda não foram salvas. Se sair agora, elas se perdem.</p>
+    <div class="mg-fech-botoes"><button type="button" class="btn-sm mg-btn-pri" data-a="ficar">Continuar editando</button><button type="button" class="btn-sm" data-a="sair">Descartar</button></div>
+  </div>`;
+  f.addEventListener('click', e=>{ const a=e.target.closest('[data-a]')?.dataset.a; if(e.target===f || a==='ficar') f.remove(); else if(a==='sair'){ f.remove(); depois(); } });
+  document.body.appendChild(f);
+  f.querySelector('[data-a="ficar"]').focus();
 }
 
 // ---------- máscara de valores no sistema inteiro ----------
@@ -15081,7 +15175,7 @@ function renderContrPreview(){
     if(a>0 && ehCasinhaDecaPrev){
       h+=`<tr><td>${a}</td><td>Locação das Casinhas da Deca</td><td>${va?'R$ '+va:'—'}</td><td>${ta||'—'}</td></tr>`;
     } else if(!ehCasinhaDecaPrev){
-      if(a>0)h+=`<tr><td>${a}</td><td>Adultos (acima de 10 anos)</td><td>${va?'R$ '+va:'—'}</td><td>${ta||'—'}</td></tr>`;
+      if(a>0)h+=`<tr><td>${a}</td><td>Adultos (a partir de 10 anos)</td><td>${va?'R$ '+va:'—'}</td><td>${ta||'—'}</td></tr>`;
       if(c59>0)h+=`<tr><td>${c59}</td><td>Crianças de 5 a 9 anos (50%)</td><td>${vc?'R$ '+vc:'—'}</td><td>${tc||'—'}</td></tr>`;
       if(staff>0)h+=`<tr><td>${staff}</td><td>Staff (fotógrafo, músico...)</td><td>${vs?'R$ '+vs:'—'}</td><td>${ts||'—'}</td></tr>`;
     }
@@ -15382,7 +15476,7 @@ async function gerarPDFContrato(opts){
     if(ehCasinhaDeca){
       if(a>0)rowsM.push(['Locação das Casinhas da Deca',`${a} × ${va?'R$ '+va:'—'}`,ta||'—']);
     } else {
-      if(a>0)rowsM.push(['Adultos (acima de 10 anos)',`${a} × ${va?'R$ '+va:'—'}`,ta||'—']);
+      if(a>0)rowsM.push(['Adultos (a partir de 10 anos)',`${a} × ${va?'R$ '+va:'—'}`,ta||'—']);
       if(c59n>0)rowsM.push(['Crianças de 5 a 9 anos (50%)',`${c59n} × ${vc?'R$ '+vc:'—'}`,tc||'—']);
       if(staff>0)rowsM.push(['Staff (fotógrafo, músico e outros)',`${staff} × ${vs?'R$ '+vs:'—'}`,ts||'—']);
     }
@@ -15696,7 +15790,7 @@ async function gerarWordContrato(){
     const linhas=[];
     if(ehCasinhaDecaW){ if(a>0) linhas.push(['Locação das Casinhas da Deca',`${a} × ${va?'R$ '+va:'—'}`,ta||'—']); }
     else {
-      if(a>0) linhas.push(['Adultos (acima de 10 anos)',`${a} × ${va?'R$ '+va:'—'}`,ta||'—']);
+      if(a>0) linhas.push(['Adultos (a partir de 10 anos)',`${a} × ${va?'R$ '+va:'—'}`,ta||'—']);
       if(c59n>0) linhas.push(['Crianças de 5 a 9 anos (50%)',`${c59n} × ${vc?'R$ '+vc:'—'}`,tc||'—']);
       if(staff>0) linhas.push(['Staff (fotógrafo, músico e outros)',`${staff} × ${vs?'R$ '+vs:'—'}`,ts||'—']);
     }
