@@ -5671,7 +5671,7 @@ function nAtualizarMenu(){
     if(px) px.innerHTML=[['','Todos',tot],['orcamentos','Orçamentos',lix.orcamentos],['contratos','Contratos',lix.contratos],['contas','Contas fixas',lix.contas],['parceladas','Contas parceladas',lix.parceladas],['lembretes','Lembretes',lix.lembretes]].map(([k,n,q])=>`<button type="button" class="n-pill${_nLix===k?' ativa':''}" onclick="nFiltrarLixeira('${k}')">${n} · ${q}</button>`).join('');
     document.querySelectorAll('#tela-lixeira [data-lx]').forEach(d=>{ d.style.display = !_nLix || d.getAttribute('data-lx')===_nLix ? '' : 'none'; });
     const quem=getUsuarioAtual(), ini={Drica:'DC','Laís':'LB',Manu:'M'};
-    t('n-user-av', ini[quem]||'?'); t('n-user-cargo', quem==='Drica'?'Chef & proprietária':quem?'Equipe Manacá':'Quem está usando?');
+    t('n-user-av', ini[quem]||'?'); t('n-user-cargo', quem==='Drica'?'Chef responsável':quem?'Equipe Manacá':'Quem está usando?');
   }catch(e){ console.warn('menu:', e); }
 }
 var _nLix='';
