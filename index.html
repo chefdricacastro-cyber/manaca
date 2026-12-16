@@ -2564,6 +2564,19 @@ div.cx-kpi{cursor:default}
 .mg-ini-l{font-size:11px;color:var(--leve);line-height:1.35}
 .mg-ini-card.neg{border-color:#F5C2C2;background:#FFF7F7}.mg-ini-card.neg .mg-ini-v{color:#C62828}
 .mg-ini-card.pos .mg-ini-v{color:#2E7D32}
+.mg-pf{margin-top:12px;border:1px solid #F0DFA6;background:#FFFBEF;border-radius:14px;padding:12px 14px}
+.mg-pf-tit{font-weight:700;font-size:14px;margin-bottom:6px}
+.mg-pf-tit span{color:#8A6200}
+.mg-pf-tit small{display:block;font-weight:400;font-size:11px;color:var(--leve);margin-top:2px}
+.mg-pf-item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid #F0DFA6}
+.mg-pf-info{font-size:12.5px;min-width:0}
+.mg-pf-info small{display:block;color:var(--leve);font-size:11px;margin-top:2px}
+.mg-pf-item.urg .mg-pf-info small{color:#C62828}
+.mg-pf-selo{display:inline-block;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:20px;background:#D32F2F;color:#fff;margin-right:6px;vertical-align:1px}
+.mg-pf-selo.calmo{background:#F1E3B5;color:#7A5A00}
+.mg-pf-bt{display:flex;gap:6px;flex-wrap:wrap}
+.mg-aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9500;background:#2E3A1F;color:#F4EBD8;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13px;max-width:92vw;transition:opacity .6s}
+.mg-aviso.sai{opacity:0}
 .mg-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#D32F2F;color:#fff;font-size:10px;font-weight:700;margin-left:5px}
 .mg-olho-topo{display:inline-flex;align-items:center;gap:6px;font:600 11.5px/1 inherit;font-family:inherit;color:inherit;background:transparent;border:1px solid var(--borda);border-radius:99px;padding:6px 11px;cursor:pointer;margin-left:8px;white-space:nowrap}
 .mg-olho-topo svg{width:15px;height:15px}
@@ -12496,6 +12509,7 @@ function gerMes(ano, mes){
   const cf = gerContasFixasDoMes(mesId);
   const lucroReal = sobra - cf.valor;
   const prev = gerPrevisaoFuturos(futuros, base);
+  const futCom = futuros.filter(n=>!n.semCobranca && n.receita>0), futSem = futuros.filter(n=>n.semCobranca || !(n.receita>0));
   return {mesId, ano, mes, nome:_gerNomeMes(mesId), base,
     vendas:{qtd:assinados.length, valor:assinados.reduce((s,c)=>s+parseMoedaBR(c.valor_total),0), lista:assinados},
     orcs:{feitos:orcsMes.length, viraram, conversao: orcsMes.length ? Math.round(viraram/orcsMes.length*100) : 0},
@@ -12503,7 +12517,22 @@ function gerMes(ano, mes){
     valorEventos: eventos.reduce((s,n)=>s+n.receita,0), recReal, despReal, recFut: futuros.reduce((s,n)=>s+n.receita,0),
     sobra, sobraPct: recReal ? sobra/recReal*100 : null, provisorios, semDespesa,
     contasFixas: cf, lucroReal, caixa: gerCaixaMes(mesId), atual: mesId===finMesId(new Date()),
-    prev, lucroPrevisto: futuros.length ? lucroReal + prev.sobra : null};
+    futCom, futSem, prev, lucroPrevisto: futuros.length ? lucroReal + prev.sobra : null};
+}
+// Texto único dos eventos que faltam no mês (usado em Início, Agenda e Resultados)
+function gerTextoFaltam(M, curto){
+  if(!M.futuros.length) return '';
+  const nm = M.nome.replace(/ de \d+$/,'');
+  const com = M.futCom.length, sem = M.futSem.length;
+  const partes = [];
+  if(com) partes.push(`${com} com cobrança prevista somando ${_gerR(M.recFut)}`);
+  if(sem) partes.push(`${sem} sem cobrança (cortesia, permuta ou sem valor no contrato)${curto?'':', fora da previsão'}`);
+  return `Faltam ${M.futuros.length} evento${M.futuros.length>1?'s':''} em ${nm}: ${partes.join(' e ')}.`;
+}
+function gerTextoPrevisao(M){
+  if(!M.futuros.length) return '';
+  const sem = M.futSem.length;
+  return `Lucro real até agora ${_gerR0(M.lucroReal)} + ${_gerR0(M.prev.sobra)} previstos dos ${M.futCom.length} evento${M.futCom.length!==1?'s':''} com cobrança que faltam = <b>${_gerR0(M.lucroPrevisto)}</b> no fechamento do mês.${sem?` ${sem>1?'Os':'O'} ${sem} evento${sem>1?'s':''} sem cobrança não ${sem>1?'entram':'entra'} nessa conta.`:''}`;
 }
 // Previsão (16/12/2026): quanto os eventos que ainda faltam no mês devem deixar de sobra.
 // Com nº de convidados: valor − custo por pessoa da base (mesmo tipo e tamanho). Sem: valor × margem
@@ -12523,11 +12552,11 @@ function gerPrevisaoFuturos(futuros, base){
 }
 function gerLeituraMes(M){
   const p = [];
-  if(!M.realizados.length) return `Nenhum evento realizado em ${M.nome} ainda.${M.futuros.length?` Estão agendados ${M.futuros.length} evento${M.futuros.length>1?'s':''} (${_gerR0(M.recFut)}).`:''}`;
+  if(!M.realizados.length) return `Nenhum evento realizado em ${M.nome} ainda.${M.futuros.length?' '+gerTextoFaltam(M):''}`;
   const sp = M.sobraPct!==null ? ` (${Math.round(M.sobraPct)}% de ${_gerR0(M.recReal)})` : '';
   if(M.lucroReal>=0) p.push(`Os eventos realizados deixaram ${_gerR0(M.sobra)} de sobra${sp}, o que cobriu as contas fixas de ${_gerR0(M.contasFixas.valor)}: o lucro real ${M.atual?'até agora ':''}é de ${_gerR0(M.lucroReal)}.`);
   else p.push(`A sobra dos eventos, ${_gerR0(M.sobra)}${sp}, não cobriu as contas fixas de ${_gerR0(M.contasFixas.valor)}: faltaram ${_gerR0(-M.lucroReal)}. Para empatar, os eventos precisariam deixar ${_gerR0(M.contasFixas.valor)} de sobra.`);
-  if(M.futuros.length) p.push(`Ainda ${M.futuros.length>1?'vão acontecer':'vai acontecer'} ${M.futuros.length} evento${M.futuros.length>1?'s':''} neste mês (${_gerR0(M.recFut)}). Se tiverem custo parecido com os eventos anteriores do mesmo tipo, devem deixar uns ${_gerR0(M.prev.sobra)} de sobra, e o mês fecharia em <b>${_gerR0(M.lucroPrevisto)}</b> (previsão).`);
+  if(M.futuros.length) p.push(`${gerTextoFaltam(M)} Previsão: ${gerTextoPrevisao(M)}`);
   if(M.provisorios.length) p.push(`Provisório: ${M.provisorios.length} evento${M.provisorios.length>1?'s':''} realizado${M.provisorios.length>1?'s':''} ainda sem fechamento${M.semDespesa.length?`, ${M.semDespesa.length} sem nenhuma despesa lançada`:''}.`);
   if(gerCfg.metaLucro) p.push(M.lucroReal>=gerCfg.metaLucro ? `Meta de lucro (${_gerR0(gerCfg.metaLucro)}) atingida.` : `Faltam ${_gerR0(gerCfg.metaLucro-M.lucroReal)} para a meta de lucro de ${_gerR0(gerCfg.metaLucro)}.`);
   return p.join(' ');
@@ -12578,7 +12607,9 @@ function renderLucroPrevisto(){
   const tipo = getTipo();
   const pessoas = (parseInt(gv('n_adultos'))||0) + (parseInt(gv('n_c59'))||0);
   const receita = parseMoedaBR((document.getElementById('total_geral')?.textContent||'').replace('R$',''));
-  if(!tipo || !pessoas || !receita || _gerEhCasinha({tipo})){ el.innerHTML = tipo && !_gerEhCasinha({tipo}) && !pessoas ? `<div class="mg-sem neutro"><div class="mg-sem-top"><span>⚪ Semáforo de preço</span></div><div class="mg-sem-nota">Preencha o nº de convidados e o preço para ver se o valor está bom.</div></div>` : ''; return; }
+  if(!tipo){ el.innerHTML = `<div class="mg-sem neutro"><div class="mg-sem-top"><span>🚦 Semáforo de preço</span></div><div class="mg-sem-txt">Escolha o <b>tipo de evento</b> para ver o preço usual e a margem estimada.</div><div class="mg-sem-nota">Só aparece aqui, não vai para o cliente.</div></div>`; return; }
+  if(_gerEhCasinha({tipo})){ el.innerHTML = `<div class="mg-sem neutro"><div class="mg-sem-top"><span>🚦 Semáforo de preço</span></div><div class="mg-sem-nota">A Casinha da Deca tem preço próprio e não usa o semáforo.</div></div>`; return; }
+  if(!pessoas || !receita){ el.innerHTML = gerReferenciaTipoHtml(tipo, pessoas); return; }
   const e = gerEstimar({tipo, pessoas, receita});
   if(!e){ el.innerHTML=''; return; }
   const ico = {verde:'🟢', amarelo:'🟡', vermelho:'🔴'}[e.cor] || '⚪';
@@ -12597,6 +12628,23 @@ function renderLucroPrevisto(){
     <div class="mg-sem-txt">Para margem de ${gerCfg.alvo}%, cobre pelo menos <b>${_gerR(e.precoMin)}/pessoa</b> (total ${_gerR(e.precoMin*pessoas)}). Piso amarelo (${gerCfg.amarelo}%): ${_gerR(e.precoPiso)}/pessoa.</div>
     ${falta>0 && pessoas<=50 ? `<div class="mg-sem-txt">👥 Evento pequeno: a equipe custa quase o mesmo para 35 ou 60 pessoas. Uma taxa de equipe de <b>${_gerR(falta)}</b> leva a proposta ao preço mínimo. <button type="button" class="btn-sm" onclick="gerAddTaxaEquipe(${falta})">+ Pôr taxa de equipe</button></div>`:''}
     <div class="mg-sem-nota">Base: ${_esc(e.fonte)} realizados e fechados nos últimos 6 meses.${e.pequena?` <b>Base pequena (${e.sTipo?e.sTipo.n:0} evento${e.sTipo&&e.sTipo.n===1?'':'s'} deste tipo): sugestão com cautela.</b> Média geral: custo ${_gerR(e.sGeral.custoPP)}/pessoa, preço ${_gerR(e.sGeral.precoPP)}/pessoa.`:''} Não desconta as contas fixas. Só aparece aqui, não vai para o cliente.</div>
+  </div>`;
+}
+// referência do tipo, antes de preencher convidados e preço
+function gerReferenciaTipoHtml(tipo, pessoas){
+  const h = gerBaseHistorica();
+  const nomeT = tipoExibicao(tipo).toLowerCase();
+  const sT = _gerStats(h.filter(n=>n.ct.tipo===tipo)), sG = _gerStats(h.filter(n=>!_gerEhCasinha(n.ct)));
+  const s = sT || sG;
+  if(!s) return `<div class="mg-sem neutro"><div class="mg-sem-top"><span>🚦 Semáforo de preço</span></div><div class="mg-sem-nota">Ainda não há eventos fechados para comparar.</div></div>`;
+  const min = s.custoPP/(1-gerCfg.alvo/100);
+  return `<div class="mg-sem neutro">
+    <div class="mg-sem-top"><span>🚦 ${_esc(tipoExibicao(tipo))}: referência de preço</span></div>
+    <div class="mg-sem-l"><span>Preço usual por pessoa</span><b>${_gerR(s.precoPP)}</b></div>
+    <div class="mg-sem-l"><span>Custo estimado por pessoa</span><b>${_gerR(s.custoPP)}</b></div>
+    <div class="mg-sem-l"><span>Preço mínimo sugerido (margem ${gerCfg.alvo}%)</span><b>${_gerR(min)}</b></div>
+    <div class="mg-sem-txt">Preencha ${pessoas?'o preço':'o nº de convidados e o preço'} para o semáforo acender.</div>
+    <div class="mg-sem-nota">${sT?`Mediana de ${sT.n} evento${sT.n>1?'s':''} de ${_esc(nomeT)} fechado${sT.n>1?'s':''} nos últimos 6 meses.${sT.n<3?' <b>Base pequena: sugestão com cautela.</b>':''}`:`Ainda não há ${_esc(nomeT)} fechado: valores da média geral (${sG.n} eventos).`} Evento pequeno costuma custar mais por pessoa.</div>
   </div>`;
 }
 function gerAddTaxaEquipe(v){
@@ -12618,6 +12666,7 @@ function _gerQuandoEvento(n){
   return `${tipoExibicao(n.ct.tipo)||'Evento'} ${ehSemana} ${fmtD(n.ultima).slice(0,5)}`;
 }
 function gerTarefasInicio(add){
+  return;   // 16/12/2026: os eventos para fechar ficam no bloco "⏰ Precisa fechar", no topo do Início
   try{
     gerEventosPendentes().forEach(n=>{
       const ct = n.ct;
@@ -12633,7 +12682,8 @@ function gerTarefasInicio(add){
 function gerAtualizarSelos(){
   try{
     const q = gerEventosPendentes().length;
-    const nav = document.getElementById('nav-financeiro');
+    document.querySelector('#nav-financeiro .mg-badge')?.remove();
+    const nav = document.getElementById('nav-inicio');
     if(nav){ let b = nav.querySelector('.mg-badge'); if(q){ if(!b){ b=document.createElement('span'); b.className='mg-badge'; nav.appendChild(b); } b.textContent=q; b.title=q+' evento(s) sem fechamento'; } else if(b) b.remove(); }
   }catch(e){}
 }
@@ -12778,6 +12828,11 @@ async function gerConfirmarFechamento(id){
   saveContrs(contrs);
   document.getElementById('mg-fech')?.remove();
   _gerDepoisDeMudar();
+  try{
+    const q = gerBaseHistorica().filter(x=>x.ct.tipo===ct.tipo).length;
+    const entrou = gerBaseHistorica().some(x=>x.ct.id===id);
+    _gerAviso(`✓ <b>${_esc(ct.nome||'Evento')}</b> fechado.${entrou?` Entrou na base de preços de <b>${_esc(tipoExibicao(ct.tipo)||'eventos')}</b>, que agora tem ${q} evento${q!==1?'s':''}.`:' (Sem nº de convidados ou sem despesas, ele não entra na base de preços.)'}`);
+  }catch(e){}
 }
 
 // ---------- Raio-X do evento (Lucro por evento) ----------
@@ -12933,12 +12988,12 @@ function renderResultados(){
     <div class="mg-bloco-topo"><h2 class="mg-h2">O mês em 5 passos</h2><span class="mg-periodo">${_gerNomeMes(M.mesId, true)}</span></div>
     <div class="mg-cascata">
       ${passo(1,'Vendeu no mês', _gerR(M.vendas.valor), 'Contratos assinados no mês (pela data de assinatura), mesmo com evento em outro mês.', `${M.vendas.qtd} contrato${M.vendas.qtd!==1?'s':''} · conversão ${M.orcs.conversao}% (${M.orcs.viraram} de ${M.orcs.feitos} orçamentos feitos no mês já viraram contrato)`)}
-      ${passo(2,'Eventos realizados', _gerR(M.recReal), 'Contratos cujo evento já aconteceu neste mês (pela data do evento).', `${M.realizados.length} de ${M.eventos.length} evento${M.eventos.length!==1?'s':''} do mês${M.futuros.length?` · ainda ${M.futuros.length>1?'vão acontecer':'vai acontecer'} ${M.futuros.length} (${_gerR(M.recFut)})`:''}`)}
+      ${passo(2,'Eventos realizados', _gerR(M.recReal), 'Contratos cujo evento já aconteceu neste mês (pela data do evento).', `${M.realizados.length} realizado${M.realizados.length!==1?'s':''} de ${M.eventos.length} evento${M.eventos.length!==1?'s':''} do mês.${M.futuros.length?' '+gerTextoFaltam(M):''}`)}
       ${passo(3,'Sobrou dos eventos', _gerR(M.sobra), 'Eventos realizados − despesas desses eventos (sem o DAS).', `${M.sobraPct!==null?Math.round(M.sobraPct)+'% de '+_gerR(M.recReal):''} ${prov}`, M.sobra<0?'neg':'')}
       ${passo(4,'Contas fixas da empresa', '− '+_gerR(M.contasFixas.valor), 'Contas PJ do mês no Livro-Caixa, com o DAS.', M.contasFixas.estimado?'valor das Metas (o mês ainda não tem contas lançadas)':(M.contasFixas.das?`inclui DAS de ${_gerR(M.contasFixas.das)}`:''))}
       ${passo(5, M.futuros.length?'Lucro real do mês até agora':'Lucro real do mês', _gerR(M.lucroReal), 'Sobra dos eventos − contas fixas.', `${prov}${gerCfg.metaLucro?` · meta ${_gerR(gerCfg.metaLucro)}`:''}`, M.lucroReal<0?'neg final':'pos final')}
     </div>
-    ${M.futuros.length?`<div class="mg-prev ${M.lucroPrevisto<0?'neg':'pos'}"><div><b>Previsão para o fim do mês: ${_gerR(M.lucroPrevisto)}</b><small>lucro até agora ${_gerR(M.lucroReal)} + sobra estimada de ${_gerR(M.prev.sobra)} dos ${M.prev.n} evento${M.prev.n!==1?'s':''} que ainda faltam (custo parecido com os eventos anteriores do mesmo tipo)${M.prev.fora?` · ${M.prev.fora} sem cobrança ou sem valor ficam fora`:''}. É estimativa: o número certo aparece quando os eventos acontecerem e forem fechados.</small></div></div>`:''}
+    ${M.futuros.length?`<div class="mg-prev ${M.lucroPrevisto<0?'neg':'pos'}"><div><b>Previsão para o fim do mês: ${_gerR(M.lucroPrevisto)}</b><small>${gerTextoPrevisao(M).replace(/<\/?b>/g,'')} A sobra prevista usa o custo dos eventos anteriores do mesmo tipo. É estimativa: o número certo aparece quando os eventos acontecerem e forem fechados.</small></div></div>`:''}
     <div class="mg-leitura"><b>Leitura do mês:</b> ${gerLeituraMes(M)}</div>
     <div class="mg-caixa-lin">Caixa do mês (Livro-Caixa): <b>${_gerR(M.caixa.saldo)}</b> = entrou ${_gerR(M.caixa.entrou)} − contas ${_gerR(M.caixa.contas)} − despesas dos eventos ${_gerR(M.caixa.despEv)}. <i>Caixa positivo não é lucro:</i> entra sinal de evento futuro e saem contas pessoais (PF).</div>
   </section>`;
@@ -13008,11 +13063,14 @@ function renderResultados(){
 function gerRenderInicioEmpresa(){
   const el = document.getElementById('ini-empresa'); if(!el) return;
   const h = new Date(); const M = gerMes(h.getFullYear(), h.getMonth());
-  const T = window._mgTarefas || {total:0, urg:0};
+  const T0 = window._mgTarefas || {total:0, urg:0};
+  const pend = gerEventosPendentes();
+  const pendUrg = pend.filter(n=>n.uteis>=2 || n.dias>=4).length;
+  const T = {total: T0.total + pend.length, urg: T0.urg + pendUrg};
   const prov = M.provisorios.length;
   let frase;
   if(!M.realizados.length) frase = `${_gerNomeMes(M.mesId, true)} ainda não teve eventos realizados; as contas fixas do mês somam ${_gerR0(M.contasFixas.valor)}.`;
-  else frase = `${_gerNomeMes(M.mesId, true).replace(/ de \d+$/,'')} até agora: os eventos deixaram <b>${_gerR0(M.sobra)}</b> de sobra${M.lucroReal>=0?`, o que cobre as contas fixas de ${_gerR0(M.contasFixas.valor)} e deixa um lucro real de <b>${_gerR0(M.lucroReal)}</b>`:`, mas as contas fixas de ${_gerR0(M.contasFixas.valor)} deixam o mês em <b>${_gerR0(M.lucroReal)}</b>`}${prov?` (provisório: ${prov} evento${prov>1?'s':''} sem fechamento)`:''}.${M.futuros.length?` Ainda vêm ${M.futuros.length} evento${M.futuros.length>1?'s':''} (${_gerR0(M.recFut)}); a previsão é fechar o mês em <b>${_gerR0(M.lucroPrevisto)}</b>.`:''}`;
+  else frase = `${_gerNomeMes(M.mesId, true).replace(/ de \d+$/,'')} até agora: os eventos deixaram <b>${_gerR0(M.sobra)}</b> de sobra${M.lucroReal>=0?`, o que cobre as contas fixas de ${_gerR0(M.contasFixas.valor)} e deixa um lucro real de <b>${_gerR0(M.lucroReal)}</b>`:`, mas as contas fixas de ${_gerR0(M.contasFixas.valor)} deixam o mês em <b>${_gerR0(M.lucroReal)}</b>`}${prov?` (provisório: ${prov} evento${prov>1?'s':''} sem fechamento)`:''}.${M.futuros.length?` ${gerTextoFaltam(M, true)} A previsão é fechar o mês em <b>${_gerR0(M.lucroPrevisto)}</b>.`:''}`;
   const card = (cls, rot, val, linha, acao) => `<button type="button" class="mg-ini-card ${cls}" onclick="${acao}"><span class="mg-ini-rot">${rot}</span><span class="mg-ini-v">${val}</span><span class="mg-ini-l">${linha}</span></button>`;
   el.innerHTML = `<div class="mg-ini">
     <div class="mg-ini-frase">${frase}</div>
@@ -13020,10 +13078,45 @@ function gerRenderInicioEmpresa(){
       ${card(M.lucroReal<0?'neg':'pos', M.futuros.length?'Lucro real até agora':'Lucro real do mês', _gerR(M.lucroReal), M.futuros.length?`previsão do mês: <b>${_gerR(M.lucroPrevisto)}</b>${prov?' · provisório':''}`:`sobra dos eventos − contas fixas${prov?' · provisório':''}`, 'irResultados()')}
       ${card('', 'Caixa do mês', _gerR(M.caixa.saldo), 'entrou − saiu no Livro-Caixa · <b>caixa não é lucro</b>', 'irFinanceiro()')}
       ${card('', 'Eventos realizados', `${M.realizados.length} <small>de ${M.eventos.length}</small>`, `${_gerR(M.recReal)} realizados · ${M.vendas.qtd} contrato${M.vendas.qtd!==1?'s':''} assinado${M.vendas.qtd!==1?'s':''} no mês`, 'irAgenda()')}
-      ${card(T.urg?'neg':'', 'Precisa de atenção', String(T.total), T.total?`${T.urg?T.urg+' urgente'+(T.urg>1?'s':'')+' · ':''}veja "O que fazer"`:'nada pendente', "document.getElementById('inicio-tarefas')?.scrollIntoView({behavior:'smooth',block:'center'})")}
+      ${card(T.urg?'neg':'', 'Precisa de atenção', String(T.total), T.total?`${T.urg?T.urg+' urgente'+(T.urg>1?'s':'')+' · ':''}${pend.length?pend.length+' evento'+(pend.length>1?'s':'')+' para fechar · ':''}veja abaixo`:'nada pendente', `document.getElementById('${pend.length?'ini-fechar':'inicio-tarefas'}')?.scrollIntoView({behavior:'smooth',block:'center'})`)}
     </div>
+    ${gerPrecisaFecharHtml(pend)}
   </div>`;
   gerAtualizarSelos();
+}
+
+// bloco "⏰ Precisa fechar" (Início): eventos realizados sem fechamento completo
+function gerPrecisaFecharHtml(pend){
+  if(!pend.length) return '';
+  return `<div class="mg-pf" id="ini-fechar">
+    <div class="mg-pf-tit">⏰ Precisa fechar <span>(${pend.length} evento${pend.length>1?'s':''})</span><small>eventos que já aconteceram e ainda não foram fechados · o resultado do mês fica provisório até fechar</small></div>
+    ${pend.map(n=>{
+      const urg = n.uteis>=2 || n.dias>=4;
+      const hd = `há ${n.dias} dia${n.dias>1?'s':''}`;
+      const sit = n.sit.cod==='sem' ? `${hd} sem despesas lançadas` : n.sit.cod==='incompleta' ? `${hd} · ${n.sit.txt}` : `${hd} · despesas lançadas, falta fechar`;
+      return `<div class="mg-pf-item ${urg?'urg':''}">
+        <div class="mg-pf-info">${urg?'<span class="mg-pf-selo">Urgente</span>':'<span class="mg-pf-selo calmo">Lembrete</span>'}<b>${_esc(_gerQuandoEvento(n))}</b> — ${_esc(n.ct.nome||'evento')}<small>${_esc(sit)} · lançado ${_gerR(n.operacional)}</small></div>
+        <div class="mg-pf-bt"><button type="button" class="btn-sm" onclick="gerAbrirFechamento('${n.ct.id}')">Lançar despesas agora</button><button type="button" class="btn-sm mg-btn-pri" onclick="gerFecharRapido('${n.ct.id}')">Fechar evento ✓</button></div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+// "Fechar evento ✓" direto do Início: confirma as despesas e confere o pagamento
+function gerFecharRapido(id){
+  const ct = getContrs().find(c=>c.id===id); if(!ct) return;
+  const n = gerNumeros(ct, {}); const pg = _gerPagoInfo(ct);
+  if(!pg.ok){ alert(`Ainda falta receber ${_gerR(pg.falta)} de ${ct.nome||'este evento'}.\n\nO evento só fecha depois do pagamento final (checklist de fechamento).`); return; }
+  const msg = n.temDesp
+    ? `Fechar ${ct.nome||'este evento'}?\n\nDespesas lançadas: ${_gerR(n.operacional)}\nSobra: ${_gerR(n.lucro)}${n.margem!==null?' ('+Math.round(n.margem)+'%)':''}\n\nConfirme que TODAS as despesas deste evento já foram lançadas.`
+    : `${ct.nome||'Este evento'} está SEM nenhuma despesa lançada.\n\nFechar assim mesmo (evento sem custo)? Se faltam despesas, use "Lançar despesas agora".`;
+  if(!confirm(msg)) return;
+  _mgDespOk[id] = true;
+  gerConfirmarFechamento(id);
+}
+function _gerAviso(txt){
+  document.getElementById('mg-aviso')?.remove();
+  const d = document.createElement('div'); d.id='mg-aviso'; d.className='mg-aviso'; d.setAttribute('role','status'); d.innerHTML = txt;
+  document.body.appendChild(d); setTimeout(()=>d.classList.add('sai'), 5200); setTimeout(()=>d.remove(), 6000);
 }
 
 // ---------- Agenda: "Este mês" com os mesmos números ----------
@@ -13033,7 +13126,7 @@ function gerAgendaResumo(ano, mes){
   const pend = gerEventosPendentes().filter(n=>(n.ct.ev_data||'').slice(0,7)===M.mesId);
   const pre = getOrcs().filter(o=>o.pre_reservado && o.status!=='Cancelado' && (o.data||'').slice(0,7)===M.mesId && !getContrs().some(c=>c.orc_id===o.id && c.status!=='Cancelado')).length;
   const l = (a,b,c) => `<div class="rs-linha"><span>${a}</span><span style="font-weight:600">${b}</span></div>${c?`<div class="mg-rs-def">${c}</div>`:''}`;
-  el.innerHTML = l('Eventos no mês', M.eventos.length, `${M.realizados.length} realizado${M.realizados.length!==1?'s':''} · ${M.futuros.length} a realizar · ${_gerR(M.valorEventos)}`)
+  el.innerHTML = l('Eventos no mês', M.eventos.length, `${M.realizados.length} realizado${M.realizados.length!==1?'s':''} · ${M.futuros.length} a realizar${M.futSem.length?` (${M.futCom.length} com cobrança, ${M.futSem.length} sem cobrança)`:''} · ${_gerR(M.valorEventos)}`)
     + (pre?l('Pré-reservas sem contrato', pre):'')
     + l('Contratos assinados no mês', M.vendas.qtd, `${_gerR(M.vendas.valor)} · conversão ${M.orcs.conversao}% (${M.orcs.viraram} de ${M.orcs.feitos})`)
     + (pend.length?`<div class="mg-rs-selo" onclick="gerAbrirFechamento('${pend[0].ct.id}')">⚠ ${pend.length} evento${pend.length>1?'s':''} sem fechamento: ${pend.map(n=>_esc((n.ct.nome||'').split(' ')[0])).join(', ')} · lançar despesas</div>`:'');
