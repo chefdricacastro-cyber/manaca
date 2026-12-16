@@ -2462,7 +2462,7 @@ div.cx-kpi{cursor:default}
 @media(max-width:900px){#tela-financeiro #inicio-kpis.ini-kpis,#m27 #tela-financeiro #inicio-kpis.ini-kpis{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
 </style>
 <style id="ger-css">
-/* ===== GERÊNCIA — lucro dos eventos (16/12/2026) ===== */
+/* ===== GERÊNCIA v2 — números claros e semáforo (16/12/2026) ===== */
 .ger-chip{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:4px;vertical-align:middle;white-space:nowrap;border:1px solid transparent}
 .ger-chip.verde,.ger-chip.ok{background:#E7F3E8;color:#2E7D32;border-color:#C8E3CA}
 .ger-chip.amarelo{background:#FFF6DC;color:#8A6200;border-color:#F0DFA6}
@@ -2473,17 +2473,18 @@ div.cx-kpi{cursor:default}
 .ger-borda-verde{border-left-color:#4CAF50}.ger-borda-amarelo{border-left-color:#E0B020}.ger-borda-vermelho{border-left-color:#D32F2F}.ger-borda-neutro{border-left-color:var(--borda)}
 .ger-ev-nums{text-align:right;display:flex;gap:14px;font-weight:700;font-size:13px}
 .ger-ev-r{font-size:9px;color:var(--leve);text-transform:uppercase;font-weight:400}
-.ger-filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ger-filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .ger-filtro{font:inherit;font-size:11px;padding:5px 11px;border-radius:20px;border:1px solid var(--borda);background:transparent;color:inherit;cursor:pointer}
 .ger-filtro.on{background:var(--verde);color:#fff;border-color:var(--verde)}
 .ger-filtro b{margin-left:3px}
 .ger-fechar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:8px;font-size:11.5px;margin-bottom:10px;background:#FFF6DC;border:1px solid #F0DFA6}
 .ger-fechar.fechada{background:#E7F3E8;border-color:#C8E3CA}
 .ger-fechar.sem,.ger-fechar.incompleta{background:#FDE8E8;border-color:#F5C2C2}
-.ger-btn-fechar{background:var(--verde) !important;color:#fff !important;border-color:var(--verde) !important;font-weight:700}
+.ger-btn-fechar,.mg-btn-pri{background:var(--verde) !important;color:#fff !important;border-color:var(--verde) !important;font-weight:700}
+.mg-btn-pri[disabled]{opacity:.45;cursor:not-allowed}
 .ger-rx{background:rgba(255,255,255,.6);border:1px solid var(--borda);border-radius:10px;padding:10px 12px}
 .ger-rx-tit{font-size:10.5px;font-weight:700;color:var(--verde);text-transform:uppercase;margin-bottom:8px}
-.ger-rx-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.ger-rx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .ger-rx-kpis>div{border:1px solid var(--borda);border-radius:8px;padding:7px 9px;display:flex;flex-direction:column;gap:2px}
 .ger-rx-kpis small{font-size:9.5px;color:var(--leve)}
 .ger-rx-kpis b{font-size:14px}
@@ -2498,58 +2499,124 @@ div.cx-kpi{cursor:default}
 .ger-rx-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--verde);border-radius:10px;opacity:.75}
 .ger-rx-l.acima .ger-rx-bar i{background:#D32F2F}
 .ger-rx-bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#333;border-radius:2px}
-.ger-prev{margin-top:10px;border:1px solid var(--borda);border-left-width:5px;border-radius:10px;padding:10px 12px;font-size:11.5px;background:#FAFAF8}
-.ger-prev.ger-verde{border-left-color:#4CAF50}.ger-prev.ger-amarelo{border-left-color:#E0B020;background:#FFFBEF}.ger-prev.ger-vermelho{border-left-color:#D32F2F;background:#FFF5F5}
-.ger-prev-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:12.5px;margin-bottom:6px}
-.ger-prev-top b{font-size:18px}
-.ger-prev.ger-verde .ger-prev-top b{color:#2E7D32}.ger-prev.ger-amarelo .ger-prev-top b{color:#8A6200}.ger-prev.ger-vermelho .ger-prev-top b{color:#C62828}
-.ger-prev-l{display:flex;justify-content:space-between;gap:8px;padding:2px 0;color:var(--leve)}
-.ger-prev-l.forte{color:inherit;font-weight:700;border-top:1px solid var(--borda);margin-top:3px;padding-top:5px}
-.ger-prev-dica{margin-top:7px;padding:7px 9px;border-radius:8px;background:rgba(0,0,0,.035);line-height:1.45}
-.ger-prev-dica .btn-sm{margin-top:5px}
-.ger-prev-nota{margin-top:7px;font-size:9.5px;color:var(--leve)}
-.ger-painel{margin-top:22px}
-.ger-painel-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.ger-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:10px 0 6px}
-.ger-kpi{border:1px solid var(--borda);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:3px;background:#fff}
-.ger-kpi small{font-size:10px;color:var(--leve);text-transform:uppercase;letter-spacing:.03em}
-.ger-kpi b{font-size:18px}
-.ger-kpi span{font-size:10.5px;color:var(--leve)}
-.ger-kpi em{font-style:normal;font-weight:700}
-.ger-kpi-neg{border-color:#F5C2C2;background:#FFF5F5}.ger-kpi-neg b{color:#C62828}
-.ger-kpi-pos b{color:#2E7D32}
-.ger-h3{font-size:13px;margin:20px 0 4px}
 .ger-tab{border:1px solid var(--borda);border-radius:10px;overflow:hidden;margin-top:6px}
 .ger-tl{display:grid;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--borda);font-size:12px}
 .ger-tl:first-child{border-top:none}
 .ger-tl.cab{font-size:9.5px;text-transform:uppercase;color:var(--leve);background:rgba(0,0,0,.03);font-weight:700}
 .ger-tl small{display:block;color:var(--leve);font-size:10px;font-weight:400}
-.ger-tab-rank .ger-tl{grid-template-columns:2fr 1fr 1fr .8fr 1fr 2fr}
-.ger-tab-rank .ger-tl:not(.cab){cursor:pointer}
-.ger-tab-rank .ger-tl:not(.cab):hover{background:rgba(0,0,0,.025)}
-.ger-tab-grade .ger-tl{grid-template-columns:1.4fr 1fr 1fr 1fr .7fr}
-.ger-tab-preco .ger-tl{grid-template-columns:1.4fr 1fr 1fr 1fr 1fr 1fr}
-.ger-c-verde{background:#EEF7EF;border-radius:6px;padding:4px 6px}.ger-c-verde b{color:#2E7D32}
-.ger-c-amarelo{background:#FFF8E1;border-radius:6px;padding:4px 6px}.ger-c-amarelo b{color:#8A6200}
-.ger-c-vermelho{background:#FDECEC;border-radius:6px;padding:4px 6px}.ger-c-vermelho b{color:#C62828}
-.ger-cats{display:flex;flex-direction:column;gap:4px;margin-top:6px}
-.ger-cat{display:grid;grid-template-columns:minmax(150px,1.2fr) 2fr 60px 100px;gap:10px;align-items:center;font-size:11.5px}
+.ger-cats{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.ger-cat{display:grid;grid-template-columns:minmax(150px,1.2fr) 2fr 60px 110px;gap:10px;align-items:center;font-size:12px}
 .ger-cat span:nth-child(3){text-align:right;font-weight:700}
 .ger-cat small{color:var(--leve);text-align:right}
-.ger-nota{font-size:10.5px;color:var(--leve);margin-top:14px}
-:root[data-theme="dark"] .ger-kpi,:root[data-theme="dark"] .ger-prev,:root[data-theme="dark"] .ger-rx{background:transparent}
-:root[data-theme="dark"] .ger-kpi-neg,:root[data-theme="dark"] .ger-prev.ger-vermelho,:root[data-theme="dark"] .ger-prev.ger-amarelo{background:rgba(255,255,255,.04)}
+.mg-sobrou{border-top:1px dashed var(--borda);padding-top:5px;font-weight:700;color:var(--verde)}
+.mg-leg{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10.5px;color:var(--leve)}
+.mg-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px}
+.mg-leg i.vermelho{background:#D32F2F}.mg-leg i.amarelo{background:#E0B020}.mg-leg i.verde{background:#4CAF50}
+.mg-nota-topo{font-size:10.5px;color:var(--leve);margin-bottom:10px}
+/* Resultados */
+.mg-res-acoes{display:flex;justify-content:flex-end;margin-bottom:8px}
+.mg-bloco{margin-bottom:26px}
+.mg-bloco-topo{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--borda);padding-bottom:6px;margin-bottom:8px}
+.mg-h2{font-size:15px;margin:0;color:var(--verde)}
+.mg-periodo{font-size:10.5px;color:var(--leve);background:rgba(0,0,0,.04);border-radius:20px;padding:3px 9px}
+.mg-sub{font-size:11px;color:var(--leve);margin:4px 0 6px}
+.mg-cascata{display:flex;flex-direction:column;gap:6px}
+.mg-passo{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--borda);border-radius:12px;padding:11px 14px;background:#fff;position:relative}
+.mg-passo+.mg-passo::before{content:"↓";position:absolute;top:-13px;left:22px;font-size:12px;color:var(--leve)}
+.mg-passo-n{width:26px;height:26px;border-radius:50%;background:var(--verde);color:#F4EBD8;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none}
+.mg-passo-c{flex:1;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.mg-passo-rot{font-weight:700;font-size:13px}
+.mg-passo-v{font-weight:700;font-size:18px;text-align:right;grid-row:span 2}
+.mg-passo-def{font-size:11px;color:var(--leve)}
+.mg-passo-x{font-size:11px;grid-column:1/-1;margin-top:2px}
+.mg-passo.neg .mg-passo-v{color:#C62828}
+.mg-passo.final{border-width:2px;border-color:var(--verde)}
+.mg-passo.final.neg{border-color:#D32F2F;background:#FFF7F7}
+.mg-passo.final.pos .mg-passo-v{color:#2E7D32}
+.mg-leitura{margin-top:10px;padding:11px 14px;border-radius:10px;background:#F7F2E6;border-left:4px solid #C9A24A;font-size:12.5px;line-height:1.5}
+.mg-caixa-lin{margin-top:8px;font-size:11px;color:var(--leve)}
+.mg-prov{font-style:normal;color:#8A6200;font-weight:700}
+.mg-tab-ev .ger-tl{grid-template-columns:2fr .7fr 1fr 1fr 1fr 2.4fr;cursor:pointer}
+.mg-tab-ev .ger-tl.cab{cursor:default}
+.mg-tab-ev .ger-tl:not(.cab):hover{background:rgba(0,0,0,.025)}
+.mg-tab-preco .ger-tl{grid-template-columns:1.6fr .8fr 1fr 1fr .8fr 1.1fr 1fr}
+.mg-geral{background:rgba(0,0,0,.025)}
+.mg-barras{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:18px}
+.mg-barra{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--leve);min-width:0}
+.mg-barra i{display:block;width:70%;max-width:46px;background:#C9CBB9;border-radius:6px 6px 0 0;min-height:2px}
+.mg-barra.atual i{background:var(--verde)}
+.mg-barra b{font-size:9.5px;color:var(--texto,#333);margin-bottom:3px;white-space:nowrap}
+.mg-barra span{margin-top:4px}
+/* Início */
+.mg-ini{margin:14px 0 4px}
+.mg-ini-frase{font-size:14px;line-height:1.5;padding:12px 16px;border-radius:12px;background:#F7F2E6;border-left:4px solid #C9A24A;margin-bottom:10px}
+.mg-ini-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mg-ini-card{font:inherit;text-align:left;display:flex;flex-direction:column;gap:4px;border:1px solid var(--borda);border-radius:14px;padding:13px 15px;background:#fff;cursor:pointer;color:inherit}
+.mg-ini-card:hover{border-color:var(--verde)}
+.mg-ini-rot{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--leve);font-weight:700}
+.mg-ini-v{font-size:22px;font-weight:700;color:var(--verde);font-family:'Tinos',serif}
+.mg-ini-v small{font-size:12px;color:var(--leve);font-family:inherit}
+.mg-ini-l{font-size:11px;color:var(--leve);line-height:1.35}
+.mg-ini-card.neg{border-color:#F5C2C2;background:#FFF7F7}.mg-ini-card.neg .mg-ini-v{color:#C62828}
+.mg-ini-card.pos .mg-ini-v{color:#2E7D32}
+.mg-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#D32F2F;color:#fff;font-size:10px;font-weight:700;margin-left:5px}
+.mg-olho-topo{display:inline-flex;align-items:center;gap:6px;font:600 11.5px/1 inherit;font-family:inherit;color:inherit;background:transparent;border:1px solid var(--borda);border-radius:99px;padding:6px 11px;cursor:pointer;margin-left:8px;white-space:nowrap}
+.mg-olho-topo svg{width:15px;height:15px}
+/* Agenda */
+.mg-rs-def{font-size:10.5px;color:var(--leve);margin:-2px 0 6px}
+.mg-rs-selo{margin-top:8px;padding:7px 9px;border-radius:8px;background:#FDE8E8;color:#C62828;font-size:11px;font-weight:600;cursor:pointer}
+/* Semáforo do orçamento */
+.mg-sem{margin-top:10px;border:1px solid var(--borda);border-left-width:6px;border-radius:10px;padding:10px 12px;font-size:11.5px;background:#FAFAF8}
+.mg-sem.verde{border-left-color:#4CAF50;background:#F5FBF5}.mg-sem.amarelo{border-left-color:#E0B020;background:#FFFBEF}.mg-sem.vermelho{border-left-color:#D32F2F;background:#FFF5F5}
+.mg-sem-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px}
+.mg-sem-top b{font-size:20px}
+.mg-sem.verde .mg-sem-top b{color:#2E7D32}.mg-sem.amarelo .mg-sem-top b{color:#8A6200}.mg-sem.vermelho .mg-sem-top b{color:#C62828}
+.mg-sem-sub{font-size:9.5px;color:var(--leve);margin-bottom:6px}
+.mg-sem-alerta{background:#D32F2F;color:#fff;border-radius:7px;padding:6px 8px;font-weight:700;margin:4px 0 6px}
+.mg-sem-l{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.mg-sem-txt{margin-top:6px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,.035);line-height:1.45}
+.mg-sem-txt .btn-sm{margin-top:4px}
+.mg-sem-nota{margin-top:7px;font-size:9.5px;color:var(--leve);line-height:1.4}
+/* Janelas (fechamento, metas) */
+.mg-fundo{position:fixed;inset:0;background:rgba(20,22,14,.45);z-index:9000;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:30px 12px}
+.mg-caixa{background:#FFFDF8;color:#2a2a22;border-radius:16px;max-width:680px;width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25);font-size:12.5px}
+.mg-caixa-p{max-width:480px}
+.mg-caixa-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.mg-caixa h3{margin:0;font-size:17px;color:var(--verde)}
+.mg-caixa-sub{font-size:11.5px;color:var(--leve)}
+.mg-fech-tit{font-weight:700;color:var(--verde);text-transform:uppercase;font-size:11px;letter-spacing:.05em;margin:16px 0 6px}
+.mg-fech-ajuda{font-size:11px;color:var(--leve);margin:6px 0;line-height:1.45}
+.mg-fech-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.mg-fech-cat{display:grid;grid-template-columns:1fr 80px 95px;gap:6px;align-items:center;font-size:11.5px}
+.mg-fech-ja{text-align:right;color:var(--leve)}
+.mg-fech-cat input{width:100%;padding:5px 7px;border:1px solid var(--borda);border-radius:6px;font:inherit;text-align:right}
+.mg-fech-total{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.035)}
+.mg-comp{border:1px solid var(--borda);border-radius:8px;overflow:hidden}
+.mg-comp-l{display:grid;grid-template-columns:1.4fr 1fr 1fr;padding:5px 10px;border-top:1px solid var(--borda)}
+.mg-comp-l:first-child{border-top:none}
+.mg-comp-l.cab{font-size:9.5px;text-transform:uppercase;color:var(--leve);font-weight:700;background:rgba(0,0,0,.03)}
+.mg-comp-l span:not(:first-child){text-align:right}
+.mg-chk{display:flex;align-items:center;gap:8px;padding:6px 2px;font-size:12.5px}
+.mg-chk small{color:var(--leve)}
+.mg-chk.ok{color:#2E7D32;font-weight:600}.mg-chk.nao{color:#C62828;font-weight:600}
+.mg-fech-botoes{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mg-campo{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;font-size:12px;font-weight:600}
+.mg-campo input{padding:7px 9px;border:1px solid var(--borda);border-radius:7px;font:inherit;font-weight:400}
+.mg-campo small{font-weight:400;color:var(--leve);font-size:10.5px}
+.mg-erro{color:#C62828;font-size:11.5px;min-height:14px}
+:root[data-theme="dark"] .mg-passo,:root[data-theme="dark"] .mg-ini-card,:root[data-theme="dark"] .mg-sem,:root[data-theme="dark"] .ger-rx{background:transparent}
+:root[data-theme="dark"] .mg-leitura,:root[data-theme="dark"] .mg-ini-frase{background:rgba(255,255,255,.05)}
+:root[data-theme="dark"] .mg-caixa{background:#22241A;color:#EFE5CF}
 @media(max-width:900px){
-  .ger-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mg-ini-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ger-rx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .ger-tab-rank .ger-tl,.ger-tab-preco .ger-tl{grid-template-columns:1fr 1fr}
-  .ger-tab-rank .ger-tl.cab,.ger-tab-preco .ger-tl.cab{display:none}
-  .ger-tab-grade .ger-tl{grid-template-columns:1fr 1fr}
-  .ger-tab-grade .ger-tl.cab{display:none}
-  .ger-rx-l{grid-template-columns:1fr 90px;}
-  .ger-rx-l .ger-rx-bar{display:none}
+  .mg-tab-ev .ger-tl,.mg-tab-preco .ger-tl{grid-template-columns:1fr 1fr}
+  .mg-tab-ev .ger-tl.cab,.mg-tab-preco .ger-tl.cab{display:none}
+  .ger-rx-l{grid-template-columns:1fr 90px}.ger-rx-l .ger-rx-bar{display:none}
   .ger-cat{grid-template-columns:1fr 60px 90px}.ger-cat .ger-rx-bar{display:none}
+  .mg-fech-cats{grid-template-columns:1fr}
   .ger-ev-nums{gap:8px;font-size:12px}
+  .mg-olho-topo .ini-olho-txt{display:none}
 }
 </style>
 </head>
@@ -2585,6 +2652,7 @@ div.cx-kpi{cursor:default}
   <div id="busca-global-resultados" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--borda);border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.12);z-index:50;max-height:360px;overflow-y:auto;margin-top:4px"></div>
 </div>
 <div class="util-bar" id="sync-bar">
+  <button type="button" class="mg-olho-topo" id="mg-olho-topo" onclick="alternarValoresInicio()" aria-pressed="false"></button>
   <span class="util-item"><span class="util-ponto" aria-hidden="true"></span><span id="sync-status">Sincronizando...</span><button class="util-link" onclick="syncDoFirebase()" title="Sincronizar agora">↻ agora</button></span>
   <span id="gcal-bar" class="util-item"><span aria-hidden="true">☁️</span><span id="gcal-bar-status" class="gcal-bar-info">Google Agenda: <strong>Não conectado</strong></span>
     <button class="util-link" id="gcal-btn-conectar" onclick="conectarGoogle()">Conectar</button>
@@ -2610,6 +2678,7 @@ div.cx-kpi{cursor:default}
       <div id="inicio-hoje"></div>
     </div><span class="n-folha" aria-hidden="true">🌿</span>
     <button type="button" class="ini-olho" id="ini-olho" onclick="alternarValoresInicio()" aria-pressed="false"></button></div>
+    <div id="ini-empresa"></div>
 
 
     <div class="ini-grid">
@@ -7373,7 +7442,7 @@ function editarRevisao(cat, idx){
 
 function atualizar(){
   try{ renderMargemEstimada(); }catch(e){}
-  try{ renderLucroPrevisto(); }catch(e){ console.warn('Lucro previsto:', e); }
+  try{ renderLucroPrevisto(); }catch(e){ console.warn('Semáforo de preço:', e); }
   renderRevisaoMenu();
   renderOrdemSecoes();
   const nome=gv('cli_nome')||'—',fone=gv('cli_fone')||'—',email=gv('cli_email');
@@ -9685,6 +9754,7 @@ function renderAgenda(){
   if(!orcsMes.length){rsHtml='<div style="font-size:11px;color:var(--leve);font-style:italic;text-align:center;padding:8px 0">Nenhum evento este mês</div>';}
   else{Object.entries(cont).forEach(([st,n])=>{rsHtml+=`<div class="rs-linha"><span><span class="badge ${badgeCls(st)}">${st}</span></span><span style="font-weight:600">${n}</span></div>`;});rsHtml+=`<div class="rs-linha" style="margin-top:4px"><span style="font-weight:600;color:var(--verde)">Total em aberto</span><span style="font-weight:700;color:var(--verde)">R$ ${fmtN(totMes)}</span></div>`;}
   document.getElementById('rs-conteudo').innerHTML=rsHtml;
+  try{ gerAgendaResumo(calAno, calMes); }catch(e){ console.warn('Agenda (resumo do mês):', e); }
 
   // Próximos
   const prox=orcs.filter(o=>o.data&&new Date(o.data+'T12:00:00')>=hoje&&o.status!=='Cancelado').sort((a,b)=>a.data.localeCompare(b.data)).slice(0,8);
@@ -10116,13 +10186,13 @@ function finRenderTotais(contas, mes){
         const lista = getDespesasEvento(c.id);
         // Impostos (DAS) aparecem no Lucro por evento, mas não somam aqui: o DAS já entra em "Contas do mês"
         const v = lista.filter(d=>d.categoria!=='Impostos').reduce((s,d)=>s+(Number(d.valor)||0),0);
-        qtdEventos++;
+        if(!c.encomenda) qtdEventos++;   // encomenda não é evento (16/12/2026)
         despEventos += v;
         // Casinha da Deca nem sempre tem despesa: não conta como "sem despesa" (pedido da Drica, 09/12/2026)
         const ehCasinha = /casinha/i.test(c.tipo||'');
         // Evento só com a linha de imposto conta como "sem despesa" (faltam compras/equipe)
         const temDespesaReal = lista.some(d=>d.categoria!=='Impostos');
-        if(!temDespesaReal && !ehCasinha && c.ev_data<=hojeISO) eventosSemDesp++;
+        if(!temDespesaReal && !ehCasinha && !c.encomenda && c.ev_data<=hojeISO) eventosSemDesp++;
       });
     }catch(e){ console.warn('Erro ao somar despesas dos eventos:', e); }
   }
@@ -10138,7 +10208,7 @@ function finRenderTotais(contas, mes){
     <button type="button" class="resumo-card cx-kpi ${vencidas.length?'alerta':(pendente>0.009?'falta':'zero')}" onclick="finSetAba('contas')"><div class="rl">Falta pagar</div><div class="rn">R$ ${finFmt(pendente)}</div><div class="cx-kpi-sub">${vencidas.length?`<b>${vencidas.length} vencida${vencidas.length>1?'s':''}</b> · `:''}${listaFiltrada.length-pagas.length} em aberto</div></button>
     <button type="button" class="resumo-card cx-kpi falta" onclick="finSetAba('receitas')"><div class="rl">A receber dos contratos</div><div class="rn">R$ ${finFmt(aReceber)}</div><div class="cx-kpi-sub">todos os contratos ativos · ver ▸</div></button>
     <button type="button" class="resumo-card cx-kpi${eventosSemDesp?' alerta':''}" onclick="finAbrirLucroEventos()" title="Compras, equipe e demais despesas dos eventos com data neste mês"><div class="rl">Despesas dos eventos</div><div class="rn">R$ ${finFmt(despEventos)}</div><div class="cx-kpi-sub">${finFiltro==='PF'?'não entra no filtro PF':`${qtdEventos} evento${qtdEventos!==1?'s':''} no mês${eventosSemDesp?` · <b>${eventosSemDesp} sem despesa</b>`:''} · ver ▸`}</div></button>
-    <div class="resumo-card cx-kpi kpi-saldo${saldo<0?' kpi-negativo':''}"><div class="rl">Resultado do mês</div><div class="rn">R$ ${finFmt(saldo)}</div><div class="cx-kpi-sub">entrou − contas − eventos</div></div>
+    <div class="resumo-card cx-kpi kpi-saldo${saldo<0?' kpi-negativo':''}"><div class="rl">Caixa do mês</div><div class="rn">R$ ${finFmt(saldo)}</div><div class="cx-kpi-sub">entrou − contas − eventos · caixa não é lucro</div></div>
   `;
   const nC = document.getElementById('cx-n-contas'); if(nC) nC.textContent = vencidas.length ? vencidas.length+' vencida'+(vencidas.length>1?'s':'') : '';
   nC?.classList.toggle('alerta', !!vencidas.length);
@@ -11433,8 +11503,7 @@ function finToggleLucroEventos(){
   if(!aberto) renderLucroEventos();
 }
 
-// eventoRowHtml: versão nova no bloco GERÊNCIA (16/12/2026)
-
+// eventoRowHtml: versão nova no bloco GERÊNCIA v2 (16/12/2026)
 function toggleEventoLucro(id){
   eventoLucroAberto = eventoLucroAberto===id ? null : id;
   renderLucroEventos();
@@ -11459,8 +11528,7 @@ async function removerDespesaEvento(contratoId, id){
   renderLucroEventos();
 }
 
-// renderLucroEventos: versão nova no bloco GERÊNCIA (16/12/2026)
-
+// renderLucroEventos: versão nova no bloco GERÊNCIA v2 (16/12/2026)
 // ===== LUCRO POR TIPO DE EVENTO (agrupado) =====
 function finToggleLucroTipo(){
   const el = document.getElementById('fin-lucro-tipo');
@@ -11483,7 +11551,7 @@ function renderLucroPorTipo(){
   eventos.forEach(ct=>{
     const tipo = ct.tipo || 'Sem tipo';
     const entrada = parseMoedaBR(ct.valor_total);
-    const despesas = getDespesasEvento(ct.id);
+    const despesas = getDespesasEvento(ct.id).filter(d=>d.categoria!=='Impostos'); // sem DAS (está nas contas fixas)
     const saida = despesas.reduce((s,d)=>s+(Number(d.valor)||0),0);
     if(!grupos[tipo]) grupos[tipo] = {tipo, qtd:0, entrada:0, saida:0};
     grupos[tipo].qtd++;
@@ -11599,7 +11667,7 @@ function rlCalcular(){
     .sort((a,b)=>(a.ev_data||'').localeCompare(b.ev_data||''))
     .map(ct=>{
       const receita = parseMoedaBR(ct.valor_total);
-      const despesas = getDespesasEvento(ct.id).reduce((s,d)=>s+(Number(d.valor)||0),0);
+      const despesas = getDespesasEvento(ct.id).filter(d=>d.categoria!=='Impostos').reduce((s,d)=>s+(Number(d.valor)||0),0); // sem DAS (está nas contas fixas)
       const temDesp = despesas>0;
       const conv = _convidadosCt(ct, orcPorId);
       return {ct, nome:ct.nome||'Sem nome', tipo:tipoExibicao(ct.tipo)||'Sem tipo', data:ct.ev_data,
@@ -12239,46 +12307,73 @@ function renderEquipeForm(){
     <div class="eqp-form-nomes">${n?(fechada||passou?'':'Previsto: ')+_eqpTxt(_eqpOrdenar(nomes).join(', ')):(passou?'Passado o evento, coloque quem trabalhou para conferir com os pagamentos.':'Depois do evento, o sistema pede para colocar quem trabalhou.')}</div>`;
 }
 // =====================================================================
-// GERÊNCIA — LUCRO DOS EVENTOS (16/12/2026, pedido da Drica)
-// 1) Início avisa: "lançar as despesas" depois do evento (vermelho no 2º dia útil)
-//    e quando as despesas parecem incompletas (sem equipe, gasto muito baixo).
-// 2) Botão "Fechar as despesas" no Lucro por evento: antes disso o lucro é
-//    "provisório" e o evento não entra nas médias.
-// 3) Orçamento: "Lucro previsto" (verde / amarelo / vermelho) pelo histórico,
-//    com o preço por pessoa para ficar no verde.
-// 4) Raio-X do evento: custo e lucro por pessoa e cada gasto × média do tipo.
-// 5) Resultados: painel de gerência (lucro real depois das contas fixas,
-//    eventos do pior para o melhor, tipo × tamanho, preço mínimo por pessoa).
-// 6) Evento pequeno: aviso de equipe pesada + sugestão de taxa de equipe.
-// Campos novos no contrato: despesas_fechadas, despesas_fechadas_em, despesas_fechadas_por.
-// Configuração (metas e custo fixo) em config/gerencia no Firebase.
+// GERÊNCIA — LUCRO, CLAREZA DOS NÚMEROS E SEMÁFORO DE PREÇO (16/12/2026, v2)
+// Documento "Melhorias no sistema do Buffet Manacá" (Drica e Manu).
+// DEFINIÇÕES ÚNICAS (as mesmas em Início, Agenda, Resultados e Livro-Caixa):
+// - Vendas do mês = contratos ASSINADOS no mês (data de assinatura), mesmo com evento em outro mês.
+// - Conversão = dos orçamentos FEITOS no mês, quantos já viraram contrato.
+// - Eventos do mês = contratos (não cancelados, fora da lixeira, sem encomendas) com data do evento no mês.
+//   Realizados = os que já aconteceram.
+// - Sobra dos eventos = valor dos eventos realizados − despesas desses eventos (sem o DAS).
+// - Contas fixas = contas da empresa (PJ) do mês no Livro-Caixa, COM o DAS.
+// - Lucro real do mês = sobra dos eventos − contas fixas.
+// - Caixa do mês = entrou − saiu no Livro-Caixa (igual ao cartão do Livro-Caixa). Caixa não é lucro.
+// - Margem do evento = (valor do contrato − despesas do evento sem DAS) ÷ valor do contrato.
+// - Provisório = evento realizado que ainda não foi fechado (checklist de fechamento).
+// Campos no contrato: despesas_fechadas, despesas_fechadas_em, despesas_fechadas_por, fechamento{},
+// encomenda. Configuração em config/gerencia (Firebase).
 // =====================================================================
-const GER_DESDE = '2026-12-01';   // eventos a partir daqui precisam ter as despesas "fechadas"
-const GER_PADRAO = {verde:40, amarelo:25, custoFixoManual:null};
+const GER_DESDE = '2026-12-01';   // a partir daqui o evento precisa ser fechado (antes: com despesas = fechado)
+const GER_PADRAO = {versao:2, alvo:30, verde:30, amarelo:15, contasFixasMensal:null, metaLucro:null};
 const GER_CAT_EQUIPE = 'Garçom e auxiliares';
 const GER_CAT_IMPOSTO = 'Impostos';
-let gerCfg = (()=>{ try{ return {...GER_PADRAO, ...JSON.parse(localStorage.getItem('manaca_gerencia')||'{}')}; }catch{ return {...GER_PADRAO}; } })();
-let gerFiltroLucro = 'todos';
+const GER_MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const GER_MES_CURTO = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const GER_FAIXAS = [['ate50','até 50 pessoas'],['51a100','51 a 100 pessoas'],['mais100','mais de 100 pessoas']];
+// categorias do lançamento rápido (as mesmas do Livro-Caixa / GestãoClick)
+const GER_CATS_FECH = [
+  ['Garçom e auxiliares','Garçons e auxiliares','Equipe (garçons e auxiliares)'],
+  ['Mercado','Supermercado','Mercado'],
+  ['Padaria e panificadora','Padaria e panificadora','Padaria'],
+  ['Açougue','Açougue','Açougue'],
+  ['Frios','Frios','Frios'],
+  ['Sacolão','Sacolão','Sacolão'],
+  ['Bebidas','Bebidas','Bebidas'],
+  ['Locação de material','Locação de material','Locação de material'],
+  ['Embalagens e descartáveis','Embalagens e descartáveis','Embalagens e descartáveis'],
+  ['Combustível e translados','Combustível e translados','Transporte (combustível e translados)'],
+  ['Outros','Outros','Outros']
+];
 
+function _gerLerCfg(){
+  try{ const c = JSON.parse(localStorage.getItem('manaca_gerencia')||'{}'); return c && c.versao===2 ? {...GER_PADRAO, ...c} : {...GER_PADRAO}; }catch{ return {...GER_PADRAO}; }
+}
+let gerCfg = _gerLerCfg();
+let gerFiltroLucro = 'todos';
+const _mgDespOk = {};   // checklist "despesas lançadas" (só na tela, não vai para o contrato)
 function gerSalvarCfg(novo){
-  gerCfg = {...gerCfg, ...novo};
+  gerCfg = {...gerCfg, ...novo, versao:2};
   try{ localStorage.setItem('manaca_gerencia', JSON.stringify(gerCfg)); }catch{}
-  if(window._fbReady){ window._fb?.saveConfig('gerencia', gerCfg).catch(e=>console.warn('Erro ao salvar a configuração da gerência:', e)); }
+  if(window._fbReady){ window._fb?.saveConfig('gerencia', gerCfg).catch(e=>console.warn('Erro ao salvar as metas:', e)); }
 }
 function gerAplicarCfgRemota(remoto){
-  if(!remoto || typeof remoto!=='object') return;
+  if(!remoto || typeof remoto!=='object' || remoto.versao!==2) return;
   gerCfg = {...GER_PADRAO, ...remoto};
   try{ localStorage.setItem('manaca_gerencia', JSON.stringify(gerCfg)); }catch{}
 }
 
 // ---------- utilitários ----------
 const _gerR = v => 'R$ '+fmtN(v||0);
+const _gerR0 = v => 'R$ '+Math.round(v||0).toLocaleString('pt-BR');
+const _gerPct = v => (v===null||v===undefined||!isFinite(v)) ? '—' : Math.round(v)+'%';
 function _gerHoje(){ return _eqpHojeISO(); }
 function _gerMediana(l){ const a=l.filter(x=>isFinite(x)).slice().sort((x,y)=>x-y); if(!a.length) return null; const m=Math.floor(a.length/2); return a.length%2?a[m]:(a[m-1]+a[m])/2; }
 function _gerMedia(l){ const a=l.filter(x=>isFinite(x)); return a.length ? a.reduce((s,x)=>s+x,0)/a.length : null; }
 function _gerEhCasinha(ct){ return /casinha/i.test(ct.tipo||''); }
 function _gerAtivo(ct){ return ct && ct.status!=='Cancelado' && !ct.excluido; }
-// dias úteis (seg a sex) depois da data do evento até hoje. Evento no sábado → segunda = 1, terça = 2.
+function _gerMesId(ano, mes){ return `${ano}-${String(mes+1).padStart(2,'0')}`; }
+function _gerMesAnt(mesId, k){ const [a,m]=mesId.split('-').map(Number); return finMesId(new Date(a, m-1-k, 1)); }
+function _gerNomeMes(mesId, cap){ const n = GER_MESES[parseInt(mesId.slice(5))-1]; return (cap?n.charAt(0).toUpperCase()+n.slice(1):n)+' de '+mesId.slice(0,4); }
 function gerDiasUteisDesde(iso){
   if(!iso) return 0;
   const d = new Date(iso+'T12:00:00'), h = new Date(_gerHoje()+'T12:00:00');
@@ -12288,7 +12383,9 @@ function gerDiasUteisDesde(iso){
 }
 function _gerDiasDesde(iso){ return iso ? Math.round((new Date(_gerHoje()+'T12:00:00') - new Date(iso+'T12:00:00'))/86400000) : 0; }
 function gerFaixa(p){ return !p ? null : p<=50 ? 'ate50' : p<=100 ? '51a100' : 'mais100'; }
-const GER_FAIXAS = [['ate50','até 50 pessoas'],['51a100','51 a 100'],['mais100','mais de 100']];
+function _gerFaixaNome(k){ return (GER_FAIXAS.find(f=>f[0]===k)||[,''])[1]; }
+function gerCor(m){ if(m===null || m===undefined || !isFinite(m)) return 'neutro'; return m>=gerCfg.verde ? 'verde' : m>=gerCfg.amarelo ? 'amarelo' : 'vermelho'; }
+function _gerLegenda(){ return `<span class="mg-leg"><i class="vermelho"></i>vermelho abaixo de ${gerCfg.amarelo}% <i class="amarelo"></i>amarelo de ${gerCfg.amarelo}% a ${gerCfg.verde}% <i class="verde"></i>verde a partir de ${gerCfg.verde}%</span>`; }
 
 // ---------- números de um evento ----------
 function gerNumeros(ct, orcPorId){
@@ -12299,12 +12396,12 @@ function gerNumeros(ct, orcPorId){
   lista.forEach(d=>{
     const v = Number(d.valor)||0;
     const imp = d.categoria===GER_CAT_IMPOSTO || /^Impostos/.test(d.desc||'');
-    const cat = imp ? GER_CAT_IMPOSTO : (d.categoria || 'Outros');
+    if(imp){ imposto += v; return; }   // o DAS fica nas contas fixas
+    const cat = d.categoria || 'Outros';
     porCat[cat] = (porCat[cat]||0) + v;
-    if(imp) imposto += v; else operacional += v;
+    operacional += v;
   });
   const equipe = porCat[GER_CAT_EQUIPE]||0;
-  const despesas = imposto + operacional;
   let pessoas = 0; try{ pessoas = _convidadosCt(ct, orcPorId||{}); }catch(e){}
   const ultima = _eqpUltimaData(ct) || ct.ev_data || '';
   const passou = !!ultima && ultima < _gerHoje();
@@ -12312,134 +12409,171 @@ function gerNumeros(ct, orcPorId){
   const temDesp = operacional > 0;
   const fechada = !!ct.despesas_fechadas || (legado && temDesp);
   const semCobranca = !!ct.sem_pagamento;
-  const encomenda = !!ct.encomenda;   // encomenda (não é evento): fica fora das análises
-  const lucro = receita - despesas;
+  const encomenda = !!ct.encomenda;
+  const lucro = receita - operacional;
   const margem = receita>0 ? lucro/receita*100 : null;
-  return {ct, receita, despesas, imposto, operacional, equipe, outros: operacional-equipe, porCat, pessoas, ultima, passou, legado,
+  return {ct, receita, despesas: operacional, imposto, operacional, equipe, outros: operacional-equipe, porCat, pessoas, ultima, passou, legado,
     temDesp, fechada, semCobranca, encomenda, lucro, margem,
     receitaPP: pessoas ? receita/pessoas : null, custoPP: pessoas ? operacional/pessoas : null, lucroPP: pessoas ? lucro/pessoas : null};
 }
-// evento que entra nas médias: já aconteceu, tem despesas, está fechado e tem cobrança
 function gerConfiavel(n){ return !n.encomenda && n.passou && n.temDesp && n.fechada && !n.semCobranca && n.receita>0 && n.margem!==null && n.margem>-60; }
-function gerCor(m){ if(m===null || m===undefined) return 'neutro'; return m>=gerCfg.verde ? 'verde' : m>=gerCfg.amarelo ? 'amarelo' : 'vermelho'; }
-
-// o que falta para as despesas estarem completas
 function gerSituacao(n){
-  if(n.fechada) return {cod:'fechada', txt:'despesas fechadas'};
+  if(n.fechada) return {cod:'fechada', txt:'evento fechado'};
   if(!n.passou) return {cod:'futuro', txt:'evento ainda não aconteceu'};
-  if(!n.temDesp) return {cod:'sem', txt:'nada lançado'};
+  if(!n.temDesp) return {cod:'sem', txt:'sem despesas lançadas'};
   const motivos = [];
   if(!n.equipe && !_gerEhCasinha(n.ct) && n.receita>1500) motivos.push('sem equipe');
   if(n.receita>0 && n.operacional < n.receita*0.15) motivos.push('gasto muito baixo para o valor');
-  if(motivos.length) return {cod:'incompleta', txt:'parece incompleta: '+motivos.join(' e ')};
-  return {cod:'aberta', txt:'lançadas, falta conferir e fechar'};
+  if(motivos.length) return {cod:'incompleta', txt:'despesas parecem incompletas: '+motivos.join(' e ')};
+  return {cod:'aberta', txt:'despesas lançadas, falta fechar'};
 }
-
 function gerEventosBase(){
   const orcPorId = {}; try{ getOrcs().forEach(o=>orcPorId[o.id]=o); }catch(e){}
   return getContrs().filter(c=>_gerAtivo(c) && c.ev_data).map(ct=>gerNumeros(ct, orcPorId));
 }
 
-// ---------- contas fixas por evento ----------
-function _gerMesAnt(mesId, k){ const [a,m]=mesId.split('-').map(Number); const d=new Date(a, m-1-k, 1); return finMesId(d); }
+// ---------- contas fixas e caixa ----------
 function gerContasFixasDoMes(mesId){
+  // contas da empresa (PJ) do mês, com o DAS. Se o mês não tem contas lançadas, usa o valor das Metas.
+  let v = 0, das = 0;
   try{
     const mes = getFinMes(mesId);
-    const l = [...getFinContasDoMes(mesId).map(c=>({nome:c.nome, setor:c.setor, valor:finValorNoMes(c.id, c.valor, mes)})),
-      ...getParceladasDoMes(mesId).map(cp=>({nome:cp.nome, setor:cp.setor, valor:finValorNoMes(cp.id, cp.valor_parcela, mes)}))];
-    // só da empresa (PJ) e sem o imposto (o DAS já está nas despesas de cada evento)
-    return l.filter(c=>c.setor==='PJ' && !/\bDAS\b|SIMPLES/i.test(c.nome||'')).reduce((s,c)=>s+(Number(c.valor)||0),0);
-  }catch(e){ return 0; }
+    [...getFinContasDoMes(mesId).map(c=>({nome:c.nome, setor:c.setor, valor:finValorNoMes(c.id, c.valor, mes)})),
+     ...getParceladasDoMes(mesId).map(cp=>({nome:cp.nome, setor:cp.setor, valor:finValorNoMes(cp.id, cp.valor_parcela, mes)}))]
+      .filter(c=>c.setor==='PJ').forEach(c=>{ const x=Number(c.valor)||0; v+=x; if(/\bDAS\b|SIMPLES/i.test(c.nome||'')) das+=x; });
+  }catch(e){}
+  if(!v && gerCfg.contasFixasMensal) return {valor:Number(gerCfg.contasFixasMensal)||0, das:0, estimado:true};
+  return {valor:v, das, estimado:false};
 }
-function gerQtdEventosMes(mesId, base){ return (base||gerEventosBase()).filter(n=>!n.encomenda && (n.ct.ev_data||'').slice(0,7)===mesId).length; }
+function gerCaixaMes(mesId){
+  // mesma conta do cartão "Caixa do mês" do Livro-Caixa (PJ + PF): entrou − contas − despesas dos eventos
+  try{
+    const mes = getFinMes(mesId);
+    const contas = [...getFinContasDoMes(mesId).map(c=>finValorNoMes(c.id, c.valor, mes)), ...getParceladasDoMes(mesId).map(cp=>finValorNoMes(cp.id, cp.valor_parcela, mes))].reduce((s,x)=>s+(Number(x)||0),0);
+    const entrou = (mes.receitas||[]).reduce((s,r)=>s+(Number(r.valor)||0),0);
+    const despEv = getContrs().filter(c=>!c.excluido && c.status!=='Cancelado' && (c.ev_data||'').slice(0,7)===mesId)
+      .reduce((s,c)=>s+getDespesasEvento(c.id).filter(d=>d.categoria!=='Impostos').reduce((t,d)=>t+(Number(d.valor)||0),0),0);
+    return {entrou, contas, despEv, saldo: entrou-contas-despEv};
+  }catch(e){ return {entrou:0, contas:0, despEv:0, saldo:0}; }
+}
 function gerCustoFixoPorEvento(base){
-  if(gerCfg.custoFixoManual!==null && gerCfg.custoFixoManual!==undefined && gerCfg.custoFixoManual!=='') return {valor:Number(gerCfg.custoFixoManual)||0, auto:false, txt:'valor escolhido por vocês'};
   base = base || gerEventosBase();
   const atual = finMesId(new Date());
   let contas = 0, eventos = 0; const meses = [];
   for(let k=1;k<=3;k++){
-    const m = _gerMesAnt(atual, k), q = gerQtdEventosMes(m, base), c = gerContasFixasDoMes(m);
+    const m = _gerMesAnt(atual, k), q = base.filter(n=>!n.encomenda && (n.ct.ev_data||'').slice(0,7)===m).length, c = gerContasFixasDoMes(m).valor;
     if(q && c){ contas += c; eventos += q; meses.push(m); }
   }
-  if(!eventos) return {valor:0, auto:true, txt:'sem dados ainda'};
-  const NM = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-  return {valor:contas/eventos, auto:true, txt:`contas da empresa (PJ, sem o DAS) de ${meses.reverse().map(m=>NM[parseInt(m.slice(5))-1]).join(', ')} ÷ ${eventos} eventos`};
+  if(!eventos) return {valor:0, txt:'sem dados ainda'};
+  return {valor:contas/eventos, txt:`contas fixas da empresa (com DAS) de ${meses.reverse().map(m=>GER_MES_CURTO[parseInt(m.slice(5))-1]).join(', ')} ÷ ${eventos} eventos`};
 }
 
-// ---------- médias do histórico (por tipo) ----------
-function gerMedias(tipo, base, pessoas){
-  base = (base || gerEventosBase()).filter(gerConfiavel);
-  let amostra = base.filter(n=>n.ct.tipo===tipo);
-  const doTipo = amostra.length>=2;
-  if(!doTipo) amostra = base;
-  // com o nº de pessoas: compara com eventos do mesmo tamanho (se houver pelo menos 3)
-  const faixa = gerFaixa(pessoas);
-  const mesmaFaixa = faixa ? amostra.filter(n=>gerFaixa(n.pessoas)===faixa) : [];
-  const porTamanho = mesmaFaixa.length>=3;
-  const comPessoas = (porTamanho ? mesmaFaixa : amostra).filter(n=>n.pessoas>=10);
-  const comEquipe = base.filter(n=>n.equipe>0);
-  const pctCat = {};
-  const cats = new Set(); amostra.forEach(n=>Object.keys(n.porCat).forEach(c=>cats.add(c)));
-  cats.forEach(c=>{ pctCat[c] = _gerMedia(amostra.map(n=>(n.porCat[c]||0)/n.receita*100)); });
-  return {
-    qtd: porTamanho ? mesmaFaixa.length : amostra.length, doTipo, porTamanho, faixa,
-    equipeFaixa: porTamanho ? _gerMediana(mesmaFaixa.filter(n=>n.equipe>0).map(n=>n.equipe)) : null,
-    outrosPP: _gerMediana(comPessoas.map(n=>n.outros/n.pessoas)),
-    equipePP: _gerMediana(comPessoas.filter(n=>n.equipe>0).map(n=>n.equipe/n.pessoas)),
-    // equipe mínima: o que se paga de equipe num evento pequeno (até 50 pessoas)
-    equipeMin: _gerMediana(comEquipe.filter(n=>n.pessoas && n.pessoas<=50).map(n=>n.equipe)) || 600,
-    margem: _gerMediana(amostra.map(n=>n.margem)),
-    receitaPP: _gerMediana(comPessoas.map(n=>n.receitaPP)),
-    pctCat
-  };
-}
-
-// ---------- estimativa (orçamento) ----------
-function gerEstimar({tipo, pessoas, receita, pj, equipeForm}){
+// ---------- OS NÚMEROS DO MÊS (fonte única) ----------
+function gerMes(ano, mes){
+  const mesId = _gerMesId(ano, mes);
   const base = gerEventosBase();
-  const md = gerMedias(tipo, base, pessoas);
-  if(!md.qtd || !pessoas) return null;
-  const eqHist = Math.max(md.equipeMin||0, (md.equipePP||0)*pessoas, (md.faixa==='ate50' && md.equipeFaixa) || 0);
-  const equipe = Math.max(eqHist, equipeForm||0);
-  const outros = (md.outrosPP||0)*pessoas;
-  const taxaImp = pj ? 0.0603 : 0;
-  const imposto = receita*taxaImp;
-  const fixo = gerCustoFixoPorEvento(base);
-  const sobra = receita - equipe - outros - imposto;
-  const margem = receita>0 ? sobra/receita*100 : null;
-  // preço por pessoa para chegar à meta verde: receita × (1 − meta − imposto) = custos
-  const precoPara = meta => { const den = 1 - meta/100 - taxaImp; return den>0 ? (equipe+outros)/den/pessoas : null; };
-  return {md, equipe, outros, imposto, fixo, sobra, margem, lucroReal: sobra - fixo.valor,
-    precoVerde: precoPara(gerCfg.verde), precoAmarelo: precoPara(gerCfg.amarelo), equipePct: receita ? equipe/receita*100 : null};
+  const contrs = getContrs().filter(_gerAtivo);
+  const noMes = iso => (iso||'').slice(0,7)===mesId;
+  // vendas e conversão
+  const assinados = contrs.filter(c=>noMes(c.data_ass || c.criadoEm));
+  const orcsMes = getOrcs().filter(o=>noMes(o.criadoEm));
+  const idsComContrato = new Set(contrs.filter(c=>c.orc_id).map(c=>c.orc_id));
+  const viraram = orcsMes.filter(o=>idsComContrato.has(o.id)).length;
+  // eventos
+  const eventos = base.filter(n=>!n.encomenda && noMes(n.ct.ev_data)).sort((a,b)=>(a.ct.ev_data||'').localeCompare(b.ct.ev_data||''));
+  const realizados = eventos.filter(n=>n.passou);
+  const futuros = eventos.filter(n=>!n.passou);
+  const recReal = realizados.reduce((s,n)=>s+n.receita,0);
+  const despReal = realizados.reduce((s,n)=>s+n.operacional,0);
+  const provisorios = realizados.filter(n=>!n.fechada && !n.semCobranca);
+  const semDespesa = realizados.filter(n=>!n.temDesp && !n.semCobranca && !_gerEhCasinha(n.ct));
+  const sobra = recReal - despReal;
+  const cf = gerContasFixasDoMes(mesId);
+  const lucroReal = sobra - cf.valor;
+  return {mesId, ano, mes, nome:_gerNomeMes(mesId), base,
+    vendas:{qtd:assinados.length, valor:assinados.reduce((s,c)=>s+parseMoedaBR(c.valor_total),0), lista:assinados},
+    orcs:{feitos:orcsMes.length, viraram, conversao: orcsMes.length ? Math.round(viraram/orcsMes.length*100) : 0},
+    eventos, realizados, futuros,
+    valorEventos: eventos.reduce((s,n)=>s+n.receita,0), recReal, despReal, recFut: futuros.reduce((s,n)=>s+n.receita,0),
+    sobra, sobraPct: recReal ? sobra/recReal*100 : null, provisorios, semDespesa,
+    contasFixas: cf, lucroReal, caixa: gerCaixaMes(mesId), atual: mesId===finMesId(new Date())};
+}
+function gerLeituraMes(M){
+  const p = [];
+  if(!M.realizados.length) return `Nenhum evento realizado em ${M.nome} ainda.${M.futuros.length?` Estão agendados ${M.futuros.length} evento${M.futuros.length>1?'s':''} (${_gerR0(M.recFut)}).`:''}`;
+  const sp = M.sobraPct!==null ? ` (${Math.round(M.sobraPct)}% de ${_gerR0(M.recReal)})` : '';
+  if(M.lucroReal>=0) p.push(`Os eventos realizados deixaram ${_gerR0(M.sobra)} de sobra${sp}, o que cobriu as contas fixas de ${_gerR0(M.contasFixas.valor)}: o lucro real ${M.atual?'até agora ':''}é de ${_gerR0(M.lucroReal)}.`);
+  else p.push(`A sobra dos eventos, ${_gerR0(M.sobra)}${sp}, não cobriu as contas fixas de ${_gerR0(M.contasFixas.valor)}: faltaram ${_gerR0(-M.lucroReal)}. Para empatar, os eventos precisariam deixar ${_gerR0(M.contasFixas.valor)} de sobra.`);
+  if(M.futuros.length) p.push(`Ainda ${M.futuros.length>1?'vão acontecer':'vai acontecer'} ${M.futuros.length} evento${M.futuros.length>1?'s':''} neste mês (${_gerR0(M.recFut)}).`);
+  if(M.provisorios.length) p.push(`Provisório: ${M.provisorios.length} evento${M.provisorios.length>1?'s':''} realizado${M.provisorios.length>1?'s':''} ainda sem fechamento${M.semDespesa.length?`, ${M.semDespesa.length} sem nenhuma despesa lançada`:''}.`);
+  if(gerCfg.metaLucro) p.push(M.lucroReal>=gerCfg.metaLucro ? `Meta de lucro (${_gerR0(gerCfg.metaLucro)}) atingida.` : `Faltam ${_gerR0(gerCfg.metaLucro-M.lucroReal)} para a meta de lucro de ${_gerR0(gerCfg.metaLucro)}.`);
+  return p.join(' ');
 }
 
+// ---------- BASE HISTÓRICA DE PREÇO (últimos 6 meses, eventos fechados) ----------
+function gerBaseHistorica(base){
+  const ini = _gerMesAnt(finMesId(new Date()), 6);
+  return (base || gerEventosBase()).filter(n=>gerConfiavel(n) && n.pessoas>=5 && (n.ct.ev_data||'').slice(0,7)>=ini);
+}
+function _gerStats(l){
+  if(!l.length) return null;
+  return {n:l.length, custoPP:_gerMediana(l.map(n=>n.custoPP)), precoPP:_gerMediana(l.map(n=>n.receitaPP)), margem:_gerMediana(l.map(n=>n.margem))};
+}
+function gerPrecoPorTipo(base){
+  const h = gerBaseHistorica(base);
+  const tipos = [...new Set(h.map(n=>n.ct.tipo||'Sem tipo'))].filter(t=>!_gerEhCasinha({tipo:t}));
+  const geral = _gerStats(h.filter(n=>!_gerEhCasinha(n.ct)));
+  const alvo = gerCfg.alvo/100, piso = gerCfg.amarelo/100;
+  return {geral, tipos: tipos.map(t=>{
+    const s = _gerStats(h.filter(n=>(n.ct.tipo||'Sem tipo')===t));
+    return {tipo:t, ...s, precoMin: s.custoPP/(1-alvo), precoPiso: s.custoPP/(1-piso), pequena: s.n<3};
+  }).sort((a,b)=>b.n-a.n)};
+}
+// estimativa para o orçamento: mesmo tipo e tamanho (≥3 eventos) → mesmo tipo → todos
+function gerEstimar({tipo, pessoas, receita}){
+  const h = gerBaseHistorica();
+  if(!h.length || !pessoas) return null;
+  const doTipo = h.filter(n=>n.ct.tipo===tipo);
+  const faixa = gerFaixa(pessoas);
+  const daFaixa = doTipo.filter(n=>gerFaixa(n.pessoas)===faixa);
+  const sTipo = _gerStats(doTipo), sFaixa = _gerStats(daFaixa), sGeral = _gerStats(h.filter(n=>!_gerEhCasinha(n.ct)));
+  let usado, fonte;
+  if(sFaixa && sFaixa.n>=3){ usado = sFaixa; fonte = `${sFaixa.n} eventos de ${tipoExibicao(tipo)} com ${_gerFaixaNome(faixa)}`; }
+  else if(sTipo){ usado = sTipo; fonte = `${sTipo.n} evento${sTipo.n>1?'s':''} de ${tipoExibicao(tipo)}`; }
+  else { usado = sGeral; fonte = `${sGeral.n} eventos de todos os tipos`; }
+  const pequena = !sTipo || sTipo.n<3;
+  const custoPP = usado.custoPP;
+  const precoPP = receita/pessoas;
+  const margem = precoPP>0 ? (precoPP-custoPP)/precoPP*100 : null;
+  return {custoPP, custoTotal: custoPP*pessoas, precoPP, margem, cor:gerCor(margem), fonte, pequena, sTipo, sGeral, faixa,
+    precoMin: custoPP/(1-gerCfg.alvo/100), precoPiso: custoPP/(1-gerCfg.amarelo/100)};
+}
+
+// ---------- 4) SEMÁFORO NO ORÇAMENTO ----------
 function renderLucroPrevisto(){
   const el = document.getElementById('lucro-previsto'); if(!el) return;
   const tipo = getTipo();
-  const ad = parseInt(gv('n_adultos'))||0, c59 = parseInt(gv('n_c59'))||0, staff = parseInt(gv('n_staff'))||0;
-  const pessoas = ad + c59 + staff;
+  const pessoas = (parseInt(gv('n_adultos'))||0) + (parseInt(gv('n_c59'))||0);
   const receita = parseMoedaBR((document.getElementById('total_geral')?.textContent||'').replace('R$',''));
-  if(!tipo || !pessoas || !receita || _gerEhCasinha({tipo})){ el.innerHTML=''; return; }
-  const eqForm = parseMoedaBR((document.getElementById('mdo-total')?.value||'').replace('R$',''));
-  const e = gerEstimar({tipo, pessoas, receita, pj: gv('cli_tipo')==='PJ', equipeForm: eqForm});
+  if(!tipo || !pessoas || !receita || _gerEhCasinha({tipo})){ el.innerHTML = tipo && !_gerEhCasinha({tipo}) && !pessoas ? `<div class="mg-sem neutro"><div class="mg-sem-top"><span>⚪ Semáforo de preço</span></div><div class="mg-sem-nota">Preencha o nº de convidados e o preço para ver se o valor está bom.</div></div>` : ''; return; }
+  const e = gerEstimar({tipo, pessoas, receita});
   if(!e){ el.innerHTML=''; return; }
-  const cor = gerCor(e.margem);
-  const ico = {verde:'🟢', amarelo:'🟡', vermelho:'🔴'}[cor] || '⚪';
-  const titulo = {verde:'Lucro previsto bom', amarelo:'Lucro previsto apertado', vermelho:'Atenção: lucro previsto baixo'}[cor];
-  const ppAtual = receita/pessoas;
-  const precisa = cor!=='verde' && e.precoVerde && e.precoVerde>ppAtual;
-  const pequeno = pessoas<=50 && e.equipePct!==null && e.equipePct>30;
-  const taxaEquipe = precisa ? Math.ceil((e.precoVerde*pessoas - receita)/10)*10 : 0;
-  el.innerHTML = `<div class="ger-prev ger-${cor}">
-    <div class="ger-prev-top"><span>${ico} ${titulo}</span><b>${e.margem===null?'—':Math.round(e.margem)+'%'}</b></div>
-    <div class="ger-prev-l"><span>Equipe (estimada)</span><span>− ${_gerR(e.equipe)}</span></div>
-    <div class="ger-prev-l"><span>Compras e outros (${_gerR(e.md.outrosPP||0)}/pessoa)</span><span>− ${_gerR(e.outros)}</span></div>
-    ${e.imposto?`<div class="ger-prev-l"><span>Imposto (DAS ~6%)</span><span>− ${_gerR(e.imposto)}</span></div>`:''}
-    <div class="ger-prev-l forte"><span>Sobra do evento</span><span>${_gerR(e.sobra)}</span></div>
-    ${e.fixo.valor?`<div class="ger-prev-l"><span>Depois das contas fixas (~${_gerR(e.fixo.valor)} por evento)</span><span class="${e.lucroReal<0?'ger-neg':''}">${_gerR(e.lucroReal)}</span></div>`:''}
-    ${precisa?`<div class="ger-prev-dica">Para ficar no verde (${gerCfg.verde}%): <b>${_gerR(e.precoVerde)} por pessoa</b> (total ${_gerR(e.precoVerde*pessoas)}). Hoje está ${_gerR(ppAtual)} por pessoa.</div>`:''}
-    ${pequeno?`<div class="ger-prev-dica">👥 <b>Evento pequeno:</b> a equipe sozinha leva ${Math.round(e.equipePct)}% do valor (ela custa quase o mesmo para 35 ou 60 pessoas).${taxaEquipe>0?` Sugestão: cobrar uma taxa de equipe de <b>${_gerR(taxaEquipe)}</b>. <button type="button" class="btn-sm" onclick="gerAddTaxaEquipe(${taxaEquipe})">+ Pôr taxa de equipe</button>`:''}</div>`:''}
-    <div class="ger-prev-nota">Estimativa pela média de ${e.md.qtd} evento${e.md.qtd>1?'s':''} ${e.md.doTipo?'de '+_esc(tipoExibicao(tipo)):'(todos os tipos; ainda há poucos deste tipo)'}${e.md.porTamanho?' do mesmo tamanho ('+GER_FAIXAS.find(f=>f[0]===e.md.faixa)[1]+')':''} com despesas fechadas. Só aparece aqui, não vai para o cliente.</div>
+  const ico = {verde:'🟢', amarelo:'🟡', vermelho:'🔴'}[e.cor] || '⚪';
+  const tit = {verde:'Preço bom', amarelo:'Preço apertado', vermelho:'Preço abaixo do mínimo'}[e.cor] || 'Semáforo de preço';
+  const nomeT = tipoExibicao(tipo).toLowerCase();
+  const comp = e.sTipo ? (()=>{ const d=(e.precoPP-e.sTipo.precoPP)/e.sTipo.precoPP*100; return `Vocês costumam cobrar <b>${_gerR(e.sTipo.precoPP)}/pessoa</b> em ${_esc(nomeT)} (mediana de ${e.sTipo.n} evento${e.sTipo.n>1?'s':''}); esta proposta está em <b>${_gerR(e.precoPP)}</b>, ${Math.abs(Math.round(d))}% ${d<0?'abaixo':'acima'} da média.`; })() : `Ainda não há ${_esc(nomeT)} fechado na base; a comparação usa todos os tipos.`;
+  const falta = e.precoMin>e.precoPP ? Math.ceil((e.precoMin*pessoas - receita)/10)*10 : 0;
+  el.innerHTML = `<div class="mg-sem ${e.cor}">
+    <div class="mg-sem-top"><span>${ico} ${tit}</span><b>${_gerPct(e.margem)}</b></div>
+    <div class="mg-sem-sub">margem estimada = (preço − custo) ÷ preço</div>
+    ${e.cor==='vermelho'?`<div class="mg-sem-alerta">Margem estimada de ${_gerPct(e.margem)}: abaixo do mínimo recomendado (${gerCfg.amarelo}%) para ${_esc(nomeT)}.</div>`:''}
+    <div class="mg-sem-l"><span>Custo estimado por pessoa</span><b>${_gerR(e.custoPP)}</b></div>
+    <div class="mg-sem-l"><span>Custo estimado total (${pessoas} pessoas)</span><b>${_gerR(e.custoTotal)}</b></div>
+    <div class="mg-sem-l"><span>Preço por pessoa desta proposta</span><b>${_gerR(e.precoPP)}</b></div>
+    <div class="mg-sem-txt">${comp}</div>
+    <div class="mg-sem-txt">Para margem de ${gerCfg.alvo}%, cobre pelo menos <b>${_gerR(e.precoMin)}/pessoa</b> (total ${_gerR(e.precoMin*pessoas)}). Piso amarelo (${gerCfg.amarelo}%): ${_gerR(e.precoPiso)}/pessoa.</div>
+    ${falta>0 && pessoas<=50 ? `<div class="mg-sem-txt">👥 Evento pequeno: a equipe custa quase o mesmo para 35 ou 60 pessoas. Uma taxa de equipe de <b>${_gerR(falta)}</b> leva a proposta ao preço mínimo. <button type="button" class="btn-sm" onclick="gerAddTaxaEquipe(${falta})">+ Pôr taxa de equipe</button></div>`:''}
+    <div class="mg-sem-nota">Base: ${_esc(e.fonte)} realizados e fechados nos últimos 6 meses.${e.pequena?` <b>Base pequena (${e.sTipo?e.sTipo.n:0} evento${e.sTipo&&e.sTipo.n===1?'':'s'} deste tipo): sugestão com cautela.</b> Média geral: custo ${_gerR(e.sGeral.custoPP)}/pessoa, preço ${_gerR(e.sGeral.precoPP)}/pessoa.`:''} Não desconta as contas fixas. Só aparece aqui, não vai para o cliente.</div>
   </div>`;
 }
 function gerAddTaxaEquipe(v){
@@ -12447,33 +12581,41 @@ function gerAddTaxaEquipe(v){
   adicionarTaxaOrc('Taxa de equipe', v, 1);
 }
 
-// ---------- 1) Início: lançar / fechar as despesas ----------
+// ---------- 5) ALERTAS E FECHAMENTO ----------
 function gerEventosPendentes(){
   return gerEventosBase().filter(n=>n.passou && !n.fechada && n.ultima>=GER_DESDE && !n.semCobranca && !n.encomenda)
     .map(n=>({...n, uteis: gerDiasUteisDesde(n.ultima), dias: _gerDiasDesde(n.ultima), sit: gerSituacao(n)}))
     .filter(n=>n.uteis>=1 || n.dias>=2)
     .sort((a,b)=>a.ultima.localeCompare(b.ultima));
 }
+function _gerQuandoEvento(n){
+  const d = new Date(n.ultima+'T12:00:00');
+  const sem = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'][d.getDay()];
+  const ehSemana = n.dias<=7 ? (d.getDay()===0||d.getDay()===6 ? `de ${sem}` : `de ${sem}-feira`) : 'de';
+  return `${tipoExibicao(n.ct.tipo)||'Evento'} ${ehSemana} ${fmtD(n.ultima).slice(0,5)}`;
+}
 function gerTarefasInicio(add){
   try{
     gerEventosPendentes().forEach(n=>{
       const ct = n.ct;
       const urg = n.uteis>=2 || n.dias>=4;
-      const quando = n.dias===1 ? 'ontem' : `há ${n.dias} dias`;
-      let txt;
-      if(n.sit.cod==='sem') txt = `Lançar as despesas · <b>${_esc(ct.nome||'evento')}</b> · evento ${quando} · <span class="${urg?'ini-vermelho':''}">nada lançado ainda</span>`;
-      else if(n.sit.cod==='incompleta') txt = `Completar as despesas · <b>${_esc(ct.nome||'evento')}</b> · evento ${quando} · <span class="${urg?'ini-vermelho':''}">${_esc(n.sit.txt)}</span>`;
-      else txt = `Conferir e fechar as despesas · <b>${_esc(ct.nome||'evento')}</b> · evento ${quando} · lançado ${_gerR(n.despesas)}`;
-      add(urg?0:1, 45, 'Despesas', txt,
-        `<button class="btn-sm ini-btn-acao" onclick="event.stopPropagation();gerAbrirDespesasEvento('${ct.id}')">Abrir</button>`+
-        (n.sit.cod==='aberta'?`<button class="btn-sm ini-btn-ok" title="Fechar as despesas" onclick="event.stopPropagation();gerFecharDespesas('${ct.id}')">✓</button>`:''),
-        `gerAbrirDespesasEvento('${ct.id}')`);
+      const hd = `há ${n.dias} dia${n.dias>1?'s':''}`;
+      const txt = n.sit.cod==='sem' ? `${hd} sem despesas lançadas` : n.sit.cod==='incompleta' ? `${hd} · ${n.sit.txt}` : `${hd} · despesas lançadas, falta fechar o evento`;
+      add(urg?0:1, 45, 'Despesas', `${_esc(_gerQuandoEvento(n))} · <b>${_esc(ct.nome||'evento')}</b> — <span class="${urg?'ini-vermelho':''}">${txt}</span>`,
+        `<button class="btn-sm ini-btn-acao" onclick="event.stopPropagation();gerAbrirFechamento('${ct.id}')">${n.sit.cod==='aberta'?'Fechar evento':'Lançar despesas agora'}</button>`,
+        `gerAbrirFechamento('${ct.id}')`);
     });
   }catch(e){ console.warn('Gerência (Início):', e); }
 }
+function gerAtualizarSelos(){
+  try{
+    const q = gerEventosPendentes().length;
+    const nav = document.getElementById('nav-financeiro');
+    if(nav){ let b = nav.querySelector('.mg-badge'); if(q){ if(!b){ b=document.createElement('span'); b.className='mg-badge'; nav.appendChild(b); } b.textContent=q; b.title=q+' evento(s) sem fechamento'; } else if(b) b.remove(); }
+  }catch(e){}
+}
 function gerAbrirDespesasEvento(id){
-  eventoLucroAberto = id;
-  gerFiltroLucro = 'todos';
+  eventoLucroAberto = id; gerFiltroLucro = 'todos';
   if(typeof irFinanceiro==='function') irFinanceiro();
   setTimeout(()=>{
     try{ finAbrirLucroEventos(); }catch(e){}
@@ -12481,55 +12623,154 @@ function gerAbrirDespesasEvento(id){
     setTimeout(()=>document.getElementById('ger-ev-'+id)?.scrollIntoView({behavior:'smooth', block:'start'}), 150);
   }, 80);
 }
-
-// ---------- 2) Fechar / reabrir as despesas ----------
-async function gerFecharDespesas(id){
+function gerFecharDespesas(id){ gerAbrirFechamento(id); }
+async function gerReabrirDespesas(id){
   const contrs = getContrs(), ct = contrs.find(c=>c.id===id); if(!ct) return;
-  const n = gerNumeros(ct, {}); const sit = gerSituacao({...n, fechada:false});
-  let msg = `Fechar as despesas de ${ct.nome||'este evento'}?\n\nRecebido: ${_gerR(n.receita)}\nDespesas: ${_gerR(n.despesas)}\nSobrou: ${_gerR(n.lucro)}${n.margem!==null?' ('+Math.round(n.margem)+'%)':''}\n\nDepois de fechar, o evento entra nas análises e médias.`;
-  if(sit.cod==='sem') msg = `${ct.nome||'Este evento'} está SEM nenhuma despesa lançada.\n\nFechar assim mesmo (evento sem custo)?`;
-  else if(sit.cod==='incompleta') msg = `Atenção: as despesas ${sit.txt}.\n\n`+msg;
-  if(!confirm(msg)) return;
-  ct.despesas_fechadas = true; ct.despesas_fechadas_em = new Date().toISOString(); ct.despesas_fechadas_por = getUsuarioAtual()||'—';
-  ct.atualizadoEm = ct.despesas_fechadas_em;
-  ct.historico = [...(ct.historico||[]), {data:ct.atualizadoEm, por:ct.despesas_fechadas_por, texto:`Despesas do evento fechadas: ${_gerR(n.despesas)} · lucro ${_gerR(n.lucro)}${n.margem!==null?' ('+Math.round(n.margem)+'%)':''}`}];
+  if(!confirm(`Reabrir o fechamento de ${ct.nome||'este evento'}? O lucro volta a ser provisório até fechar de novo.`)) return;
+  ct.despesas_fechadas = false; ct.atualizadoEm = new Date().toISOString();
+  ct.historico = [...(ct.historico||[]), {data:ct.atualizadoEm, por:getUsuarioAtual()||'—', texto:'Fechamento do evento reaberto'}];
   saveContrs(contrs);
-  renderLucroEventos(); try{ renderInicio(); }catch(e){}
+  _gerDepoisDeMudar();
 }
 async function gerMarcarEncomenda(id, on){
   const contrs = getContrs(), ct = contrs.find(c=>c.id===id); if(!ct) return;
-  if(on && !confirm(`Marcar ${ct.nome||'este contrato'} como ENCOMENDA (não é evento)?\n\nO sistema deixa de pedir as despesas e ele fica fora das análises de lucro.`)) return;
+  if(on && !confirm(`Marcar ${ct.nome||'este contrato'} como ENCOMENDA (não é evento)?\n\nO sistema deixa de pedir as despesas e ele fica fora dos eventos e das análises de lucro.`)) return;
   ct.encomenda = !!on; ct.atualizadoEm = new Date().toISOString();
   ct.historico = [...(ct.historico||[]), {data:ct.atualizadoEm, por:getUsuarioAtual()||'—', texto: on?'Marcado como encomenda (não é evento)':'Desmarcado como encomenda'}];
   saveContrs(contrs);
-  renderLucroEventos(); try{ renderInicio(); }catch(e){}
+  document.getElementById('mg-fech')?.remove();
+  _gerDepoisDeMudar();
 }
-async function gerReabrirDespesas(id){
-  const contrs = getContrs(), ct = contrs.find(c=>c.id===id); if(!ct) return;
-  if(!confirm(`Reabrir as despesas de ${ct.nome||'este evento'}? O lucro volta a ser provisório até fechar de novo.`)) return;
-  ct.despesas_fechadas = false; ct.atualizadoEm = new Date().toISOString();
-  ct.historico = [...(ct.historico||[]), {data:ct.atualizadoEm, por:getUsuarioAtual()||'—', texto:'Despesas do evento reabertas'}];
-  saveContrs(contrs);
-  renderLucroEventos(); try{ renderInicio(); }catch(e){}
+function _gerDepoisDeMudar(){
+  try{ renderLucroEventos(); }catch(e){}
+  try{ renderInicio(); }catch(e){}
+  try{ if(document.getElementById('tela-resultados')?.classList.contains('ativa')) renderResultados(); }catch(e){}
+  gerAtualizarSelos();
+}
+function _gerPagoInfo(ct){
+  const total = parseMoedaBR(ct.valor_total);
+  let pago = 0; try{ pago = totalPagoContrato(ct.pagamentos, ct); }catch(e){}
+  return {total, pago, ok: !!ct.sem_pagamento || pago >= total-0.009, falta: Math.max(0,total-pago)};
+}
+// maior desvio do evento em relação à média do tipo (texto simples)
+function gerOQuePesou(n, base){
+  const h = gerBaseHistorica(base).filter(x=>x.ct.id!==n.ct.id);
+  let amostra = h.filter(x=>x.ct.tipo===n.ct.tipo); const doTipo = amostra.length>=3; if(!doTipo) amostra = h;
+  if(!amostra.length || !n.receita) return null;
+  let melhor = null;
+  Object.entries(n.porCat).forEach(([c,v])=>{
+    const pct = v/n.receita*100, m = _gerMedia(amostra.map(x=>(x.porCat[c]||0)/x.receita*100));
+    if(m===null) return; const ex = pct-m;
+    if(ex>=5 && v>=150 && (!melhor || ex>melhor.ex)) melhor = {c, pct, m, ex, v};
+  });
+  if(!melhor) return null;
+  return {...melhor, txt:`${melhor.c} pesou ${Math.round(melhor.pct)}% do valor do evento, acima da média de ${Math.round(melhor.m)}% ${doTipo?'deste tipo':'dos eventos'}.`};
 }
 
-// ---------- 4) Raio-X do evento ----------
+function gerAbrirFechamento(id){
+  const ct = getContrs().find(c=>c.id===id); if(!ct) return;
+  document.getElementById('mg-fech')?.remove();
+  const f = document.createElement('div'); f.id='mg-fech'; f.className='mg-fundo';
+  f.onclick = e=>{ if(e.target===f) f.remove(); };
+  document.body.appendChild(f);
+  _gerPintarFechamento(id);
+}
+function _gerPintarFechamento(id, limpar){
+  const f = document.getElementById('mg-fech'); if(!f) return;
+  const digitados = limpar ? [] : GER_CATS_FECH.map((c,i)=>document.getElementById('mg-fc-'+i)?.value||'');
+  const ct = getContrs().find(c=>c.id===id); if(!ct){ f.remove(); return; }
+  const base = gerEventosBase();
+  const n = base.find(x=>x.ct.id===id) || gerNumeros(ct, {});
+  const est = n.pessoas ? gerEstimar({tipo:ct.tipo, pessoas:n.pessoas, receita:n.receita}) : null;
+  const pg = _gerPagoInfo(ct);
+  const desvio = n.temDesp ? gerOQuePesou(n, base) : null;
+  const chkDesp = !!_mgDespOk[id];
+  const podeFechar = chkDesp && pg.ok;
+  const linhaComp = (rot, a, b, fmt) => `<div class="mg-comp-l"><span>${rot}</span><span>${a===null||a===undefined?'—':fmt(a)}</span><span><b>${b===null||b===undefined?'—':fmt(b)}</b></span></div>`;
+  const estDesp = est ? est.custoTotal : null;
+  f.innerHTML = `<div class="mg-caixa" role="dialog" aria-modal="true" aria-label="Fechamento do evento">
+    <div class="mg-caixa-topo"><div><h3>Fechamento do evento</h3><div class="mg-caixa-sub">${_esc(ct.nome||'Evento')} · ${_esc(tipoExibicao(ct.tipo)||'')} · ${ct.ev_data?fmtD(ct.ev_data):''}${n.pessoas?' · '+n.pessoas+' pessoas':''}</div></div>
+      <button type="button" class="btn-sm" onclick="document.getElementById('mg-fech').remove()">Fechar ✕</button></div>
+
+    <div class="mg-fech-tit">1. Despesas do evento</div>
+    <div class="mg-fech-ajuda">Escreva o valor a <b>acrescentar</b> em cada tipo de gasto (o que já está lançado aparece ao lado). O DAS não entra aqui: ele fica nas contas fixas.</div>
+    <div class="mg-fech-cats">${GER_CATS_FECH.map(([cat,,rot],i)=>`<div class="mg-fech-cat"><label for="mg-fc-${i}">${rot}</label><span class="mg-fech-ja">${n.porCat[cat]?_gerR(n.porCat[cat]):'—'}</span><input type="text" inputmode="decimal" id="mg-fc-${i}" placeholder="+ R$" oninput="gerFechTotal()"></div>`).join('')}</div>
+    <div class="mg-fech-total"><span>Já lançado: <b>${_gerR(n.operacional)}</b></span><span>A acrescentar: <b id="mg-fc-add">R$ 0,00</b></span><span>Total: <b id="mg-fc-tot" data-ja="${n.operacional}">${_gerR(n.operacional)}</b></span>
+      <button type="button" class="btn-sm" onclick="gerFechSalvarDespesas('${id}')">Salvar despesas</button></div>
+
+    <div class="mg-fech-tit">2. Estimado × real</div>
+    <div class="mg-comp">
+      <div class="mg-comp-l cab"><span></span><span>Estimado</span><span>Real</span></div>
+      ${linhaComp('Valor do evento', n.receita, n.receita, _gerR)}
+      ${linhaComp('Despesas', estDesp, n.operacional, _gerR)}
+      ${linhaComp('Lucro', estDesp!==null?n.receita-estDesp:null, n.lucro, _gerR)}
+      ${linhaComp('Margem', est?est.margem:null, n.margem, _gerPct)}
+      ${linhaComp('Custo por pessoa', est?est.custoPP:null, n.custoPP, _gerR)}
+    </div>
+    <div class="mg-fech-ajuda">${est?`Estimado pela base: ${_esc(est.fonte)}.`:'Sem nº de convidados: não dá para estimar.'} ${desvio?`<b>Maior desvio:</b> ${_esc(desvio.txt)}`:(n.temDesp?'Nenhum gasto muito fora da média.':'')}</div>
+
+    <div class="mg-fech-tit">3. Checklist de fechamento</div>
+    <label class="mg-chk"><input type="checkbox" ${chkDesp?'checked':''} onchange="gerFechChk('${id}', this.checked)"> Todas as despesas foram lançadas${n.temDesp?'':' <small>(nenhuma lançada: marque só se o evento não teve custo)</small>'}</label>
+    <div class="mg-chk ${pg.ok?'ok':'nao'}">${pg.ok?'✓':'✗'} Pagamento final recebido ${ct.sem_pagamento?'<small>(evento sem cobrança)</small>':pg.ok?`<small>(${_gerR(pg.pago)} de ${_gerR(pg.total)})</small>`:`<small>— falta receber ${_gerR(pg.falta)}</small>`}</div>
+    <div class="mg-chk ${n.fechada&&ct.despesas_fechadas?'ok':''}">${ct.despesas_fechadas?'✓ Evento fechado':'☐ Evento marcado como fechado'}</div>
+
+    <div class="mg-fech-botoes">
+      ${!n.encomenda?`<button type="button" class="btn-sm" onclick="gerMarcarEncomenda('${id}', true)">É encomenda, não evento</button>`:''}
+      ${ct.despesas_fechadas?`<button type="button" class="btn-sm" onclick="gerReabrirDespesas('${id}');document.getElementById('mg-fech')?.remove()">Reabrir</button>`
+        :`<button type="button" class="btn-sm mg-btn-pri" ${podeFechar?'':'disabled'} onclick="gerConfirmarFechamento('${id}')">✓ Fechar evento</button>`}
+    </div>
+    ${!ct.despesas_fechadas && !podeFechar?`<div class="mg-fech-ajuda">Para fechar: ${[!chkDesp?'marque que as despesas foram lançadas':'', !pg.ok?'receba o pagamento final':''].filter(Boolean).join(' e ')}. Enquanto isso o evento fica como <b>provisório</b>.</div>`:''}
+  </div>`;
+  digitados.forEach((v,i)=>{ const inp=document.getElementById('mg-fc-'+i); if(inp && v) inp.value=v; });
+  if(digitados.some(Boolean)) gerFechTotal();
+}
+function gerFechChk(id, v){ _mgDespOk[id] = v; _gerPintarFechamento(id); }
+function _gerValoresFech(){ return GER_CATS_FECH.map((c,i)=>({c, v: parseMoedaBR((document.getElementById('mg-fc-'+i)?.value||'').replace('R$',''))||0})); }
+function gerFechTotal(){
+  const add = _gerValoresFech().reduce((s,x)=>s+x.v,0);
+  const el = document.getElementById('mg-fc-add'); if(el) el.textContent = _gerR(add);
+  const t = document.getElementById('mg-fc-tot'); if(t) t.textContent = _gerR(Number(t.dataset.ja||0)+add);
+}
+async function gerFechSalvarDespesas(id){
+  const vals = _gerValoresFech().filter(x=>x.v>0);
+  if(!vals.length){ alert('Escreva pelo menos um valor para acrescentar.'); return; }
+  let seq = Date.now();
+  for(const {c, v} of vals){
+    const [cat, desc] = c;
+    await gravarDespesaEvento({id:'de-'+(seq++), contratoId:id, desc, categoria:cat, valor:Math.round(v*100)/100, dia:new Date().getDate(), por:getUsuarioAtual()||'—', fonte:'fechamento'});
+  }
+  _gerPintarFechamento(id, true);
+  try{ renderLucroEventos(); renderInicio(); }catch(e){}
+}
+async function gerConfirmarFechamento(id){
+  const contrs = getContrs(), ct = contrs.find(c=>c.id===id); if(!ct) return;
+  const n = gerNumeros(ct, {}); const pg = _gerPagoInfo(ct);
+  if(!_mgDespOk[id] || !pg.ok) return;
+  let est = null; try{ est = n.pessoas ? gerEstimar({tipo:ct.tipo, pessoas:n.pessoas, receita:n.receita}) : null; }catch(e){}
+  ct.despesas_fechadas = true; ct.despesas_fechadas_em = new Date().toISOString(); ct.despesas_fechadas_por = getUsuarioAtual()||'—';
+  ct.fechamento = {em:ct.despesas_fechadas_em, por:ct.despesas_fechadas_por, receita:n.receita, despesas:n.operacional, lucro:n.lucro, margem:n.margem, custoPP:n.custoPP, estDespesas: est?est.custoTotal:null, estMargem: est?est.margem:null};
+  delete _mgDespOk[id];
+  ct.atualizadoEm = ct.despesas_fechadas_em;
+  ct.historico = [...(ct.historico||[]), {data:ct.atualizadoEm, por:ct.despesas_fechadas_por, texto:`Evento fechado: despesas ${_gerR(n.operacional)} · lucro ${_gerR(n.lucro)}${n.margem!==null?' ('+Math.round(n.margem)+'%)':''}`}];
+  saveContrs(contrs);
+  document.getElementById('mg-fech')?.remove();
+  _gerDepoisDeMudar();
+}
+
+// ---------- Raio-X do evento (Lucro por evento) ----------
 function gerRaioXHtml(n, base){
   if(!n.passou && !n.temDesp) return '';
-  const md = gerMedias(n.ct.tipo, base);
+  const h = gerBaseHistorica(base).filter(x=>x.ct.id!==n.ct.id);
+  let amostra = h.filter(x=>x.ct.tipo===n.ct.tipo); if(amostra.length<3) amostra = h;
+  const mediaCat = c => _gerMedia(amostra.map(x=>(x.porCat[c]||0)/x.receita*100));
+  const mMargem = _gerMediana(amostra.map(x=>x.margem));
   const cor = gerCor(n.margem);
-  const fixo = gerCustoFixoPorEvento(base);
-  const linhas = Object.entries(n.porCat).filter(([c])=>c!==GER_CAT_IMPOSTO).sort((a,b)=>b[1]-a[1]).map(([c,v])=>{
-    const pct = n.receita ? v/n.receita*100 : 0;
-    const media = md.pctCat[c];
-    const acima = media!==null && media!==undefined && pct-media>=8 && v>=200;
-    const w = Math.min(100, pct);
-    return `<div class="ger-rx-l${acima?' acima':''}">
-      <span class="ger-rx-cat">${_esc(c)}</span>
-      <span class="ger-rx-bar"><i style="width:${w}%"></i>${media?`<em style="left:${Math.min(100,media)}%" title="média do tipo: ${Math.round(media)}%"></em>`:''}</span>
-      <span class="ger-rx-v">${_gerR(v)}</span>
-      <span class="ger-rx-p">${Math.round(pct)}%${media!==null&&media!==undefined?` <small>média ${Math.round(media)}%</small>`:''}${acima?' <b>▲ acima</b>':''}</span>
-    </div>`;
+  const linhas = Object.entries(n.porCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>{
+    const pct = n.receita ? v/n.receita*100 : 0, media = mediaCat(c);
+    const acima = media!==null && pct-media>=8 && v>=200;
+    return `<div class="ger-rx-l${acima?' acima':''}"><span>${_esc(c)}</span>
+      <span class="ger-rx-bar"><i style="width:${Math.min(100,pct)}%"></i>${media?`<em style="left:${Math.min(100,media)}%"></em>`:''}</span>
+      <span class="ger-rx-v">${_gerR(v)}</span><span>${Math.round(pct)}%${media!==null?` <small>média ${Math.round(media)}%</small>`:''}${acima?' <b>▲ acima</b>':''}</span></div>`;
   }).join('');
   return `<div class="ger-rx">
     <div class="ger-rx-tit">Raio-X do evento ${n.fechada?'':'<span class="ger-chip neutro">provisório</span>'}</div>
@@ -12537,24 +12778,21 @@ function gerRaioXHtml(n, base){
       <div><small>Cobrado por pessoa</small><b>${n.receitaPP?_gerR(n.receitaPP):'—'}</b></div>
       <div><small>Custo por pessoa</small><b>${n.custoPP?_gerR(n.custoPP):'—'}</b></div>
       <div><small>Sobrou por pessoa</small><b>${n.lucroPP!==null?_gerR(n.lucroPP):'—'}</b></div>
-      <div class="ger-${cor}"><small>Margem</small><b>${n.margem!==null?Math.round(n.margem)+'%':'—'}</b>${md.margem!==null?`<small>média do tipo ${Math.round(md.margem)}%</small>`:''}</div>
-      <div><small>Depois das contas fixas</small><b class="${n.lucro-fixo.valor<0?'ger-neg':''}">${_gerR(n.lucro-fixo.valor)}</b><small>−${_gerR(fixo.valor)} por evento</small></div>
+      <div class="ger-${cor}"><small>Margem</small><b>${_gerPct(n.margem)}</b><small>de ${_gerR(n.receita)}${mMargem!==null?' · mediana do tipo '+Math.round(mMargem)+'%':''}</small></div>
     </div>
+    ${n.imposto?`<div class="ger-rx-aviso">DAS deste evento (${_gerR(n.imposto)}) não entra na margem: ele está nas contas fixas.</div>`:''}
     ${n.pessoas?'':'<div class="ger-rx-aviso">Sem nº de convidados no contrato: os valores por pessoa não aparecem.</div>'}
-    ${linhas?`<div class="ger-rx-cab"><span>Gasto</span><span>% do valor do evento (risquinho = média de ${_esc(tipoExibicao(n.ct.tipo)||'eventos')})</span></div>${linhas}`:''}
+    ${linhas?`<div class="ger-rx-cab"><span>Gasto</span><span>% do valor do evento (risquinho = média)</span></div>${linhas}`:''}
   </div>`;
 }
-
-// ---------- Lucro por evento (lista nova) ----------
 function gerChipSituacao(n){
   if(n.encomenda) return '<span class="ger-chip neutro">encomenda</span>';
   if(n.semCobranca) return '<span class="ger-chip neutro">sem cobrança</span>';
   if(!n.passou) return '<span class="ger-chip neutro">ainda não aconteceu</span>';
   const s = gerSituacao(n);
-  if(s.cod==='fechada') return '<span class="ger-chip ok">✓ despesas fechadas</span>';
-  if(s.cod==='sem') return '<span class="ger-chip vermelho">sem despesas</span>';
-  if(s.cod==='incompleta') return `<span class="ger-chip amarelo" title="${_esc(s.txt)}">incompleta</span>`;
-  return '<span class="ger-chip amarelo">provisório</span>';
+  if(s.cod==='fechada') return '<span class="ger-chip ok">✓ fechado</span>';
+  if(s.cod==='sem') return '<span class="ger-chip vermelho">sem despesas · provisório</span>';
+  return `<span class="ger-chip amarelo" title="${_esc(s.txt)}">provisório</span>`;
 }
 function eventoRowHtml(ct, base){
   const n = gerNumeros(ct, (base&&base._orc)||{});
@@ -12571,8 +12809,8 @@ function eventoRowHtml(ct, base){
         </div>
         <div class="ger-ev-nums">
           <div><div class="ger-ev-r">Entrada</div><div style="color:var(--verde)">R$ ${finFmt(n.receita)}</div></div>
-          <div><div class="ger-ev-r">Saída</div><div style="color:#C62828">R$ ${finFmt(n.despesas)}</div></div>
-          <div><div class="ger-ev-r">Lucro</div><div style="color:${n.lucro>=0?'var(--verde)':'#C62828'}">R$ ${finFmt(n.lucro)}</div></div>
+          <div><div class="ger-ev-r">Despesas</div><div style="color:#C62828">R$ ${finFmt(n.operacional)}</div></div>
+          <div><div class="ger-ev-r">Sobra</div><div style="color:${n.lucro>=0?'var(--verde)':'#C62828'}">R$ ${finFmt(n.lucro)}</div></div>
           <div><div class="ger-ev-r">Margem</div><div>${n.temDesp&&n.margem!==null&&!n.semCobranca&&!n.encomenda?`<span class="ger-chip ${cor}">${Math.round(n.margem)}%</span>`:'—'}</div></div>
         </div>
         <div style="font-size:14px;color:var(--leve)">${aberto?'▲':'▼'}</div>
@@ -12582,11 +12820,11 @@ function eventoRowHtml(ct, base){
         ${n.encomenda ? `<div class="ger-fechar fechada"><span>Marcado como <b>encomenda</b> (não é evento): não pede despesas e fica fora das análises.</span><button class="btn-sm" onclick="gerMarcarEncomenda('${ct.id}', false)">Desmarcar</button></div>` : ''}
         ${n.passou && !n.semCobranca && !n.encomenda ? `<div class="ger-fechar ${sit.cod}">
           <span>${sit.cod==='fechada'
-            ? `✓ Despesas fechadas${ct.despesas_fechadas_por?' por '+_esc(ct.despesas_fechadas_por):''}${ct.despesas_fechadas_em?' em '+new Date(ct.despesas_fechadas_em).toLocaleDateString('pt-BR'):''}${n.legado&&!ct.despesas_fechadas?' (evento antigo)':''}`
-            : `Situação: <b>${_esc(sit.txt)}</b>. Quando tudo estiver lançado, feche as despesas para o evento entrar nas análises.`}</span>
+            ? `✓ Evento fechado${ct.despesas_fechadas_por?' por '+_esc(ct.despesas_fechadas_por):''}${ct.despesas_fechadas_em?' em '+new Date(ct.despesas_fechadas_em).toLocaleDateString('pt-BR'):''}${n.legado&&!ct.despesas_fechadas?' (evento antigo, com despesas lançadas)':''}`
+            : `Provisório: <b>${_esc(sit.txt)}</b>.`}</span>
           ${sit.cod==='fechada'
             ? (ct.despesas_fechadas?`<button class="btn-sm" onclick="gerReabrirDespesas('${ct.id}')">Reabrir</button>`:'')
-            : `<span><button class="btn-sm" onclick="gerMarcarEncomenda('${ct.id}', true)" title="Para pedidos sem evento (só entrega de comida)">É encomenda, não evento</button> <button class="btn-sm ger-btn-fechar" onclick="gerFecharDespesas('${ct.id}')">✓ Fechar as despesas</button></span>`}
+            : `<button class="btn-sm ger-btn-fechar" onclick="gerAbrirFechamento('${ct.id}')">Lançar despesas e fechar</button>`}
         </div>` : ''}
         ${n.encomenda?'':gerRaioXHtml(n, base)}
         <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0 8px">
@@ -12600,12 +12838,12 @@ function eventoRowHtml(ct, base){
             <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end"><button class="btn-novo" style="background:var(--verde);color:#fff;width:100%" onclick="salvarDespesaEvento('${ct.id}')">Salvar</button></div>
           </div>
         </div>
-        ${despesas.length ? despesas.map(d=>`
+        ${despesas.length ? despesas.map(d=>{ const imp = d.categoria===GER_CAT_IMPOSTO || /^Impostos/.test(d.desc||''); return `
           <div class="orc-card" style="cursor:default;padding:8px 12px;margin-bottom:6px" onclick="event.stopPropagation()">
-            <div class="orc-info"><div class="orc-nome" style="font-size:12.5px">${_esc(d.desc||'Despesa')}</div>${d.por?`<div class="orc-det">Lançada por ${_esc(d.por)}</div>`:''}</div>
-            <div class="orc-valor" style="color:#C62828">R$ ${finFmt(d.valor)}</div>
+            <div class="orc-info"><div class="orc-nome" style="font-size:12.5px">${_esc(d.desc||'Despesa')}</div><div class="orc-det">${imp?'já está nas contas fixas (não entra na margem)':d.por?'Lançada por '+_esc(d.por):''}</div></div>
+            <div class="orc-valor" style="color:${imp?'var(--leve)':'#C62828'}">R$ ${finFmt(d.valor)}</div>
             <div class="orc-acoes"><button class="btn-sm del" onclick="event.stopPropagation();removerDespesaEvento('${ct.id}','${d.id}')">×</button></div>
-          </div>`).join('') : '<div style="font-size:11.5px;color:var(--leve);font-style:italic">Nenhuma despesa lançada pra esse evento ainda.</div>'}
+          </div>`; }).join('') : '<div style="font-size:11.5px;color:var(--leve);font-style:italic">Nenhuma despesa lançada pra esse evento ainda.</div>'}
       </div>` : ''}
     </div>`;
 }
@@ -12616,131 +12854,208 @@ function renderLucroEventos(){
   const base = gerEventosBase();
   base._orc = {}; try{ getOrcs().forEach(o=>base._orc[o.id]=o); }catch(e){}
   const porId = {}; base.forEach(n=>porId[n.ct.id]=n);
-  let eventos = getContrs().filter(c=>['Ativo','Encerrado'].includes(c.status))
-    .sort((a,b)=>(b.ev_data||'').localeCompare(a.ev_data||''));
+  let eventos = getContrs().filter(c=>['Ativo','Encerrado'].includes(c.status)).sort((a,b)=>(b.ev_data||'').localeCompare(a.ev_data||''));
   const pend = eventos.filter(c=>{ const n=porId[c.id]; return n && n.passou && !n.fechada && !n.semCobranca && !n.encomenda && n.ultima>=GER_DESDE; });
   const baixo = eventos.filter(c=>{ const n=porId[c.id]; return n && n.passou && n.temDesp && !n.semCobranca && !n.encomenda && gerCor(n.margem)==='vermelho'; });
-  if(gerFiltroLucro==='pendentes') eventos = pend;
-  else if(gerFiltroLucro==='baixo') eventos = baixo;
+  if(gerFiltroLucro==='pendentes') eventos = pend; else if(gerFiltroLucro==='baixo') eventos = baixo;
   const chip = (k, t, q) => `<button type="button" class="ger-filtro${gerFiltroLucro===k?' on':''}" onclick="gerSetFiltroLucro('${k}')">${t}${q!==undefined?` <b>${q}</b>`:''}</button>`;
-  el.innerHTML = `<div class="ger-filtros">${chip('todos','Todos')}${chip('pendentes','Falta fechar', pend.length)}${chip('baixo','Lucro baixo (abaixo de '+gerCfg.amarelo+'%)', baixo.length)}</div>` +
-    (eventos.length
-      ? eventos.map(c=>eventoRowHtml(c, base)).join('')
-      : '<div class="empty" style="padding:16px"><div style="font-size:12px">Nenhum evento aqui.</div></div>');
+  el.innerHTML = `<div class="ger-filtros">${chip('todos','Todos')}${chip('pendentes','Falta fechar', pend.length)}${chip('baixo','Margem abaixo de '+gerCfg.amarelo+'%', baixo.length)}</div>
+    <div class="mg-nota-topo">Despesas e margem sem o DAS (o imposto está nas contas fixas). ${_gerLegenda()}</div>` +
+    (eventos.length ? eventos.map(c=>eventoRowHtml(c, base)).join('') : '<div class="empty" style="padding:16px"><div style="font-size:12px">Nenhum evento aqui.</div></div>');
 }
 
-// ---------- 5) Painel de gerência (tela Resultados) ----------
-function gerMudarCfg(){
+// ---------- 6) METAS E CONTAS FIXAS ----------
+function gerMudarCfg(){ gerAbrirMetas(); }
+function gerAbrirMetas(){
+  document.getElementById('mg-metas')?.remove();
   const fx = gerCustoFixoPorEvento();
-  const v = prompt(`Contas fixas por evento (R$).\nHoje: ${_gerR(fx.valor)} — ${fx.txt}.\n\nDigite um valor para fixar, ou deixe em branco para o sistema calcular sozinho:`, gerCfg.custoFixoManual??'');
-  if(v===null) return;
-  const num = String(v).trim()==='' ? null : parseMoedaBR(v);
-  const verde = prompt('Margem para ficar VERDE (em %):', gerCfg.verde); if(verde===null) return;
-  const amarelo = prompt('Margem mínima para ficar AMARELO (abaixo disso fica vermelho) (em %):', gerCfg.amarelo); if(amarelo===null) return;
-  gerSalvarCfg({custoFixoManual:num, verde:parseFloat(verde)||GER_PADRAO.verde, amarelo:parseFloat(amarelo)||GER_PADRAO.amarelo});
-  try{ renderResultados(); }catch(e){}
+  const cfMes = gerContasFixasDoMes(finMesId(new Date()));
+  const f = document.createElement('div'); f.id='mg-metas'; f.className='mg-fundo';
+  f.onclick = e=>{ if(e.target===f) f.remove(); };
+  const campo = (id, rot, val, ajuda, ph) => `<label class="mg-campo"><span>${rot}</span><input type="text" inputmode="decimal" id="${id}" value="${val===null||val===undefined?'':val}" placeholder="${ph||''}"><small>${ajuda}</small></label>`;
+  f.innerHTML = `<div class="mg-caixa mg-caixa-p" role="dialog" aria-modal="true" aria-label="Metas e contas fixas">
+    <div class="mg-caixa-topo"><h3>Metas e contas fixas</h3><button type="button" class="btn-sm" onclick="document.getElementById('mg-metas').remove()">Fechar ✕</button></div>
+    ${campo('mg-m-alvo','Margem alvo (%)', gerCfg.alvo, 'Usada no preço mínimo sugerido: custo por pessoa ÷ (1 − margem alvo).')}
+    ${campo('mg-m-verde','Semáforo verde a partir de (%)', gerCfg.verde, 'Margem igual ou acima disso fica verde.')}
+    ${campo('mg-m-amarelo','Semáforo amarelo a partir de (%)', gerCfg.amarelo, 'Entre este valor e o verde fica amarelo; abaixo, vermelho. Também é o piso do preço.')}
+    ${campo('mg-m-cf','Contas fixas mensais da empresa (R$)', gerCfg.contasFixasMensal!==null&&gerCfg.contasFixasMensal!==undefined?fmtN(gerCfg.contasFixasMensal):'', `Deixe em branco para usar as contas PJ (com DAS) lançadas no Livro-Caixa: ${_gerR(cfMes.valor)} este mês. O valor daqui só é usado em mês sem contas lançadas.`, 'automático pelo Livro-Caixa')}
+    ${campo('mg-m-meta','Meta de lucro do mês (R$)', gerCfg.metaLucro?fmtN(gerCfg.metaLucro):'', 'Aparece na cascata e na leitura do mês. Em branco = sem meta.', 'sem meta')}
+    <div class="mg-fech-ajuda">Contas fixas por evento hoje: <b>${_gerR(fx.valor)}</b> (${fx.txt}).</div>
+    <div class="mg-erro" id="mg-m-erro" role="alert"></div>
+    <div class="mg-fech-botoes"><button type="button" class="btn-sm" onclick="gerMetasPadrao()">Voltar ao padrão</button><button type="button" class="btn-sm mg-btn-pri" onclick="gerSalvarMetas()">Salvar</button></div>
+  </div>`;
+  document.body.appendChild(f);
 }
-function gerPainelHtml(ano, mes){
-  const base = gerEventosBase();
-  const mesId = `${ano}-${String(mes+1).padStart(2,'0')}`;
-  const fixo = gerCustoFixoPorEvento(base);
-  const doMes = base.filter(n=>(n.ct.ev_data||'').slice(0,7)===mesId && !n.semCobranca && !n.encomenda);
-  const passados = doMes.filter(n=>n.passou);
-  const comDesp = passados.filter(n=>n.temDesp);
-  const fechados = comDesp.filter(n=>n.fechada);
-  const sobra = comDesp.reduce((s,n)=>s+n.lucro,0);
-  const contasMes = gerContasFixasDoMes(mesId);
-  const fixoUsado = contasMes || fixo.valor*doMes.length;
-  const lucroReal = sobra - fixoUsado;
-  const vermelhos = comDesp.filter(n=>gerCor(n.margem)==='vermelho');
-  const recCom = comDesp.reduce((s,n)=>s+n.receita,0);
-  const margemMes = recCom ? sobra/recCom*100 : null;
+function gerMetasPadrao(){ gerSalvarCfg({...GER_PADRAO}); document.getElementById('mg-metas')?.remove(); _gerDepoisDeMudar(); }
+function gerSalvarMetas(){
+  const num = id => { const t=(document.getElementById(id)?.value||'').trim(); return t==='' ? null : parseMoedaBR(t.replace('R$','').replace('%','')); };
+  const alvo=num('mg-m-alvo'), verde=num('mg-m-verde'), amarelo=num('mg-m-amarelo');
+  const erro = document.getElementById('mg-m-erro');
+  if(!alvo || alvo<=0 || alvo>=90 || verde===null || amarelo===null || amarelo>=verde){ erro.textContent='Confira: margem alvo entre 1 e 89%, e o amarelo precisa ser menor que o verde.'; return; }
+  gerSalvarCfg({alvo, verde, amarelo, contasFixasMensal:num('mg-m-cf'), metaLucro:num('mg-m-meta')});
+  document.getElementById('mg-metas')?.remove();
+  _gerDepoisDeMudar();
+  try{ if(document.getElementById('lucro-previsto')) renderLucroPrevisto(); }catch(e){}
+}
 
-  // o que mais pesou em cada evento (categoria mais acima da média do tipo)
-  const pesou = n => {
-    const md = gerMedias(n.ct.tipo, base);
-    let melhor=null;
-    Object.entries(n.porCat).forEach(([c,v])=>{ if(c===GER_CAT_IMPOSTO) return; const pct=v/n.receita*100, m=md.pctCat[c]; if(m===null||m===undefined) return; const ex=pct-m; if(ex>=5 && v>=150 && (!melhor||ex>melhor.ex)) melhor={c,ex,pct}; });
-    return melhor ? `${_esc(melhor.c)} <small>${Math.round(melhor.pct)}% do valor (+${Math.round(melhor.ex)} pontos)</small>` : '<small>nada fora da média</small>';
-  };
-  const ranking = comDesp.slice().sort((a,b)=>(a.margem??0)-(b.margem??0));
-
-  // últimos 6 meses (até o mês escolhido)
-  const ini = _gerMesAnt(mesId, 5);
-  const janela = base.filter(n=>{ const m=(n.ct.ev_data||'').slice(0,7); return m>=ini && m<=mesId && gerConfiavel(n); });
-  const tipos = [...new Set(janela.map(n=>n.ct.tipo||'Sem tipo'))].filter(t=>!_gerEhCasinha({tipo:t}));
-  const grade = tipos.map(t=>{
-    const l = janela.filter(n=>(n.ct.tipo||'Sem tipo')===t);
-    const cel = {}; GER_FAIXAS.forEach(([k])=>{ const x=l.filter(n=>gerFaixa(n.pessoas)===k); cel[k] = x.length ? {q:x.length, m:_gerMedia(x.map(n=>n.margem)), l:_gerMedia(x.map(n=>n.lucro))} : null; });
-    return {t, q:l.length, cel, m:_gerMedia(l.map(n=>n.margem))};
-  }).sort((a,b)=>b.q-a.q);
-  const precoTipo = tipos.map(t=>{
-    const l = janela.filter(n=>(n.ct.tipo||'Sem tipo')===t && n.pessoas>=10);
-    if(!l.length) return null;
-    const e40 = gerEstimar({tipo:t, pessoas:40, receita:1, pj:false});
-    const e100 = gerEstimar({tipo:t, pessoas:100, receita:1, pj:false});
-    const ok = e40 && e40.md.doTipo;
-    return {t, q:l.length, cobra:_gerMediana(l.map(n=>n.receitaPP)), custo:_gerMediana(l.map(n=>n.custoPP)), equipe:_gerMediana(l.map(n=>n.equipe/n.pessoas)), p40:ok?e40.precoVerde:null, p100:ok?e100.precoVerde:null};
-  }).filter(Boolean).sort((a,b)=>b.q-a.q);
-  const recJan = janela.reduce((s,n)=>s+n.receita,0);
-  const cats = {}; janela.forEach(n=>Object.entries(n.porCat).forEach(([c,v])=>cats[c]=(cats[c]||0)+v));
-  const catLista = Object.entries(cats).sort((a,b)=>b[1]-a[1]);
-  const NM = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-  const nomeM = m => NM[parseInt(m.slice(5))-1]+'/'+m.slice(2,4);
-  const corCel = m => m===null||m===undefined ? '' : 'ger-c-'+gerCor(m);
-
-  return `<section class="ger-painel">
-    <div class="ger-painel-topo">
-      <div><h2 class="res-h2">Gerência · lucro de verdade</h2>
-      <p class="res-sub">Quanto sobra dos eventos depois das despesas e das contas fixas da empresa. Verde ≥ ${gerCfg.verde}% · amarelo ≥ ${gerCfg.amarelo}% · vermelho abaixo.</p></div>
-      <button class="btn-sm" onclick="gerMudarCfg()">Metas e contas fixas</button>
+// ---------- 3) RESULTADOS EM CASCATA ----------
+function renderResultados(){
+  const el = document.getElementById('resultados-body'); if(!el) return;
+  const bm = new Date(); bm.setDate(1); bm.setMonth(bm.getMonth()+resultadosMesOffset);
+  const M = gerMes(bm.getFullYear(), bm.getMonth());
+  document.getElementById('resultados-mes').textContent = _gerNomeMes(M.mesId, true);
+  const prov = M.provisorios.length ? `<span class="ger-chip amarelo" title="Eventos realizados ainda sem fechamento">provisório · ${M.provisorios.length} sem fechamento</span>` : '';
+  const passo = (num, rot, valor, def, extra, cls) => `<div class="mg-passo ${cls||''}"><div class="mg-passo-n">${num}</div><div class="mg-passo-c"><div class="mg-passo-rot">${rot}</div><div class="mg-passo-v">${valor}</div><div class="mg-passo-def">${def}</div>${extra?`<div class="mg-passo-x">${extra}</div>`:''}</div></div>`;
+  const cascata = `<section class="mg-bloco">
+    <div class="mg-bloco-topo"><h2 class="mg-h2">O mês em 5 passos</h2><span class="mg-periodo">${_gerNomeMes(M.mesId, true)}</span></div>
+    <div class="mg-cascata">
+      ${passo(1,'Vendeu no mês', _gerR(M.vendas.valor), 'Contratos assinados no mês (pela data de assinatura), mesmo com evento em outro mês.', `${M.vendas.qtd} contrato${M.vendas.qtd!==1?'s':''} · conversão ${M.orcs.conversao}% (${M.orcs.viraram} de ${M.orcs.feitos} orçamentos feitos no mês já viraram contrato)`)}
+      ${passo(2,'Eventos realizados', _gerR(M.recReal), 'Contratos cujo evento já aconteceu neste mês (pela data do evento).', `${M.realizados.length} de ${M.eventos.length} evento${M.eventos.length!==1?'s':''} do mês${M.futuros.length?` · ainda ${M.futuros.length>1?'vão acontecer':'vai acontecer'} ${M.futuros.length} (${_gerR(M.recFut)})`:''}`)}
+      ${passo(3,'Sobrou dos eventos', _gerR(M.sobra), 'Eventos realizados − despesas desses eventos (sem o DAS).', `${M.sobraPct!==null?Math.round(M.sobraPct)+'% de '+_gerR(M.recReal):''} ${prov}`, M.sobra<0?'neg':'')}
+      ${passo(4,'Contas fixas da empresa', '− '+_gerR(M.contasFixas.valor), 'Contas PJ do mês no Livro-Caixa, com o DAS.', M.contasFixas.estimado?'valor das Metas (o mês ainda não tem contas lançadas)':(M.contasFixas.das?`inclui DAS de ${_gerR(M.contasFixas.das)}`:''))}
+      ${passo(5,'Lucro real do mês', _gerR(M.lucroReal), 'Sobra dos eventos − contas fixas.', `${prov}${gerCfg.metaLucro?` · meta ${_gerR(gerCfg.metaLucro)}`:''}`, M.lucroReal<0?'neg final':'pos final')}
     </div>
-    <div class="ger-kpis">
-      <div class="ger-kpi"><small>Eventos no mês</small><b>${doMes.length}</b><span>${fechados.length} fechado${fechados.length!==1?'s':''}${passados.length-fechados.length>0?` · <em class="ger-neg">${passados.length-fechados.length} falta fechar</em>`:''}</span></div>
-      <div class="ger-kpi"><small>Sobra dos eventos</small><b>${_gerR(sobra)}</b><span>${margemMes!==null?Math.round(margemMes)+'% do valor dos eventos':'—'}</span></div>
-      <div class="ger-kpi"><small>Contas fixas da empresa</small><b>− ${_gerR(fixoUsado)}</b><span>${contasMes?'contas PJ do mês, sem o DAS':'estimado: '+_gerR(fixo.valor)+' por evento'}</span></div>
-      <div class="ger-kpi ${lucroReal<0?'ger-kpi-neg':'ger-kpi-pos'}"><small>Lucro real do mês</small><b>${_gerR(lucroReal)}</b><span>${comDesp.length<passados.length?'falta despesa em '+(passados.length-comDesp.length)+' evento(s)':'sobra − contas fixas'}</span></div>
-      <div class="ger-kpi ${vermelhos.length?'ger-kpi-neg':''}"><small>Eventos no vermelho</small><b>${vermelhos.length}</b><span>margem abaixo de ${gerCfg.amarelo}%</span></div>
-    </div>
-
-    ${ranking.length?`<h3 class="ger-h3">Eventos do mês, do pior para o melhor</h3>
-    <div class="ger-tab ger-tab-rank">
-      <div class="ger-tl cab"><span>Evento</span><span>Cobrou / pessoa</span><span>Custou / pessoa</span><span>Margem</span><span>Depois das fixas</span><span>O que mais pesou</span></div>
-      ${ranking.map(n=>`<div class="ger-tl" onclick="gerAbrirDespesasEvento('${n.ct.id}')" title="Abrir no Lucro por evento">
-        <span><b>${_esc(n.ct.nome||'')}</b><small>${fmtD(n.ct.ev_data)} · ${_esc(tipoExibicao(n.ct.tipo)||'')}${n.pessoas?' · '+n.pessoas+' pessoas':''}${n.fechada?'':' · provisório'}</small></span>
-        <span>${n.receitaPP?_gerR(n.receitaPP):'—'}</span>
-        <span>${n.custoPP?_gerR(n.custoPP):'—'}</span>
-        <span><span class="ger-chip ${gerCor(n.margem)}">${n.margem!==null?Math.round(n.margem)+'%':'—'}</span></span>
-        <span class="${n.lucro-fixo.valor<0?'ger-neg':''}">${_gerR(n.lucro-fixo.valor)}</span>
-        <span>${pesou(n)}</span>
-      </div>`).join('')}
-    </div>`:'<div class="res-vazio">Nenhum evento com despesas neste mês.</div>'}
-
-    ${grade.length?`<h3 class="ger-h3">Margem por tipo e tamanho · ${nomeM(ini)} a ${nomeM(mesId)}</h3>
-    <p class="res-sub">Média da margem dos eventos com despesas fechadas. Mostra onde o preço não está pagando o custo.</p>
-    <div class="ger-tab ger-tab-grade">
-      <div class="ger-tl cab"><span>Tipo</span>${GER_FAIXAS.map(([,t])=>`<span>${t}</span>`).join('')}<span>Geral</span></div>
-      ${grade.map(g=>`<div class="ger-tl"><span><b>${_esc(tipoExibicao(g.t))}</b><small>${g.q} evento${g.q>1?'s':''}</small></span>
-        ${GER_FAIXAS.map(([k])=>{ const c=g.cel[k]; return c?`<span class="${corCel(c.m)}"><b>${Math.round(c.m)}%</b><small>${c.q} ev. · lucro médio ${_gerR(c.l)}</small></span>`:'<span><small>—</small></span>'; }).join('')}
-        <span class="${corCel(g.m)}"><b>${g.m!==null?Math.round(g.m)+'%':'—'}</b></span></div>`).join('')}
-    </div>`:''}
-
-    ${precoTipo.length?`<h3 class="ger-h3">Preço por pessoa · ${nomeM(ini)} a ${nomeM(mesId)}</h3>
-    <p class="res-sub">Quanto se cobrou e quanto custou por pessoa (mediana), e o preço para ficar no verde (${gerCfg.verde}%) num evento de 40 e de 100 pessoas, sem imposto. A equipe pesa mais nos eventos pequenos.</p>
-    <div class="ger-tab ger-tab-preco">
-      <div class="ger-tl cab"><span>Tipo</span><span>Cobrado</span><span>Custo total</span><span>Só a equipe</span><span>Verde com 40 pessoas</span><span>Verde com 100 pessoas</span></div>
-      ${precoTipo.map(p=>`<div class="ger-tl"><span><b>${_esc(tipoExibicao(p.t))}</b><small>${p.q} evento${p.q>1?'s':''}</small></span>
-        <span>${_gerR(p.cobra)}</span><span>${_gerR(p.custo)}</span><span>${_gerR(p.equipe)}</span>
-        <span class="${p.p40&&p.p40>p.cobra?'ger-neg':''}"><b>${p.p40?_gerR(p.p40):'<small>poucos eventos</small>'}</b></span>
-        <span class="${p.p100&&p.p100>p.cobra?'ger-neg':''}"><b>${p.p100?_gerR(p.p100):'<small>poucos eventos</small>'}</b></span></div>`).join('')}
-    </div>`:''}
-
-    ${catLista.length?`<h3 class="ger-h3">Para onde vai o dinheiro · ${nomeM(ini)} a ${nomeM(mesId)}</h3>
-    <p class="res-sub">Cada gasto em % do valor recebido dos eventos (${janela.length} eventos, ${_gerR(recJan)}).</p>
-    <div class="ger-cats">${catLista.map(([c,v])=>{ const p=recJan?v/recJan*100:0; return `<div class="ger-cat"><span>${_esc(c)}</span><span class="ger-rx-bar"><i style="width:${Math.min(100,p*2)}%"></i></span><span>${p.toFixed(1).replace('.',',')}%</span><small>${_gerR(v)}</small></div>`; }).join('')}</div>`:''}
-
-    <p class="ger-nota">Contas fixas por evento: <b>${_gerR(fixo.valor)}</b> (${fixo.txt}). Eventos antes de ${fmtD(GER_DESDE)} com despesas lançadas contam como fechados.</p>
+    <div class="mg-leitura"><b>Leitura do mês:</b> ${gerLeituraMes(M)}</div>
+    <div class="mg-caixa-lin">Caixa do mês (Livro-Caixa): <b>${_gerR(M.caixa.saldo)}</b> = entrou ${_gerR(M.caixa.entrou)} − contas ${_gerR(M.caixa.contas)} − despesas dos eventos ${_gerR(M.caixa.despEv)}. <i>Caixa positivo não é lucro:</i> entra sinal de evento futuro e saem contas pessoais (PF).</div>
   </section>`;
+
+  // c) margem por evento
+  const comDesp = M.realizados.filter(n=>!n.semCobranca && n.receita>0);
+  const ranking = comDesp.slice().sort((a,b)=>(a.temDesp?a.margem:999)-(b.temDesp?b.margem:999));
+  const margens = `<section class="mg-bloco">
+    <div class="mg-bloco-topo"><h2 class="mg-h2">Margem por evento, do pior para o melhor</h2><span class="mg-periodo">eventos realizados em ${M.nome}</span></div>
+    <div class="mg-sub">${_gerLegenda()} · margem = (valor do contrato − despesas sem DAS) ÷ valor do contrato</div>
+    ${ranking.length?`<div class="ger-tab mg-tab-ev">
+      <div class="ger-tl cab"><span>Evento</span><span>Convidados</span><span>Cobrou / pessoa</span><span>Custou / pessoa</span><span>Margem</span><span>O que mais pesou</span></div>
+      ${ranking.map(n=>{ const p = n.temDesp ? gerOQuePesou(n, M.base) : null; return `<div class="ger-tl" onclick="${n.fechada?`gerAbrirDespesasEvento('${n.ct.id}')`:`gerAbrirFechamento('${n.ct.id}')`}" title="Abrir">
+        <span><b>${_esc(n.ct.nome||'')}</b><small>${fmtD(n.ct.ev_data)} · ${_esc(tipoExibicao(n.ct.tipo)||'')}${n.fechada?'':' · <em class="mg-prov">provisório</em>'}</small></span>
+        <span>${n.pessoas||'—'}</span>
+        <span>${n.receitaPP?_gerR(n.receitaPP):'—'}</span>
+        <span>${n.temDesp&&n.custoPP?_gerR(n.custoPP):'—'}</span>
+        <span>${n.temDesp?`<span class="ger-chip ${gerCor(n.margem)}">${_gerPct(n.margem)}</span><small>de ${_gerR(n.receita)}</small>`:'<small>sem despesas</small>'}</span>
+        <span>${p?_esc(p.txt):n.temDesp?'<small>nada fora da média</small>':'<small>lançar as despesas</small>'}</span>
+      </div>`; }).join('')}
+    </div>`:'<div class="res-vazio">Nenhum evento realizado neste mês.</div>'}
+  </section>`;
+
+  // d) preço por tipo
+  const PT = gerPrecoPorTipo(M.base);
+  const precos = `<section class="mg-bloco">
+    <div class="mg-bloco-topo"><h2 class="mg-h2">Preço por pessoa por tipo de evento</h2><span class="mg-periodo">base: eventos realizados e fechados nos últimos 6 meses</span></div>
+    <div class="mg-sub">Preço mínimo = custo mediano por pessoa ÷ (1 − ${gerCfg.alvo}%). Piso amarelo = margem de ${gerCfg.amarelo}%. A base se atualiza a cada evento fechado.</div>
+    ${PT.tipos.length?`<div class="ger-tab mg-tab-preco">
+      <div class="ger-tl cab"><span>Tipo</span><span>Eventos na base</span><span>Custo / pessoa</span><span>Cobrado / pessoa</span><span>Margem</span><span>Preço mínimo (${gerCfg.alvo}%)</span><span>Piso (${gerCfg.amarelo}%)</span></div>
+      ${PT.tipos.map(t=>`<div class="ger-tl"><span><b>${_esc(tipoExibicao(t.tipo))}</b>${t.pequena?`<small>base pequena (${t.n} evento${t.n>1?'s':''}) — sugestão com cautela</small>`:''}</span>
+        <span>${t.n}</span><span>${_gerR(t.custoPP)}</span><span>${_gerR(t.precoPP)}</span>
+        <span><span class="ger-chip ${gerCor(t.margem)}">${_gerPct(t.margem)}</span></span>
+        <span class="${t.precoMin>t.precoPP?'ger-neg':''}"><b>${_gerR(t.precoMin)}</b></span><span>${_gerR(t.precoPiso)}</span></div>`).join('')}
+      ${PT.geral?`<div class="ger-tl mg-geral"><span><b>Média geral</b><small>referência para tipos com base pequena</small></span><span>${PT.geral.n}</span><span>${_gerR(PT.geral.custoPP)}</span><span>${_gerR(PT.geral.precoPP)}</span><span><span class="ger-chip ${gerCor(PT.geral.margem)}">${_gerPct(PT.geral.margem)}</span></span><span>${_gerR(PT.geral.custoPP/(1-gerCfg.alvo/100))}</span><span>${_gerR(PT.geral.custoPP/(1-gerCfg.amarelo/100))}</span></div>`:''}
+    </div>
+    <div class="mg-sub">Atenção ao tamanho: evento pequeno custa mais por pessoa (a equipe quase não muda). O semáforo do orçamento já compara com eventos do mesmo tamanho.</div>`:'<div class="res-vazio">Ainda não há eventos fechados nos últimos 6 meses.</div>'}
+  </section>`;
+
+  // e) para onde foi o dinheiro (mês)
+  const cats = {}; M.realizados.forEach(n=>Object.entries(n.porCat).forEach(([c,v])=>cats[c]=(cats[c]||0)+v));
+  const lc = Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const top = lc.slice(0,6), outras = lc.slice(6).reduce((s,x)=>s+x[1],0);
+  if(outras>0) top.push([`Outras (${lc.length-6} tipos)`, outras]);
+  const sobraV = M.recReal - M.despReal;
+  const onde = `<section class="mg-bloco">
+    <div class="mg-bloco-topo"><h2 class="mg-h2">Para onde foi o dinheiro</h2><span class="mg-periodo">eventos realizados em ${M.nome}</span></div>
+    <div class="mg-sub">Em % do valor dos eventos realizados (${_gerR(M.recReal)}).</div>
+    ${top.length?`<div class="ger-cats">${top.map(([c,v])=>{ const p=M.recReal?v/M.recReal*100:0; return `<div class="ger-cat"><span>${_esc(c)}</span><span class="ger-rx-bar"><i style="width:${Math.min(100,p*2)}%"></i></span><span>${p.toFixed(1).replace('.',',')}%</span><small>${_gerR(v)}</small></div>`; }).join('')}
+      <div class="ger-cat mg-sobrou"><span>Sobrou</span><span class="ger-rx-bar"><i style="width:${Math.max(0,Math.min(100,(M.recReal?sobraV/M.recReal*100:0)*2))}%"></i></span><span>${M.recReal?(sobraV/M.recReal*100).toFixed(1).replace('.',','):'0'}%</span><small>${_gerR(sobraV)}</small></div></div>`:'<div class="res-vazio">Sem despesas lançadas nos eventos realizados deste mês.</div>'}
+  </section>`;
+
+  // f) faturamento — só meses com dados
+  const porMes = {}; getContrs().filter(c=>_gerAtivo(c) && c.ev_data && !c.encomenda).forEach(c=>{ const k=c.ev_data.slice(0,7); if(k<=M.mesId) porMes[k]=(porMes[k]||0)+parseMoedaBR(c.valor_total); });
+  const ks = Object.keys(porMes).filter(k=>porMes[k]>0).sort().slice(-12);
+  const max = Math.max(1, ...ks.map(k=>porMes[k]));
+  const fat = ks.length ? `<section class="mg-bloco">
+    <div class="mg-bloco-topo"><h2 class="mg-h2">Faturamento por mês</h2><span class="mg-periodo">contratos pela data do evento · ${ks.length} mes${ks.length>1?'es':''} com dados</span></div>
+    <div class="mg-barras">${ks.map(k=>`<div class="mg-barra${k===M.mesId?' atual':''}" title="${_gerNomeMes(k)}: ${_gerR(porMes[k])}"><b>${porMes[k]>=1000?Math.round(porMes[k]/1000)+' mil':Math.round(porMes[k])}</b><i style="height:${Math.round(porMes[k]/max*100)}%"></i><span>${GER_MES_CURTO[parseInt(k.slice(5))-1]}</span></div>`).join('')}</div>
+  </section>` : '';
+
+  el.innerHTML = `<div class="mg-res-acoes"><button class="btn-sm" onclick="gerAbrirMetas()">⚙ Metas e contas fixas</button></div>` + cascata + margens + precos + onde + fat;
+}
+
+// ---------- 2) INÍCIO: COMO ESTÁ A EMPRESA HOJE ----------
+function gerRenderInicioEmpresa(){
+  const el = document.getElementById('ini-empresa'); if(!el) return;
+  const h = new Date(); const M = gerMes(h.getFullYear(), h.getMonth());
+  const T = window._mgTarefas || {total:0, urg:0};
+  const prov = M.provisorios.length;
+  let frase;
+  if(!M.realizados.length) frase = `${_gerNomeMes(M.mesId, true)} ainda não teve eventos realizados; as contas fixas do mês somam ${_gerR0(M.contasFixas.valor)}.`;
+  else frase = `${_gerNomeMes(M.mesId, true).replace(/ de \d+$/,'')} até agora: os eventos deixaram <b>${_gerR0(M.sobra)}</b> de sobra${M.lucroReal>=0?`, o que cobre as contas fixas de ${_gerR0(M.contasFixas.valor)} e deixa um lucro real de <b>${_gerR0(M.lucroReal)}</b>`:`, mas as contas fixas de ${_gerR0(M.contasFixas.valor)} deixam o mês em <b>${_gerR0(M.lucroReal)}</b>`}${prov?` (provisório: ${prov} evento${prov>1?'s':''} sem fechamento)`:''}.${M.futuros.length?` Ainda vêm ${M.futuros.length} evento${M.futuros.length>1?'s':''} (${_gerR0(M.recFut)}).`:''}`;
+  const card = (cls, rot, val, linha, acao) => `<button type="button" class="mg-ini-card ${cls}" onclick="${acao}"><span class="mg-ini-rot">${rot}</span><span class="mg-ini-v">${val}</span><span class="mg-ini-l">${linha}</span></button>`;
+  el.innerHTML = `<div class="mg-ini">
+    <div class="mg-ini-frase">${frase}</div>
+    <div class="mg-ini-cards">
+      ${card(M.lucroReal<0?'neg':'pos', 'Lucro real do mês', _gerR(M.lucroReal), `sobra dos eventos − contas fixas${prov?' · provisório':''}`, 'irResultados()')}
+      ${card('', 'Caixa do mês', _gerR(M.caixa.saldo), 'entrou − saiu no Livro-Caixa · <b>caixa não é lucro</b>', 'irFinanceiro()')}
+      ${card('', 'Eventos realizados', `${M.realizados.length} <small>de ${M.eventos.length}</small>`, `${_gerR(M.recReal)} realizados · ${M.vendas.qtd} contrato${M.vendas.qtd!==1?'s':''} assinado${M.vendas.qtd!==1?'s':''} no mês`, 'irAgenda()')}
+      ${card(T.urg?'neg':'', 'Precisa de atenção', String(T.total), T.total?`${T.urg?T.urg+' urgente'+(T.urg>1?'s':'')+' · ':''}veja "O que fazer"`:'nada pendente', "document.getElementById('inicio-tarefas')?.scrollIntoView({behavior:'smooth',block:'center'})")}
+    </div>
+  </div>`;
+  gerAtualizarSelos();
+}
+
+// ---------- Agenda: "Este mês" com os mesmos números ----------
+function gerAgendaResumo(ano, mes){
+  const el = document.getElementById('rs-conteudo'); if(!el) return;
+  const M = gerMes(ano, mes);
+  const pend = gerEventosPendentes().filter(n=>(n.ct.ev_data||'').slice(0,7)===M.mesId);
+  const pre = getOrcs().filter(o=>o.pre_reservado && o.status!=='Cancelado' && (o.data||'').slice(0,7)===M.mesId && !getContrs().some(c=>c.orc_id===o.id && c.status!=='Cancelado')).length;
+  const l = (a,b,c) => `<div class="rs-linha"><span>${a}</span><span style="font-weight:600">${b}</span></div>${c?`<div class="mg-rs-def">${c}</div>`:''}`;
+  el.innerHTML = l('Eventos no mês', M.eventos.length, `${M.realizados.length} realizado${M.realizados.length!==1?'s':''} · ${M.futuros.length} a realizar · ${_gerR(M.valorEventos)}`)
+    + (pre?l('Pré-reservas sem contrato', pre):'')
+    + l('Contratos assinados no mês', M.vendas.qtd, `${_gerR(M.vendas.valor)} · conversão ${M.orcs.conversao}% (${M.orcs.viraram} de ${M.orcs.feitos})`)
+    + (pend.length?`<div class="mg-rs-selo" onclick="gerAbrirFechamento('${pend[0].ct.id}')">⚠ ${pend.length} evento${pend.length>1?'s':''} sem fechamento: ${pend.map(n=>_esc((n.ct.nome||'').split(' ')[0])).join(', ')} · lançar despesas</div>`:'');
+}
+
+// ---------- máscara de valores no sistema inteiro ----------
+function _mgMascaravel(n){ const e = n.nodeType===1 ? n : n.parentElement; return !!e && !e.closest('#tela-form, #tela-contr-form, #mg-fech, #mg-metas, input, textarea, select, .mg-sem'); }
+function _mascararValores(raiz){
+  if(!_iniValoresOcultos || !raiz || !_mgMascaravel(raiz)) return;
+  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  const nos = []; while(w.nextNode()) nos.push(w.currentNode);
+  nos.forEach(n=>{ const t=n.nodeValue; if(t && t.indexOf('R$')>=0 && _mgMascaravel(n)){ const novo=t.replace(_VAL_RX,_VAL_OCULTO); if(novo!==t) n.nodeValue=novo; } });
+  raiz.querySelectorAll('[title*="R$"]').forEach(el=>{ if(_mgMascaravel(el)) el.title = el.title.replace(_VAL_RX,_VAL_OCULTO); });
+}
+function _aplicarOlhoInicio(){
+  const olhoAberto = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const olhoFechado = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.7-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  ['ini-olho','mg-olho-topo'].forEach(id=>{
+    const b = document.getElementById(id); if(!b) return;
+    b.innerHTML = _iniValoresOcultos ? olhoFechado+'<span class="ini-olho-txt">Mostrar valores</span>' : olhoAberto+'<span class="ini-olho-txt">Esconder valores</span>';
+    b.title = _iniValoresOcultos ? 'Os valores estão escondidos em todo o sistema. Clique para mostrar.' : 'Clique para esconder os valores de novo.';
+    b.setAttribute('aria-pressed', _iniValoresOcultos ? 'false' : 'true');
+  });
+  const raiz = document.body;
+  if(_iniValoresOcultos){
+    _mascararValores(raiz);
+    if(!_valObs){
+      _valObs = new MutationObserver(ms=>{ if(!_iniValoresOcultos) return; ms.forEach(m=>{
+        if(m.type==='characterData'){ const n=m.target; if(n.nodeValue && n.nodeValue.indexOf('R$')>=0 && _mgMascaravel(n)){ const novo=n.nodeValue.replace(_VAL_RX,_VAL_OCULTO); if(novo!==n.nodeValue) n.nodeValue=novo; } }
+        else if(m.type==='attributes'){ const el=m.target; if(el.title && el.title.indexOf('R$')>=0 && _mgMascaravel(el)){ const novo=el.title.replace(_VAL_RX,_VAL_OCULTO); if(novo!==el.title) el.title=novo; } }
+        else m.addedNodes.forEach(n=>{ if(n.nodeType===1) _mascararValores(n); else if(n.nodeType===3 && n.nodeValue && n.nodeValue.indexOf('R$')>=0 && _mgMascaravel(n)) n.nodeValue=n.nodeValue.replace(_VAL_RX,_VAL_OCULTO); });
+      }); });
+      _valObs.observe(raiz, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['title']});
+    }
+  } else if(_valObs){ _valObs.disconnect(); _valObs = null; }
+}
+function alternarValoresInicio(){
+  _iniValoresOcultos = !_iniValoresOcultos;
+  _aplicarOlhoInicio();
+  if(!_iniValoresOcultos){
+    // desenha de novo a tela aberta, agora com os números
+    const ativa = document.querySelector('.tela.ativa')?.id || '';
+    const fn = {'tela-inicio':'renderInicio','tela-resultados':'renderResultados','tela-financeiro':'renderFinanceiro','tela-lista':'renderLista','tela-contratos':'renderContratos','tela-clientes':'renderClientes','tela-agenda':'renderAgenda','tela-lixeira':'renderLixeira'}[ativa];
+    try{ renderInicio(); }catch(e){}
+    try{ if(fn && fn!=='renderInicio') window[fn](); }catch(e){}
+    try{ if(document.getElementById('fin-lucro-eventos')?.style.display!=='none') renderLucroEventos(); }catch(e){}
+  }
 }
 
 function iniMarcarPreEvento(id){ marcarMsgPreEvento(id); renderInicio(); }
@@ -12760,43 +13075,10 @@ let _iniValoresOcultos = true;
 const _VAL_RX = /R\$\s*[−-]?\s*\d[\d.]*(,\d{1,2})?/g;
 const _VAL_OCULTO = 'R$ •••••';
 function _iniValOcultos(){ return _iniValoresOcultos; }
-function _mascararValores(raiz){
-  if(!_iniValoresOcultos || !raiz) return;
-  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
-  const nos = []; while(w.nextNode()) nos.push(w.currentNode);
-  nos.forEach(n=>{ const t=n.nodeValue; if(t && t.indexOf('R$')>=0){ const novo=t.replace(_VAL_RX,_VAL_OCULTO); if(novo!==t) n.nodeValue=novo; } });
-  raiz.querySelectorAll('[title*="R$"]').forEach(el=>{ el.title = el.title.replace(_VAL_RX,_VAL_OCULTO); });
-}
+// _mascararValores: versão nova no bloco GERÊNCIA v2 (16/12/2026)
 let _valObs = null;
-function _aplicarOlhoInicio(){
-  const tela = document.getElementById('tela-inicio');
-  const b = document.getElementById('ini-olho');
-  if(b){
-    const olhoAberto = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-    const olhoFechado = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.7-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-    b.innerHTML = _iniValoresOcultos ? olhoFechado+'<span class="ini-olho-txt">Mostrar valores</span>' : olhoAberto+'<span class="ini-olho-txt">Esconder valores</span>';
-    b.title = _iniValoresOcultos ? 'Os valores estão escondidos. Clique para mostrar.' : 'Clique para esconder os valores de novo.';
-    b.setAttribute('aria-pressed', _iniValoresOcultos ? 'false' : 'true');
-  }
-  if(!tela) return;
-  if(_iniValoresOcultos){
-    _mascararValores(tela);
-    if(!_valObs){
-      // pega também o que aparece depois (painéis, "ver mais", listas que carregam sozinhas)
-      _valObs = new MutationObserver(ms=>{ if(!_iniValoresOcultos) return; ms.forEach(m=>{
-        if(m.type==='characterData'){ const n=m.target; if(n.nodeValue && n.nodeValue.indexOf('R$')>=0){ const novo=n.nodeValue.replace(_VAL_RX,_VAL_OCULTO); if(novo!==n.nodeValue) n.nodeValue=novo; } }
-        else if(m.type==='attributes'){ const el=m.target; if(el.title && el.title.indexOf('R$')>=0){ const novo=el.title.replace(_VAL_RX,_VAL_OCULTO); if(novo!==el.title) el.title=novo; } }
-        else m.addedNodes.forEach(n=>{ if(n.nodeType===1) _mascararValores(n); else if(n.nodeType===3 && n.nodeValue && n.nodeValue.indexOf('R$')>=0) n.nodeValue=n.nodeValue.replace(_VAL_RX,_VAL_OCULTO); });
-      }); });
-      _valObs.observe(tela, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['title']});
-    }
-  } else if(_valObs){ _valObs.disconnect(); _valObs = null; }
-}
-function alternarValoresInicio(){
-  _iniValoresOcultos = !_iniValoresOcultos;
-  _aplicarOlhoInicio();
-  if(!_iniValoresOcultos) renderInicio();   // desenha de novo, agora com os números
-}
+// _aplicarOlhoInicio: versão nova no bloco GERÊNCIA v2 (16/12/2026)
+// alternarValoresInicio: versão nova no bloco GERÊNCIA v2 (16/12/2026)
 function _iniQuando(dias){
   if(dias===0) return 'hoje';
   if(dias===1) return 'amanhã';
@@ -12953,7 +13235,7 @@ function renderInicioNovo(d){
     add(1, 40, 'Equipe', `Colocar quem trabalhou · <b>${_esc(ct.nome||'evento')}</b> · evento ${_iniQuando(diasAte(ultima))}${n?' · já tem '+n+' nome'+(n>1?'s':''):''}`,
       `<button class="btn-sm ini-btn-acao" onclick="event.stopPropagation();abrirEquipe('${ct.id}')">Colocar nomes</button>`, abrirCt(ct.id));
   });
-  // Despesas dos eventos: lançar / completar / fechar (16/12/2026)
+  // Despesas dos eventos: lançar e fechar (16/12/2026)
   gerTarefasInicio(add);
   // Lembretes de emissão agendados: vencidos e dos próximos 2 dias
   const nfComTarefa = new Set();
@@ -12997,6 +13279,7 @@ function renderInicioNovo(d){
   }); }catch(e){}
 
   T.sort((a,b)=>a.prio-b.prio || a.ordem-b.ordem);
+  window._mgTarefas = {total:T.length, urg:T.filter(t=>t.prio===0).length};
   const nUrg = T.filter(t=>t.prio===0).length, nFalta = T.filter(t=>t.prio===1).length;
   const resumo = document.getElementById('ini-tarefas-resumo');
   if(resumo) resumo.innerHTML = T.length
@@ -13346,6 +13629,7 @@ async function renderInicio(){
   try{
     renderInicioNovo({hoje, prox, ctPorOrcIdInicio, vencendo, lembretesAdminPendentes, nfPend, cobranca, semPagamento, saldoParcialLonge, lembretes, saldoMes, lembretesNFIni});
   }catch(e){ console.warn('Início novo:', e); }
+  try{ gerRenderInicioEmpresa(); }catch(e){ console.warn('Início (como está a empresa):', e); }
 
   document.getElementById('inicio-saudacao').textContent = `${FIN_MESES_NOMES[hoje.getMonth()].charAt(0).toUpperCase()+FIN_MESES_NOMES[hoje.getMonth()].slice(1)} de ${hoje.getFullYear()}`;
   _aplicarOlhoInicio();
@@ -17614,7 +17898,7 @@ function renderVendasRetomar(){
     return;
   }
   const prop = resumoPropostas(lista);
-  if(resumo) resumo.innerHTML = `${lista.length} orçamento${lista.length>1?'s':''} de ${prop.clientes} cliente${prop.clientes>1?'s':''}${prop.valor?` · <b>${_iniMoeda(prop.valor)}</b> (a maior proposta de cada um)`:''}`;
+  if(resumo) resumo.innerHTML = `${lista.length} orçamento${lista.length>1?'s':''} de ${prop.clientes} cliente${prop.clientes>1?'s':''}${prop.valor?` · <b>${_iniMoeda(prop.valor)}</b> (soma da maior proposta de cada cliente aguardando retorno — não é receita prevista)`:''}`;
   const paginas = Math.ceil(lista.length / FOLLOWUP_POR_VEZ);
   if(_vendasPagina >= paginas) _vendasPagina = paginas-1;
   if(_vendasPagina < 0) _vendasPagina = 0;
@@ -17737,107 +18021,7 @@ function _convidadosCt(ct, orcPorId){
   return parseInt(ct.ev_conv)||0;
 }
 
-function renderResultados(){
-  const el = document.getElementById('resultados-body');
-  if(!el) return;
-  const base = new Date(); base.setDate(1); base.setMonth(base.getMonth()+resultadosMesOffset);
-  const ano = base.getFullYear(), mes = base.getMonth();
-  const nomeMes = (FIN_MESES_NOMES[mes]||'').charAt(0).toUpperCase()+(FIN_MESES_NOMES[mes]||'').slice(1);
-  document.getElementById('resultados-mes').textContent = `${nomeMes} de ${ano}`;
-
-  const orcs = getOrcs();
-  const contrs = getContrs().filter(c=>c.status!=='Cancelado');
-  const orcPorId = {}; orcs.forEach(o=>orcPorId[o.id]=o);
-
-  // VENDAS DO MÊS
-  const orcsMes = orcs.filter(o=>_noMes(o.criadoEm, ano, mes));
-  const enviadosMes = orcsMes.filter(o=>['Enviado ao Cliente','Aprovado'].includes(o.status) || o.enviadoEm);
-  const contratosMes = contrs.filter(c=>_noMes(c.data_ass || c.criadoEm, ano, mes));
-  const valorFechado = contratosMes.reduce((s,c)=>s+parseMoedaBR(c.valor_total),0);
-  const ticket = contratosMes.length ? valorFechado/contratosMes.length : 0;
-  // conversão: dos orçamentos criados no mês, quantos já viraram contrato
-  const idsComContrato = new Set(contrs.filter(c=>c.orc_id).map(c=>c.orc_id));
-  const convertidos = orcsMes.filter(o=>idsComContrato.has(o.id)).length;
-  const conversao = orcsMes.length ? Math.round(convertidos/orcsMes.length*100) : 0;
-
-  // POR TIPO DE EVENTO (orçamentos criados no mês)
-  const porTipo = {};
-  orcsMes.forEach(o=>{
-    const t = tipoExibicao(o.tipo)||'Sem tipo';
-    porTipo[t] = porTipo[t] || {tipo:t, orcs:0, contratos:0, valor:0};
-    porTipo[t].orcs++;
-    if(idsComContrato.has(o.id)){
-      porTipo[t].contratos++;
-      const ct = contrs.find(c=>c.orc_id===o.id);
-      porTipo[t].valor += ct ? parseMoedaBR(ct.valor_total) : (Number(o.total)||0);
-    }
-  });
-  const tipos = Object.values(porTipo).sort((a,b)=>b.orcs-a.orcs);
-  const maxOrcs = Math.max(1, ...tipos.map(t=>t.orcs));
-
-  // RESULTADO DOS EVENTOS DO MÊS (pela data do evento)
-  const eventosMes = contrs.filter(c=>_noMes(c.ev_data, ano, mes)).sort((a,b)=>(a.ev_data||'').localeCompare(b.ev_data||''));
-  const linhasEv = eventosMes.map(ct=>{
-    const receita = parseMoedaBR(ct.valor_total);
-    const despesas = getDespesasEvento(ct.id).reduce((s,d)=>s+(Number(d.valor)||0),0);
-    const lucro = receita - despesas;
-    const conv = _convidadosCt(ct, orcPorId);
-    return {ct, receita, despesas, lucro, conv, margem: receita ? Math.round(lucro/receita*100) : 0,
-      custoConv: conv ? despesas/conv : 0, receitaConv: conv ? receita/conv : 0};
-  });
-  const totRec = linhasEv.reduce((s,l)=>s+l.receita,0), totDesp = linhasEv.reduce((s,l)=>s+l.despesas,0);
-  const comDesp = linhasEv.filter(l=>l.despesas);
-  const totLucro = comDesp.reduce((s,l)=>s+l.lucro,0);
-  const semDespesa = linhasEv.filter(l=>!l.despesas).length;
-
-  const esperando = orcsEsperandoResposta();
-
-  el.innerHTML = `
-    <section class="res-kpis">
-      <div class="res-kpi"><span class="res-n">${orcsMes.length}</span><span class="res-l">Orçamentos</span></div>
-      <div class="res-kpi"><span class="res-n">${contratosMes.length}</span><span class="res-l">Contratos</span></div>
-      <div class="res-kpi"><span class="res-n">${conversao}%</span><span class="res-l">Taxa de conversão</span><span class="res-d">${convertidos} de ${orcsMes.length} orçamentos do mês</span></div>
-      <div class="res-kpi"><span class="res-n">R$ ${fmtN(valorFechado)}</span><span class="res-l">Vendas do mês</span><span class="res-d">ticket médio R$ ${fmtN(ticket)}</span></div>
-      <div class="res-kpi res-kpi-escuro"><span class="res-n">${esperando.length}</span><span class="res-l">Sem retorno</span><span class="res-d">${esperando.length?(e=>`${e.clientes} cliente${e.clientes!==1?'s':''} · R$ ${fmtN(e.valor)} (a maior proposta de cada um)`)(resumoPropostas(esperando)):'nenhum parado'}</span></div>
-    </section>
-
-    ${nResultadosTopo(ano, mes)}
-    <div class="res-grid">
-      <section>
-        <h2 class="res-h2">Desempenho por tipo de evento</h2>
-        <p class="res-sub">Orçamentos criados no mês e quantos viraram contrato.</p>
-        ${tipos.length ? `<div class="res-tabela">
-          <div class="res-linha res-cab"><span>Tipo</span><span>Orçamentos</span><span>Contratos</span><span>Valor fechado</span></div>
-          ${tipos.map(t=>`<div class="res-linha">
-            <span class="res-tipo">${_esc(t.tipo)}<span class="res-barra"><span style="width:${Math.round(t.orcs/maxOrcs*100)}%"></span><span class="res-barra-c" style="width:${Math.round(t.contratos/maxOrcs*100)}%"></span></span></span>
-            <span>${t.orcs}</span><span>${t.contratos} <small>(${t.orcs?Math.round(t.contratos/t.orcs*100):0}%)</small></span><span>R$ ${fmtN(t.valor)}</span>
-          </div>`).join('')}
-        </div>
-        <div class="res-legenda"><span class="res-leg1"></span>orçamentos <span class="res-leg2"></span>viraram contrato</div>` : '<div class="res-vazio">Nenhum orçamento criado neste mês.</div>'}
-      </section>
-
-      <section>
-        <h2 class="res-h2">Rentabilidade por evento</h2>
-        <p class="res-sub">Receita do contrato menos as despesas lançadas no Livro-Caixa (Lucro por evento).</p>
-        ${linhasEv.length ? `
-          <div class="res-tabela res-tabela-ev">
-            <div class="res-linha res-cab"><span>Evento</span><span>Receita</span><span>Despesas</span><span>Lucro</span><span>Por convidado</span></div>
-            ${linhasEv.map(l=>`<div class="res-linha">
-              <span><b>${_esc(l.ct.nome||'Sem nome')}</b><small>${fmtD(l.ct.ev_data)} · ${_esc(tipoExibicao(l.ct.tipo)||'')}${l.conv?' · '+l.conv+' conv.':''}</small></span>
-              <span>R$ ${fmtN(l.receita)}</span>
-              <span>${l.despesas?'R$ '+fmtN(l.despesas):'<small>não lançadas</small>'}</span>
-              <span>${l.despesas?`<b>R$ ${fmtN(l.lucro)}</b><small>${l.margem}% de margem</small>`:'<small>—</small>'}</span>
-              <span>${l.conv?`cobra R$ ${fmtN(l.receitaConv)}<small>${l.despesas?'custa R$ '+fmtN(l.custoConv):''}</small>`:'<small>sem nº de convidados</small>'}</span>
-            </div>`).join('')}
-            <div class="res-linha res-total"><span>Total do mês</span><span>R$ ${fmtN(totRec)}</span><span>R$ ${fmtN(totDesp)}</span><span>${comDesp.length?'R$ '+fmtN(totLucro):'—'}${comDesp.length&&comDesp.length<linhasEv.length?'<small>só eventos com despesas</small>':''}</span><span></span></div>
-          </div>
-          ${semDespesa?`<p class="res-aviso">${semDespesa} evento(s) sem despesas lançadas: o lucro deles só aparece depois que as despesas forem lançadas. Lance as despesas em Livro-Caixa → Lucro por evento.</p>`:''}
-        ` : '<div class="res-vazio">Nenhum evento neste mês.</div>'}
-      </section>
-    </div>
-    ${(()=>{ try{ return gerPainelHtml(ano, mes); }catch(e){ console.warn('Painel de gerência:', e); return ''; } })()}`;
-}
-
+// renderResultados: versão nova no bloco GERÊNCIA v2 (16/12/2026)
 // ---------- 4) FICHA DO EVENTO PARA A EQUIPE (PDF interno) ----------
 async function gerarFichaEvento(){
   const {jsPDF} = window.jspdf;
