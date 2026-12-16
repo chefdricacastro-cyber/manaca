@@ -2514,6 +2514,7 @@ div.cx-kpi{cursor:default}
 .mg-leg i.vermelho{background:#D32F2F}.mg-leg i.amarelo{background:#E0B020}.mg-leg i.verde{background:#4CAF50}
 .mg-nota-topo{font-size:10.5px;color:var(--leve);margin-bottom:10px}
 /* Resultados */
+.mg-guia{font-size:12px;line-height:1.5;padding:10px 14px;border-radius:10px;border:1px dashed #C9A24A;background:rgba(201,162,74,.08);margin-bottom:14px}
 .mg-res-acoes{display:flex;justify-content:flex-end;margin-bottom:8px}
 .mg-bloco{margin-bottom:26px}
 .mg-bloco-topo{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--borda);padding-bottom:6px;margin-bottom:8px}
@@ -12976,7 +12977,8 @@ function renderResultados(){
     <div class="mg-barras">${ks.map(k=>`<div class="mg-barra${k===M.mesId?' atual':''}" title="${_gerNomeMes(k)}: ${_gerR(porMes[k])}"><b>${porMes[k]>=1000?Math.round(porMes[k]/1000)+' mil':Math.round(porMes[k])}</b><i style="height:${Math.round(porMes[k]/max*100)}%"></i><span>${GER_MES_CURTO[parseInt(k.slice(5))-1]}</span></div>`).join('')}</div>
   </section>` : '';
 
-  el.innerHTML = `<div class="mg-res-acoes"><button class="btn-sm" onclick="gerAbrirMetas()">⚙ Metas e contas fixas</button></div>` + cascata + margens + precos + onde + fat;
+  const guia = `<div class="mg-guia"><b>Como ler esta tela:</b> o <b>passo 1</b> é o que vocês <b>venderam</b> no mês (contratos assinados, mesmo com evento em outro mês) · os <b>passos 2 a 5</b> são os <b>eventos que aconteceram</b> no mês (valor do contrato inteiro, mesmo que o sinal tenha entrado antes) · o <b>caixa</b>, embaixo da leitura do mês, é o <b>dinheiro que entrou e saiu</b> no mês, igual ao Livro-Caixa.</div>`;
+  el.innerHTML = `<div class="mg-res-acoes"><button class="btn-sm" onclick="gerAbrirMetas()">⚙ Metas e contas fixas</button></div>` + guia + cascata + margens + precos + onde + fat;
 }
 
 // ---------- 2) INÍCIO: COMO ESTÁ A EMPRESA HOJE ----------
